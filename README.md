@@ -48,7 +48,8 @@ python scripts/walk_forward_championship.py
 ```
 
 ```bash
-# After qualifying: entry list with grid and qualifying times (no account needed)
+# After qualifying: entry list with grid and qualifying times (no account needed);
+# add penalties as --grid ANT=6 or a pit-lane start as --grid LEC=PIT
 python scripts/fetch_weekend.py --race-id 2026_22
 ```
 
@@ -299,9 +300,12 @@ Candidates proposed by the surrogate must be re-run in CFD.
 - **Fuel is estimated:** there is no fuel data, so fuel mass is a linear burn
   from an assumed start load. The per-lap gain measured from race laps
   (`runs/race_pace/`) mixes fuel with track grip and has no tyre compounds.
-- **Points:** derived from classified finishing position on the 25-18-15-12-10-8-6-4-2-1
-  scale (sprints 8-7-6-5-4-3-2-1), with no fastest-lap bonus. The 2021
-  sprints paid 3-2-1, so derived sprint points for 2021 are too high.
+- **Points:** completed races count their official points (including
+  half-points races and fastest-lap points up to 2024); rows without them,
+  and every simulated race, are scored from position on 25-18-15-12-10-8-6-4-2-1
+  with no fastest-lap bonus. Sprints pay 8 down to 1 (3-2-1 in 2021).
+  Shortened races follow the season's rules when a distance share is given:
+  half points below 75% before 2022, the fixed tables from 2022.
 - **Confounders in lap pace:** driver, team, circuit, weather and traffic;
   read `mae_by_track` and `mae_by_compound` in a run's `metrics.json`.
 - **Strategy and race simulation:** no traffic, no full strategy search, no

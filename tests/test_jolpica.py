@@ -64,3 +64,16 @@ def test_grid_penalties_move_cars_and_the_rest_close_up():
         _weekend().starting_grid(entries, {"XXX": 2})
     with pytest.raises(ValueError):
         _weekend().starting_grid(entries, {"ANT": 2, "VER": 2})
+
+
+def test_pit_lane_start_gets_grid_zero_and_the_field_closes_up():
+    weekend = _weekend()
+    entries = pd.DataFrame({"driver": ["ANT", "VER", "RUS", "NOR", "HAD"], "qualifying_position": [1, 2, 3, 4, 5]})
+    overrides = weekend.parse_grid(["ver=pit", "NOR=4"])
+    assert overrides == {"VER": 0, "NOR": 4}
+    grid = dict(zip(entries["driver"], weekend.starting_grid(entries, overrides)))
+    assert grid == {"ANT": 1, "VER": 0, "RUS": 2, "NOR": 4, "HAD": 3}
+    with pytest.raises(ValueError):
+        weekend.starting_grid(entries, {"VER": 0, "NOR": 5})      # only 4 slots left on the grid
+    with pytest.raises(ValueError):
+        weekend.parse_grid(["ANT"])

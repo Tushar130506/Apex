@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from apex.models.plackett_luce import sample_orders
-from apex.models.points import GRAND_PRIX_POINTS, SPRINT_POINTS, derive_points
+from apex.models.points import GRAND_PRIX_POINTS, derive_points, sprint_scale
 
 RACE_POINTS = GRAND_PRIX_POINTS
 MISSING_TEAM_LABELS = {"", "None", "nan"}
@@ -242,6 +242,11 @@ def forecast_championship(
     _validate_predictions(future_predictions)
     if {"finish_position", "classified"} <= set(completed_results.columns):
         completed = derive_points(completed_results)
+        if "points" in completed:
+            # Official points win where given: they include half-points races
+            # and fastest-lap points that positions alone cannot reproduce.
+            official = pd.to_numeric(completed["points"], errors="coerce")
+            completed["derived_points"] = official.where(official.notna(), completed["derived_points"])
     else:
         completed = completed_results.copy()
         completed["derived_points"] = pd.to_numeric(completed["points"], errors="coerce").fillna(0.0)
@@ -297,8 +302,12 @@ def forecast_championship(
     drift = np.zeros((simulations, len(drivers)))
     race_scale = np.zeros(max(positions, len(RACE_POINTS)))
     race_scale[: len(RACE_POINTS)] = RACE_POINTS
-    sprint_scale = np.zeros(max(positions, len(SPRINT_POINTS)))
-    sprint_scale[: len(SPRINT_POINTS)] = SPRINT_POINTS
+    def sprint_points(race_id: str) -> np.ndarray:
+        values = sprint_scale(int(str(race_id)[:4]))
+        scale = np.zeros(max(positions, len(values)))
+        scale[: len(values)] = values
+        return scale
+
     projected_sprints = 0
     for _, group in future.groupby("_order", sort=True):
         group = group.sort_values("driver")
@@ -310,7 +319,7 @@ def forecast_championship(
         current = strengths[None, :] + drift[:, entrants]
         events = [("race", race_scale)]
         if group["race_id"].iloc[0] in sprint_ids:
-            events.insert(0, ("sprint", sprint_scale))
+            events.insert(0, ("sprint", sprint_points(group["race_id"].iloc[0])))
             projected_sprints += 1
         for kind, scale in events:
             noise = rng.gumbel(size=current.shape)
@@ -326,10 +335,15 @@ def forecast_championship(
 
     projected_races = int(future["race_id"].nunique())
     bound_sprints = max(projected_sprints, sprints_for_title_status or 0)
-    driver_gain = projected_races * RACE_POINTS[0] + bound_sprints * SPRINT_POINTS[0]
+    # The bound uses the richest sprint scale among the seasons forecast.
+    seasons = {int(str(race_id)[:4]) for race_id in future["race_id"]} or {
+        int(str(race_id)[:4]) for race_id in completed["race_id"]
+    }
+    best_sprint = max((sprint_scale(season) for season in seasons), key=lambda scale: scale[0], default=sprint_scale(None))
+    driver_gain = projected_races * RACE_POINTS[0] + bound_sprints * best_sprint[0]
     team_gain = (
         projected_races * (RACE_POINTS[0] + RACE_POINTS[1])
-        + bound_sprints * (SPRINT_POINTS[0] + SPRINT_POINTS[1])
+        + bound_sprints * (best_sprint[0] + best_sprint[1])
     )
     driver_ranks = countback_ranks(driver_points, driver_counts)
     team_ranks = countback_ranks(team_points, team_counts)

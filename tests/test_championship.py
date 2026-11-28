@@ -128,3 +128,29 @@ def test_unknown_remaining_sprints_keep_the_title_check_safe():
 def describe_title_chances_for(forecast, name):
     from apex.models.championship import describe_title_chances
     return describe_title_chances(forecast, name)
+
+
+def test_official_points_beat_derived_points_for_finished_races():
+    # Belgium 2021 paid half points; positions alone would give 25 and 18.
+    completed = pd.DataFrame([
+        {"race_id": "2021_12", "driver": "VER", "team": "Red Bull", "finish_position": 1, "classified": True, "points": 12.5},
+        {"race_id": "2021_12", "driver": "HAM", "team": "Mercedes", "finish_position": 3, "classified": True, "points": 7.5},
+        {"race_id": "2021_12", "driver": "RUS", "team": "Williams", "finish_position": 2, "classified": True,
+         "points": float("nan")},     # missing: derived from position
+    ])
+    future = pd.DataFrame([{"race_id": "2021_13", "driver": d, "team": t, "strength": 0.0}
+                           for d, t in (("VER", "Red Bull"), ("HAM", "Mercedes"), ("RUS", "Williams"))])
+    table = forecast_championship(completed, future, simulations=50, seed=0).driver.set_index("driver")
+    assert table.loc["VER", "current_points"] == 12.5 and table.loc["HAM", "current_points"] == 7.5
+    assert table.loc["RUS", "current_points"] == 18
+
+
+def test_2021_sprints_are_simulated_and_bounded_on_the_3_2_1_scale():
+    completed = pd.DataFrame([{"race_id": "2021_12", "driver": d, "team": d, "points": 0.0} for d in "ABCD"])
+    future = pd.DataFrame([{"race_id": "2021_13", "driver": d, "team": d, "strength": 0.0} for d in "ABCD"])
+    with_sprint = forecast_championship(completed, future, simulations=400, seed=0, sprint_race_ids=["2021_13"])
+    without = forecast_championship(completed, future, simulations=400, seed=0)
+    extra = with_sprint.driver["expected_final_points"].sum() - without.driver["expected_final_points"].sum()
+    assert extra == pytest.approx(6.0)
+    gain = with_sprint.driver.set_index("driver")
+    assert (gain["max_possible_points"] - gain["current_points"]).eq(25 + 3).all()

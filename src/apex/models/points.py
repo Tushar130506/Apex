@@ -1,7 +1,6 @@
 """FIA-style race and sprint points derived from classified positions."""
 from __future__ import annotations
 
-import math
 import pandas as pd
 
 
@@ -10,18 +9,41 @@ SPRINT_POINTS = (8, 7, 6, 5, 4, 3, 2, 1)
 SPRINT_POINTS_2021 = (3, 2, 1)
 
 
-def _scale_points(points: tuple[int, ...], fraction: float | None) -> list[float]:
+# Grand Prix stopped short of 75% distance. From 2022 the sporting
+# regulations give fixed tables by share of the distance completed; before
+# that, half points were awarded below 75%.
+SHORTENED_POINTS_2022 = (
+    (0.25, (6, 4, 3, 2, 1)),
+    (0.50, (13, 10, 8, 6, 5, 4, 3, 2, 1)),
+    (0.75, (19, 14, 12, 9, 8, 6, 5, 3, 2, 1)),
+)
+
+
+def _shortened_race_points(fraction: float | None, season: int | None) -> list[float]:
+    """Grand Prix points for a race that ran ``fraction`` of its distance.
+
+    The regulations also give no points when fewer than two laps were run
+    (2022 on) or no lap was completed behind the leader under green; a
+    distance share cannot tell that, so pass ``distance_fraction=0`` for it.
+    Without a season the current (2022+) tables are used.
+    """
     if fraction is None or fraction >= 0.75:
-        return [float(value) for value in points]
+        return [float(value) for value in GRAND_PRIX_POINTS]
     if fraction < 0:
         raise ValueError("distance_fraction must be non-negative")
-    if fraction < 0.25:
-        return [0.0] * len(points)
-    if fraction < 0.5:
-        multiplier = 0.5
-    else:
-        multiplier = 0.75
-    return [math.floor(value * multiplier) for value in points]
+    if fraction == 0:
+        return [0.0] * len(GRAND_PRIX_POINTS)
+    if season is not None and season < 2022:
+        return [value / 2 for value in GRAND_PRIX_POINTS]
+    for limit, table in SHORTENED_POINTS_2022:
+        if fraction < limit:
+            return [float(value) for value in table]
+    raise AssertionError("unreachable")
+
+
+def sprint_scale(season: int | None) -> tuple[int, ...]:
+    """Sprint points for a season: 3-2-1 in 2021, 8 down to 1 since."""
+    return SPRINT_POINTS_2021 if season == 2021 else SPRINT_POINTS
 
 
 def points_for_position(
@@ -35,8 +57,9 @@ def points_for_position(
 ) -> float:
     """Return points from position and event conditions.
 
-    The historical shortened-race scale is intentionally configurable and
-    documented as approximate. Fastest-lap points are never awarded.
+    ``distance_fraction`` applies the shortened-race rules of the season to a
+    Grand Prix (see :func:`_shortened_race_points`); sprints are scored in
+    full. Fastest-lap points are never awarded.
     """
     if not classified or disqualified:
         return 0.0
@@ -45,12 +68,11 @@ def points_for_position(
         return 0.0
     normalized = event_type.strip().lower()
     if normalized in {"sprint", "sprint race"}:
-        scale = SPRINT_POINTS_2021 if season == 2021 else SPRINT_POINTS
+        values = [float(value) for value in sprint_scale(season)]
     elif normalized in {"race", "grand prix", "gp"}:
-        scale = GRAND_PRIX_POINTS
+        values = _shortened_race_points(distance_fraction, season)
     else:
         raise ValueError(f"unsupported event_type: {event_type}")
-    values = _scale_points(scale, distance_fraction)
     index = int(numeric) - 1
     return values[index] if index < len(values) else 0.0
 
