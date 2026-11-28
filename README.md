@@ -27,7 +27,7 @@ CI runs the same tests on every push (`.github/workflows/ci.yml`).
 
 ## Race model
 
-A Plackett-Luce finish-order model: 61.7% winner accuracy over 133
+A Plackett-Luce finish-order model: 62.4% winner accuracy over 133
 walk-forward races against 56.4% for picking the pole-sitter, with calibrated
 win probabilities. The accuracy edge is not statistically established; the
 gain in probability quality is. Results, protocol and limits are in
@@ -35,7 +35,13 @@ gain in probability quality is. Results, protocol and limits are in
 
 The scripts below read `runs/walk_forward_championship/input_features.parquet`,
 a race-level feature table that is committed (2018 to 2026 round 19), so they
-run without downloading anything.
+run without downloading anything. Later 2026 races are in `data/manual/`
+(`2026_20.csv`, `2026_21.csv`: official results and qualifying times;
+`sprint_results_2026.csv`: the 2026 sprints) and are added with
+`--extra-results`.
+
+By default the scripts write into `runs/`, over the committed results; pass
+`--out` to write somewhere else.
 
 ```bash
 # Walk-forward evaluation against baselines (2021 onward)
@@ -54,15 +60,19 @@ python scripts/fetch_weekend.py --race-id 2026_22
 ```
 
 ```bash
-# Forecast a race that has not been run (add --entries grid.csv after qualifying)
-python scripts/predict_race.py --race-id 2026_21 --track "Las Vegas Grand Prix"
+# Forecast a race that has not been run (add --entries data/manual/2026_22_grid.csv after qualifying)
+python scripts/predict_race.py --race-id 2026_22 --track "Qatar Grand Prix" \
+  --extra-results data/manual/2026_20.csv data/manual/2026_21.csv
 ```
 
 ```bash
-# Remaining races and both championships; --driver/--team print each one's title chances
+# Remaining races and both championships, sprints included;
+# --driver/--team print each one's title chances
 python scripts/forecast_season.py --season 2026 \
-  --remaining "2026_21=Las Vegas Grand Prix" "2026_22=Qatar Grand Prix" \
-  --sprint-rounds --driver VER NOR --team Ferrari
+  --extra-results data/manual/2026_20.csv data/manual/2026_21.csv \
+  --remaining "2026_22=Qatar Grand Prix" "2026_23=Abu Dhabi Grand Prix" \
+  --sprint-results data/manual/sprint_results_2026.csv --sprint-rounds \
+  --driver VER NOR --team Ferrari
 ```
 
 The championship tables give each driver and team a title probability from
@@ -156,14 +166,10 @@ This writes `data/manual/<race_id>.csv` for each race newer than the feature
 table, ready for `--extra-results`.
 
 Sprint results are kept in their own file because a sprint shares its
-`race_id` with that weekend's Grand Prix. Pass the file to the season forecast
-to count completed sprint points:
-
-```bash
-python scripts/forecast_season.py --season 2026 \
-  --remaining "2026_21=Las Vegas Grand Prix" "2026_22=Qatar Grand Prix" \
-  --sprint-results data/processed/sprint_results.parquet --sprint-rounds 2026_22
-```
+`race_id` with that weekend's Grand Prix. The rebuild writes
+`data/processed/sprint_results.parquet`; the committed
+`data/manual/sprint_results_2026.csv` holds the 2026 sprints. Pass either to
+`forecast_season.py --sprint-results` to count completed sprint points.
 
 ## Lap-pace model
 
@@ -293,10 +299,17 @@ Candidates proposed by the surrogate must be re-run in CFD.
 
 - **Winner accuracy:** the race model does not reliably beat the pole-sitter
   on the top pick (2025: worse, 2026: equal).
-- **Missing data:** no pre-race weather forecasts, and the committed feature
-  table ends at 2026 round 19 (round 20 is in `data/manual/` as results only). Sprint points count only when a sprint results
-  file is passed to `forecast_season.py`; stored forecasts in `runs/` are race
-  points only. Sprint results are not used as model features.
+- **Missing data:** no pre-race weather forecasts and no practice pace
+  after 2026 round 19: the committed feature table ends there, and rounds 20
+  and 21 in `data/manual/` carry results and qualifying times only (practice
+  laps need an F1TV account). Sprint points count only when a sprint results
+  file is passed to `forecast_season.py`; the stored season forecast in
+  `runs/season_forecast_2026/` includes them. Sprint results are not used as
+  model features.
+- **Circuit history:** each driver's record at a circuit follows the circuit
+  (`data/reference/race_circuits.csv`), but the committed
+  `prior_track_safety_car_lap_rate` was built per event name upstream and is
+  only corrected by a rebuild from lap data.
 - **Fuel is estimated:** there is no fuel data, so fuel mass is a linear burn
   from an assumed start load. The per-lap gain measured from race laps
   (`runs/race_pace/`) mixes fuel with track grip and has no tyre compounds.

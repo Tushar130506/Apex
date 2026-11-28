@@ -12,6 +12,8 @@ possible.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -103,6 +105,12 @@ TRACK_TEMP_CENTRE = 36.0
 TRACK_TEMP_SCALE = 8.5
 HEAT_SHRINKAGE = 1.0
 
+# race_id -> Jolpica circuit id (2018-2026 schedules), so a driver's circuit
+# history follows the circuit, not the event name: São Paulo/Brazilian and
+# Mexico City/Mexican are one circuit each, while the 2026 Spanish Grand Prix
+# (Madrid) is not Barcelona. Races not listed fall back to the event name.
+CIRCUITS_FILE = Path(__file__).resolve().parents[3] / "data" / "reference" / "race_circuits.csv"
+
 FAST_HALFLIFE = 3.0
 SLOW_HALFLIFE = 10.0
 GAP_CAP_PCT = 4.0
@@ -114,6 +122,19 @@ def canonical_team(team: pd.Series) -> pd.Series:
     cleaned = cleaned.map(lambda value: None if value is None else str(value).strip())
     cleaned = cleaned.where(~cleaned.isin(MISSING_TEAM_LABELS), None)
     return cleaned.map(lambda value: TEAM_LINEAGE.get(value, value) if value else None)
+
+
+def circuit_key(frame: pd.DataFrame, circuits_file: Path | str | None = None) -> pd.Series:
+    """Circuit of each row: a ``circuit`` column, else the reference table, else the event name."""
+    path = Path(circuits_file) if circuits_file is not None else CIRCUITS_FILE
+    by_race = (
+        pd.read_csv(path).set_index("race_id")["circuit"] if path.exists() else pd.Series(dtype=object)
+    )
+    key = frame["race_id"].astype(str).map(by_race)
+    if "circuit" in frame:
+        key = frame["circuit"].where(frame["circuit"].notna(), key)
+    fallback = frame["track"] if "track" in frame else pd.Series(None, index=frame.index, dtype=object)
+    return key.where(key.notna(), fallback)
 
 
 def race_order(race_id: pd.Series) -> pd.Series:
@@ -253,11 +274,14 @@ def build_order_features(table: pd.DataFrame) -> pd.DataFrame:
     frame["driver_gain_slow"] = _prior_ewm(frame, "driver", "_gain", SLOW_HALFLIFE)
     frame["driver_dnf_slow"] = _prior_ewm(frame, "driver", "_dnf", 2 * SLOW_HALFLIFE)
     frame["driver_starts"] = np.log1p(_prior_sum(frame, ["driver"], "_started"))
-    team_mean_gap = frame.groupby(["race_id", "team_canonical"])["quali_gap_pct"].transform("mean")
-    frame["_vs_teammate"] = frame["quali_gap_pct"] - team_mean_gap
+    by_team = frame.groupby(["race_id", "team_canonical"])["quali_gap_pct"]
+    team_mean_gap = by_team.transform("mean")
+    # Without a teammate's time there is nothing to compare: missing, not "equal".
+    frame["_vs_teammate"] = (frame["quali_gap_pct"] - team_mean_gap).where(by_team.transform("count").ge(2))
     frame["driver_vs_teammate_quali"] = _prior_ewm(frame, "driver", "_vs_teammate", SLOW_HALFLIFE)
-    track_mean = _prior_mean(frame, ["driver", "track"], "_finish")
-    track_count = _prior_sum(frame, ["driver", "track"], "_started")
+    frame["_circuit"] = circuit_key(frame)
+    track_mean = _prior_mean(frame, ["driver", "_circuit"], "_finish")
+    track_count = _prior_sum(frame, ["driver", "_circuit"], "_started")
     # Shrink sparse circuit history towards the driver's general level.
     baseline = frame["driver_finish_slow"]
     frame["driver_track_finish"] = (

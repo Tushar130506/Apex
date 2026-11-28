@@ -224,10 +224,19 @@ def build_race_safety_summary(laps: pd.DataFrame) -> pd.DataFrame:
 def attach_prior_safety_features(
     features: pd.DataFrame, safety_summary: pd.DataFrame
 ) -> pd.DataFrame:
-    """Attach prior same-track safety history without target-race leakage."""
+    """Attach prior same-circuit safety history without target-race leakage.
+
+    Races are matched by circuit (``form_features.circuit_key``), so renamed
+    events keep their history and a new venue under an old name does not
+    inherit another circuit's.
+    """
+    from apex.features.form_features import circuit_key
+
     if safety_summary.empty:
         return features
     result = features.copy()
+    result["_circuit"] = circuit_key(result)
+    summary_circuit = circuit_key(safety_summary)
     result["_race_order"] = (
         result["season"] * 100
         + result["race_id"].str.extract(r"_(\d+)$")[0].astype(int)
@@ -235,7 +244,7 @@ def attach_prior_safety_features(
     values = []
     for _, row in result.iterrows():
         prior = safety_summary[
-            (safety_summary["track"].eq(row["track"]))
+            (summary_circuit.eq(row["_circuit"]))
             & (safety_summary["race_order"] < row["_race_order"])
         ]
         values.append(
@@ -247,7 +256,7 @@ def attach_prior_safety_features(
     result[["prior_track_safety_car_lap_rate", "prior_track_neutralized_lap_rate"]] = (
         pd.DataFrame(values, index=result.index)
     )
-    return result.drop(columns="_race_order")
+    return result.drop(columns=["_race_order", "_circuit"])
 
 
 def attach_race_results(features: pd.DataFrame, results: pd.DataFrame) -> pd.DataFrame:

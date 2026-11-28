@@ -9,35 +9,35 @@
   ],
   "races": 92,
   "current": {
-    "log_loss": 1.0710629445542528,
-    "winner_accuracy": 0.6086956521739131
+    "log_loss": 1.063434155090933,
+    "winner_accuracy": 0.6304347826086957
   },
   "with_extra": {
-    "log_loss": 1.0716848692441079,
+    "log_loss": 1.068215921648943,
     "winner_accuracy": 0.6086956521739131
   },
   "log_loss_difference": {
-    "mean_difference": 0.0006219246898552314,
-    "ci95_low": -0.009811323639378755,
-    "ci95_high": 0.011342018995615386,
-    "probability_model_better": 0.4552
+    "mean_difference": 0.00478176655801013,
+    "ci95_low": -0.005061488984020376,
+    "ci95_high": 0.014783943129271958,
+    "probability_model_better": 0.1691
   },
   "by_season_log_loss": {
     "2022": {
-      "current": 1.2391771806652514,
-      "with_extra": 1.2485934560683112
+      "current": 1.2319867745800337,
+      "with_extra": 1.23903510113743
     },
     "2023": {
-      "current": 0.3941728670466107,
-      "with_extra": 0.40368303095555313
+      "current": 0.39775039533372086,
+      "with_extra": 0.4061845935956471
     },
     "2024": {
-      "current": 1.5976981611549885,
-      "with_extra": 1.5818779468225328
+      "current": 1.5909698411629254,
+      "with_extra": 1.5865219670410993
     },
     "2025": {
-      "current": 1.0108055825671067,
-      "with_extra": 1.0116606055080057
+      "current": 0.9916020142647092,
+      "with_extra": 1.0001876791078617
     }
   },
   "verdict": "no measurable gain"

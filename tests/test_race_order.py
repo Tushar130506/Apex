@@ -170,3 +170,33 @@ def test_sprint_rounds_add_sprint_points():
     gain = sprint.driver.set_index("driver")["expected_final_points"] - plain.driver.set_index("driver")["expected_final_points"]
     assert gain["A"] == pytest.approx(8.0, abs=0.1) and gain["B"] == pytest.approx(7.0, abs=0.1)
     assert sprint.projected_sprints == 1
+
+
+def test_circuit_history_follows_the_circuit_not_the_event_name():
+    from apex.features.form_features import circuit_key
+    from apex.features.winner_features import attach_prior_safety_features
+    frame = pd.DataFrame({"race_id": ["2019_20", "2021_19", "2025_9", "2026_14", "2026_7"],
+                          "track": ["Brazilian Grand Prix", "São Paulo Grand Prix", "Spanish Grand Prix",
+                                    "Spanish Grand Prix", "Barcelona Grand Prix"]})
+    assert circuit_key(frame).tolist() == ["interlagos", "interlagos", "catalunya", "madring", "catalunya"]
+    unknown = pd.DataFrame({"race_id": ["2031_1"], "track": ["Future Grand Prix"]})
+    assert circuit_key(unknown).tolist() == ["Future Grand Prix"]
+    summary = pd.DataFrame({"race_id": ["2025_9"], "track": ["Spanish Grand Prix"], "race_order": [202509],
+                            "safety_car_lap_rate": [0.2], "neutralized_lap_rate": [0.3]})
+    target = pd.DataFrame({"race_id": ["2026_7", "2026_14"], "season": [2026, 2026],
+                           "track": ["Barcelona Grand Prix", "Spanish Grand Prix"]})
+    out = attach_prior_safety_features(target, summary)
+    assert out["prior_track_safety_car_lap_rate"].iloc[0] == 0.2 and pd.isna(out["prior_track_safety_car_lap_rate"].iloc[1])
+
+
+def test_teammate_gap_is_missing_without_a_teammate_time():
+    from apex.features.form_features import build_order_features
+    rows = []
+    for race in (1, 2):
+        for driver, team, lap in (("A", "X", 90.0), ("B", "X", float("nan") if race == 1 else 90.5), ("C", "Y", 91.0),
+                                  ("D", "Y", 91.2)):
+            rows.append({"race_id": f"2025_{race}", "season": 2025, "track": "T", "driver": driver, "team": team,
+                         "grid_position": 1, "finish_position": 1, "qualifying_best_lap_s": lap, "status": "Finished"})
+    features = build_order_features(pd.DataFrame(rows)).set_index(["race_id", "driver"])
+    assert pd.isna(features.loc[("2025_2", "A"), "driver_vs_teammate_quali"])   # race 1 had no teammate time
+    assert features.loc[("2025_2", "C"), "driver_vs_teammate_quali"] < 0

@@ -7,7 +7,7 @@ the earlier winner classifier and is kept only for history.
 
 | Earlier caveat | Status | What was done |
 |---|---|---|
-| Model only matched "pick the pole-sitter" | Improved, not eliminated | New model is 61.7% vs 56.4% over 133 races. On 2026 alone it still ties pole (13/19 each). See results. |
+| Model only matched "pick the pole-sitter" | Improved, not eliminated | New model is 62.4% vs 56.4% over 133 races. On 2026 alone it still ties pole (13/19 each). See results. |
 | Monte Carlo layer produced coarse, tied and zero probabilities | Fixed | Win probability is an exact softmax of fitted strengths. 254 tied/zero rows in the old predictions for 2023-2026, 0 now. |
 | Predicted positions among tied drivers depended on row order | Fixed | Strict order; level strengths are separated by grid slot, then recent form. |
 | Calibration was unstable (log loss 2.27 calibrated vs 0.86 raw) | Fixed | Continuous temperature fit on earlier out-of-sample races, shrunk towards 1. |
@@ -52,6 +52,13 @@ driver.
   the design was frozen. One later change was made after seeing 2021-2026: a
   separate temperature for places behind the winner. It does not affect any
   winner metric below.
+- On 28 November 2026 a code review found three data bugs, fixed for every
+  season alike: circuit history was keyed on the event name (renamed events
+  lost their history; Madrid 2026 inherited Barcelona's), a missing
+  team-mate qualifying time counted as "level with the team-mate", and one
+  2026 row had no team. These are corrections, not choices tuned on 2026,
+  but 2026 has now been scored more than once. The fixes moved winner
+  accuracy from 61.7% to 62.4% and log loss from 1.135 to 1.130.
 - Before every race the model is refitted on all earlier races. Races are
   weighted with a 60-race half-life.
 - Temperatures are fitted only on earlier out-of-sample forecasts.
@@ -63,35 +70,35 @@ Reproduce: `python scripts/evaluate_race_model.py`
 
 | Metric | Model | Pole-sitter / grid-only |
 |---|---:|---:|
-| Winner accuracy | 61.7% | 56.4% |
+| Winner accuracy | 62.4% | 56.4% |
 | Winner in model's top three | 91.7% | - |
-| Mean reciprocal rank of winner | 0.761 | - |
-| Top-three overlap | 68.4% | - |
-| Race log loss | 1.135 | 1.483 |
+| Mean reciprocal rank of winner | 0.765 | - |
+| Top-three overlap | 68.7% | - |
+| Race log loss | 1.130 | 1.483 |
 
 Grid-only is a one-feature Plackett-Luce model on grid position, refitted
 before each race like the main model.
 
-- Log loss versus grid-only: -0.349 per race, 95% interval -0.524 to -0.176.
+- Log loss versus grid-only: -0.354 per race, 95% interval -0.529 to -0.183.
   This difference is solid.
-- Accuracy versus pole-sitter: +5.3 points, 95% interval -2.3 to +12.8. This
+- Accuracy versus pole-sitter: +6.0 points, 95% interval -1.5 to +14.3. This
   is **not** statistically established.
 
 | Season | Races | Model accuracy | Pole-sitter | Model log loss | Grid-only log loss |
 |---|---:|---:|---:|---:|---:|
-| 2021 | 22 | 59.1% | 50.0% | 1.474 | 1.659 |
-| 2022 | 22 | 50.0% | 45.5% | 1.239 | 1.805 |
-| 2023 | 22 | 86.4% | 63.6% | 0.394 | 1.399 |
-| 2024 | 24 | 50.0% | 45.8% | 1.598 | 1.644 |
-| 2025 | 24 | 58.3% | 66.7% | 1.011 | 1.122 |
-| 2026 (scored once) | 19 | 68.4% | 68.4% | 1.049 | 1.258 |
+| 2021 | 22 | 54.5% | 50.0% | 1.487 | 1.659 |
+| 2022 | 22 | 54.5% | 45.5% | 1.232 | 1.805 |
+| 2023 | 22 | 86.4% | 63.6% | 0.398 | 1.399 |
+| 2024 | 24 | 50.0% | 45.8% | 1.591 | 1.644 |
+| 2025 | 24 | 62.5% | 66.7% | 0.992 | 1.122 |
+| 2026 | 19 | 68.4% | 68.4% | 1.037 | 1.258 |
 
 The model loses to the pole-sitter in 2025 and ties it in 2026. Its advantage
 in those seasons is in the probabilities, not in the top pick.
 
 Against the earlier classifier on the 89 races both predicted (2023-2026):
-65.2% vs 60.7% accuracy, log loss 1.025 vs 1.105. The log-loss interval
-(-0.229 to +0.056) includes zero.
+66.3% vs 60.7% accuracy, log loss 1.016 vs 1.105. The log-loss interval
+(-0.240 to +0.049) includes zero.
 
 ### Calibration
 
@@ -99,18 +106,18 @@ Win probability:
 
 | Predicted band | Rows | Mean predicted | Observed |
 |---|---:|---:|---:|
-| 0-2% | 2047 | 0.3% | 0.1% |
-| 2-5% | 222 | 3.3% | 2.3% |
-| 5-10% | 117 | 7.3% | 7.7% |
-| 10-20% | 98 | 13.9% | 15.3% |
-| 20-35% | 87 | 27.1% | 23.0% |
-| 35-50% | 47 | 42.5% | 55.3% |
-| 50-70% | 45 | 59.8% | 55.6% |
-| 70-100% | 33 | 83.6% | 90.9% |
+| 0-2% | 2043 | 0.3% | 0.1% |
+| 2-5% | 229 | 3.2% | 2.2% |
+| 5-10% | 108 | 7.2% | 5.6% |
+| 10-20% | 103 | 13.6% | 16.5% |
+| 20-35% | 89 | 27.2% | 25.8% |
+| 35-50% | 48 | 42.9% | 52.1% |
+| 50-70% | 44 | 60.7% | 56.8% |
+| 70-100% | 32 | 83.9% | 90.6% |
 
 Podium probability is less well calibrated: drivers given 85-100% reached the
-podium 83.9% of the time (112 rows), and those given 15-50% did so more often
-than predicted. An explicit retirement component was tested on 2021-2025 and
+podium 84.3% of the time (108 rows, 94.1% predicted), and those given 15-50%
+did so more often than predicted. An explicit retirement component was tested on 2021-2025 and
 did not help, so it was not added.
 
 ### Championship checkpoints
@@ -118,7 +125,7 @@ did not help, so it was not added.
 `python scripts/walk_forward_championship.py` forecasts the title before every
 race of 2023-2026 (89 checkpoints) using only earlier races. The eventual
 champion was the favourite at 82% of checkpoints, with a mean probability of
-79% (69% with 19+ races left, 91% with six or fewer). Four seasons is a small
+79% (70% with 19+ races left, 91% with six or fewer). Four seasons is a small
 sample, three of them with a dominant champion.
 
 ## Temperature features (tested, not adopted)
@@ -131,13 +138,11 @@ against their usual form in hot or cold races before (`driver_heat_effect`,
 
 | | Current model | With temperature |
 |---|---:|---:|
-| Winner log loss | 1.149 | 1.149 |
-| Winner accuracy | 60.5% | 58.8% |
+| Winner log loss | 1.145 | 1.145 |
+| Winner accuracy | 61.4% | 61.4% |
 
-Log-loss difference +0.0001, 95% interval
--0.023 to +0.023. Tested one
-at a time, no feature moved log loss by more than 0.003 in either direction.
-They are therefore not in the model; 2026 was not scored with them.
+Log-loss difference -0.0002, 95% interval -0.023 to +0.022. They are
+therefore not in the model; 2026 was not scored with them.
 
 What this does and does not show: weekend temperature adds nothing that grid,
 qualifying pace and form do not already carry, at the level of who wins. It
@@ -225,8 +230,8 @@ together, predicted tyre wear; that depends on surface, temperature and
 compounds, which centrelines do not carry. In the race model, grid position
 times twistiness, grid times the longest straight, and each team's earlier
 form at twisty tracks (`LAYOUT_MODEL_COLUMNS`) made 2021-2025 forecasts
-slightly worse (log loss +0.011, interval -0.007 to +0.029; accuracy 59.6%
-against 60.5%), so they are not in the model (`compare_features.py --set
+slightly worse (log loss +0.008, interval -0.010 to +0.026; accuracy 60.5%
+against 61.4%), so they are not in the model (`compare_features.py --set
 layout`).
 
 Each team's race pace and tyre wear against the field are also measured
@@ -241,17 +246,17 @@ skipped) were tested on 2022-2025 (92 races) with 2026 left untouched:
 
 | | Current model | With race pace |
 |---|---:|---:|
-| Winner log loss | 1.071 | 1.072 |
-| Winner accuracy | 60.9% | 60.9% |
+| Winner log loss | 1.063 | 1.068 |
+| Winner accuracy | 63.0% | 60.9% |
 
-Log-loss difference +0.0006, 95% interval -0.010 to +0.011: no gain. Grid,
+Log-loss difference +0.005, 95% interval -0.005 to +0.015: no gain. Grid,
 qualifying pace and points form already carry what a team's recent race pace
 says about who wins. Reproduce with `python scripts/compare_features.py --set
 race_pace --first-season 2022 --last-season 2025`.
 
 ## Forecasts
 
-Updated 22 November 2026. The feature table ends at round 19 (Mexico City).
+Updated 28 November 2026 (recomputed after the review fixes). The feature table ends at round 19 (Mexico City).
 Rounds 20 (São Paulo) and 21 (Las Vegas) are added from their official
 classifications and qualifying times (Jolpica API) through `--extra-results`,
 so they feed prior-race form and qualifying pace but no practice pace. Lap
@@ -273,7 +278,7 @@ Round 22, Qatar (pre-weekend, form only, data through round 21):
 
 | | 1st | 2nd | 3rd | 4th | 5th |
 |---|---|---|---|---|---|
-| Win probability | VER 40.1% | NOR 15.5% | ANT 15.3% | RUS 8.3% | LEC 6.6% |
+| Win probability | VER 41.2% | NOR 14.7% | ANT 14.7% | RUS 9.1% | LEC 6.3% |
 
 Championship after round 21, sprints included (the six 2026 sprints are in
 `data/manual/sprint_results_2026.csv`), two races left and no sprints
@@ -290,9 +295,10 @@ remaining:
 
 Both titles are settled (`title_status` clinched for Antonelli and Mercedes).
 Verstappen finishes second in every simulation; third place is open between
-Norris (41%), Russell (30%) and Hamilton (25%). Points are derived from
-classified positions, so check them against the official standings before
-quoting them.
+Norris (40%), Russell (32%) and Hamilton (24%). Completed races count their
+official points where the table has them; rounds 20 and 21 and the sprints
+are scored from classified positions, so check them against the official
+standings before quoting them.
 
 Files: `runs/forecast_2026_22/`, `runs/season_forecast_2026/`. The stored
 `runs/forecast_2026_20/` and `runs/forecast_2026_21/` are the pre-race

@@ -98,8 +98,13 @@ def main() -> None:
         "model_vs_grid_only_log_loss": paired_bootstrap(
             model_races["log_loss"].to_numpy(), grid_races.loc[model_races.index, "log_loss"].to_numpy()
         ),
+        # Hits are negated so that, as for log loss, a negative difference
+        # means the model is better; the plain difference is stored beside it.
         "model_vs_pole_sitter_accuracy": paired_bootstrap(
             -model_races["hit"].to_numpy(), -pole_hit.reindex(model_races.index).to_numpy()
+        ),
+        "model_minus_pole_sitter_accuracy": float(
+            model_races["hit"].mean() - pole_hit.reindex(model_races.index).mean()
         ),
         "win_reliability": reliability_table(
             predictions, "race_probability", finish.eq(1), edges=WIN_EDGES

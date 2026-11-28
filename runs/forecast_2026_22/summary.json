@@ -4,7 +4,7 @@
   "forecast_mode": "pre-weekend",
   "trained_on_races": 194,
   "trained_through_race": 202621,
-  "win_temperature": 0.8725962353165638,
+  "win_temperature": 0.8834644356687116,
   "predicted_winner": "VER",
-  "predicted_winner_probability": 0.40135776888774444
+  "predicted_winner_probability": 0.41179776923878564
 }
