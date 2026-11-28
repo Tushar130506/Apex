@@ -272,9 +272,10 @@ How the pre-weekend (form-only) forecasts did:
 
 Replayed after qualifying (actual grid and qualifying times, data through
 round 20), the Las Vegas forecast becomes VER 75.7%, ANT 10.3%, RUS 8.2%
-(Antonelli took pole but started sixth after a penalty; VER was 70.8% before
-the 28 November fixes and 73.8% before practice columns the race lacks were
-left out, see below). Reproduce with `python scripts/race_weekend.py
+(Antonelli took pole but started sixth after a penalty). With the practice
+columns this race lacks filled with the training median instead of left out
+(the code before 29 November, see below), it gives VER 70.9%, RUS 10.8%,
+ANT 10.1%. Reproduce with `python scripts/race_weekend.py
 --race-id 2026_21 --grid ANT=6`. Forecasts made after
 qualifying are the model's evaluated mode; pre-weekend ones are much weaker.
 
@@ -301,7 +302,8 @@ the forecast uses the grid and prior form only:
 Weekend inputs the whole field lacks are left out of the model for that
 forecast (listed in `summary.json` as `missing_weekend_inputs`) rather than
 filled with the training median. Masked backtest on the last 40 races, with
-qualifying times and practice columns blanked for the target race only
+qualifying times, practice columns and the prior track safety-car rate (not
+filled for races after the feature table) blanked for the target race only
 (uncalibrated winner log loss):
 
 | Model for the blanked race | Log loss | Winner correct |
@@ -311,9 +313,11 @@ qualifying times and practice columns blanked for the target race only
 | Full model with the real values (reference) | 1.045 | 65.0% |
 
 Leaving them out is better by 0.288 (95% interval 0.202 to 0.369;
-`scripts/masked_backtest.py`, per race in `runs/feature_tests/masked_weekend_inputs.csv`). The first
-Qatar run, before this change, had Antonelli 38.5%, Russell 18.0%, Verstappen
-16.4%. Re-run `race_weekend.py` once Jolpica adds the qualifying times: the
+`scripts/masked_backtest.py`, per race in
+`runs/feature_tests/masked_weekend_inputs.csv`). For Qatar, the code that
+filled the blanks gives Antonelli 37.4%, Russell 19.0%, Verstappen 16.4%.
+The Las Vegas case (qualifying times present, practice missing) is not
+backtested separately. Re-run `race_weekend.py` once Jolpica adds the qualifying times: the
 full model then applies.
 
 Championship after round 21, sprints included (the six 2026 sprints are in
