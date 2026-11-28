@@ -167,3 +167,20 @@ def test_unlisted_races_take_the_circuit_of_the_same_event_name():
                           "track": ["Australian Grand Prix", "Spanish Grand Prix", "Australian Grand Prix",
                                     "Spanish Grand Prix"]})
     assert circuit_key(frame).tolist() == ["albert_park", "madring", "albert_park", "madring"]
+
+
+def test_weekend_adds_completed_races_after_the_feature_table_only(tmp_path):
+    from apex.weekend import extra_result_files
+    for name in ("2026_19", "2026_20", "2026_21", "2026_22", "2026_22_grid", "sprint_results_2026"):
+        (tmp_path / f"{name}.csv").write_text("x\n")
+    features = pd.DataFrame({"race_id": ["2026_18", "2026_19"]})
+    found = [path.stem for path in extra_result_files(features, "2026_22", tmp_path)]
+    assert found == ["2026_20", "2026_21"]
+    assert extra_result_files(features, "2026_20", tmp_path) == []
+
+
+def test_race_weekend_script_parses():
+    import subprocess, sys
+    result = subprocess.run([sys.executable, str(ROOT / "scripts" / "race_weekend.py"), "--help"],
+                            capture_output=True, text=True, cwd=ROOT)
+    assert result.returncode == 0 and "--pre-weekend" in result.stdout

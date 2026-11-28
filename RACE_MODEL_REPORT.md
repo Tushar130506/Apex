@@ -270,8 +270,10 @@ How the pre-weekend (form-only) forecasts did:
 | 21, Las Vegas | VER 30.1%, ANT 22.0%, NOR 12.2% | VER, NOR, PIA |
 
 Replayed after qualifying (actual grid and qualifying times, data through
-round 20), the Las Vegas forecast becomes VER 70.8%, RUS 11.5%, ANT 9.7%
-(Antonelli took pole but started sixth after a penalty). Forecasts made after
+round 20), the Las Vegas forecast becomes VER 73.8%, RUS 10.2%, ANT 8.9%
+(Antonelli took pole but started sixth after a penalty; VER was 70.8% before
+the 28 November fixes). Reproduce with `python scripts/race_weekend.py
+--race-id 2026_21 --grid ANT=6`. Forecasts made after
 qualifying are the model's evaluated mode; pre-weekend ones are much weaker.
 
 Round 22, Qatar (pre-weekend, form only, data through round 21):
@@ -309,11 +311,13 @@ To refresh after a race, or after qualifying:
 ```bash
 python scripts/build_race_results.py 2026 --out data/processed/race_results_2026.parquet
 python scripts/export_extra_results.py --results data/processed/race_results_2026.parquet --with-qualifying
-python scripts/fetch_weekend.py --race-id 2026_22          # after qualifying; add --grid ANT=6 for penalties
-python scripts/predict_race.py --race-id 2026_22 --track "Qatar Grand Prix" \
-    --extra-results data/manual/2026_20.csv data/manual/2026_21.csv \
-    --entries data/manual/2026_22_grid.csv
+python scripts/race_weekend.py --race-id 2026_22           # add --grid ANT=6 LEC=PIT for penalties
 ```
+
+`race_weekend.py` looks up the event, adds every completed race in
+`data/manual/`, and uses the grid and qualifying times once qualifying is
+published (`runs/forecast_<race>_post_qualifying/`); before that it makes the
+form-only forecast (`runs/forecast_<race>/`).
 
 `export_extra_results.py` writes one CSV per race that has official results
 but is missing from the feature table

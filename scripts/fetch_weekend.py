@@ -17,48 +17,9 @@ import argparse
 from pathlib import Path
 import sys
 
-import pandas as pd
-
 sys.path.insert(0, "src")
 from apex.ingestion.jolpica import qualifying
-
-
-PIT_LANE = 0
-
-
-def starting_grid(entries: pd.DataFrame, overrides: dict[str, int]) -> pd.Series:
-    """Qualifying order with penalised cars moved to their slots.
-
-    A slot of :data:`PIT_LANE` (0) is a pit-lane start: the car gets grid 0
-    and the cars on the grid fill slots 1 to field size minus pit starters.
-    """
-    unknown = set(overrides) - set(entries["driver"])
-    if unknown:
-        raise ValueError(f"not in qualifying: {sorted(unknown)}")
-    pit = {driver for driver, slot in overrides.items() if slot == PIT_LANE}
-    placed = {driver: slot for driver, slot in overrides.items() if slot != PIT_LANE}
-    on_grid = len(entries) - len(pit)
-    slots = sorted(placed.values())
-    if len(set(slots)) != len(slots) or not all(1 <= slot <= on_grid for slot in slots):
-        raise ValueError(f"grid slots must be distinct and between 1 and {on_grid}")
-    order = entries.sort_values("qualifying_position")["driver"]
-    rest = iter(driver for driver in order if driver not in overrides)
-    taken = {slot: driver for driver, slot in placed.items()}
-    grid = {taken[slot] if slot in taken else next(rest): slot for slot in range(1, on_grid + 1)}
-    grid.update({driver: PIT_LANE for driver in pit})
-    return entries["driver"].map(grid)
-
-
-def parse_grid(items: list[str]) -> dict[str, int]:
-    """``["ANT=6", "LEC=pit"]`` -> ``{"ANT": 6, "LEC": 0}``."""
-    overrides = {}
-    for item in items:
-        driver, sep, slot = item.partition("=")
-        if not sep or not driver:
-            raise ValueError(f"expected DRIVER=SLOT or DRIVER=PIT, got {item!r}")
-        value = slot.strip().upper()
-        overrides[driver.strip().upper()] = PIT_LANE if value == "PIT" else int(value)
-    return overrides
+from apex.weekend import PIT_LANE, grid_table, parse_grid, starting_grid  # noqa: F401  (re-exported)
 
 
 def main() -> None:
@@ -78,9 +39,7 @@ def main() -> None:
     entries["grid_position"] = starting_grid(entries, overrides)
     out = Path(args.out or f"data/manual/{args.race_id}_grid.csv")
     out.parent.mkdir(parents=True, exist_ok=True)
-    table = entries.assign(_pit=entries["grid_position"].eq(PIT_LANE)).sort_values(["_pit", "grid_position"])[
-        ["driver", "team", "grid_position", "qualifying_best_lap_s"]
-    ]
+    table = grid_table(entries)
     table.to_csv(out, index=False)
     print(table.to_string(index=False))
     print(f"\nwrote {out}; grid = qualifying order" + (f" with {len(overrides)} penalty change(s)" if overrides else ""))

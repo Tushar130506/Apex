@@ -54,10 +54,16 @@ python scripts/walk_forward_championship.py
 ```
 
 ```bash
-# After qualifying: entry list with grid and qualifying times (no account needed);
-# add penalties as --grid ANT=6 or a pit-lane start as --grid LEC=PIT
-python scripts/fetch_weekend.py --race-id 2026_22
+# A race weekend in one command (no account needed): adds the completed races in
+# data/manual/, and after qualifying uses the real grid and qualifying times;
+# penalties as --grid ANT=6, a pit-lane start as --grid LEC=PIT
+python scripts/race_weekend.py --race-id 2026_22
 ```
+
+The steps it combines are also available on their own:
+`fetch_weekend.py --race-id 2026_22` writes the grid to
+`data/manual/2026_22_grid.csv`, and `predict_race.py` (below) forecasts with
+it through `--entries`.
 
 ```bash
 # Forecast a race that has not been run (add --entries data/manual/2026_22_grid.csv after qualifying)
