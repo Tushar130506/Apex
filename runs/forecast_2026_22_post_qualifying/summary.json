@@ -1,0 +1,25 @@
+{
+  "race_id": "2026_22",
+  "track": "Qatar Grand Prix",
+  "forecast_mode": "post-qualifying",
+  "trained_on_races": 194,
+  "trained_through_race": 202621,
+  "win_temperature": 0.7283102352398694,
+  "predicted_winner": "RUS",
+  "predicted_winner_probability": 0.3700139599636416,
+  "extra_results": [
+    "data/manual/2026_20.csv",
+    "data/manual/2026_21.csv"
+  ],
+  "missing_weekend_inputs": [
+    "quali_gap_pct",
+    "quali_rank",
+    "best_lap_gap_pct",
+    "practice_gap_pct",
+    "practice_rank",
+    "degradation_rel",
+    "team_quali_gap_pct_now",
+    "practice_wet_lap_fraction",
+    "prior_track_safety_car_lap_rate"
+  ]
+}

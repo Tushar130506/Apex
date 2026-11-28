@@ -123,6 +123,19 @@ def test_predict_race_before_and_after_qualifying():
     assert not np.allclose(merged["race_probability_pre"], merged["race_probability_post"])
 
 
+def test_weekend_inputs_missing_for_the_whole_field_are_left_out():
+    table = _table(40)
+    entries = pd.DataFrame({"driver": DRIVERS[::-1], "grid_position": range(1, len(DRIVERS) + 1)})
+    no_times = predict_race(add_upcoming_race(table, "2024_1", "Track 1", entries), "2024_1", calibration_races=5)
+    missing = no_times["missing_weekend_inputs"].iloc[0].split(", ")
+    assert {"quali_gap_pct", "quali_rank", "team_quali_gap_pct_now"} <= set(missing)
+    assert "grid_filled" not in missing
+    with_times = entries.assign(qualifying_best_lap_s=80.0 + 0.1 * entries["grid_position"])
+    timed = predict_race(add_upcoming_race(table, "2024_1", "Track 1", with_times), "2024_1", calibration_races=5)
+    assert "quali_gap_pct" not in timed["missing_weekend_inputs"].iloc[0]
+    assert no_times["race_probability"].sum() == pytest.approx(1.0)
+
+
 def test_append_results_validates_classification():
     table = _table(3)
     extra = table[table["race_id"].eq("2020_1")].assign(race_id="2020_4")

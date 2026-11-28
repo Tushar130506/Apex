@@ -106,6 +106,9 @@ def forecast_and_save(
         "predicted_winner": str(forecast["driver"].iloc[0]),
         "predicted_winner_probability": float(forecast["race_probability"].iloc[0]),
         "extra_results": [str(path) for path in extra_results],
+        "missing_weekend_inputs": [
+            column for column in str(forecast["missing_weekend_inputs"].iloc[0]).split(", ") if column
+        ],
     }
     (output / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return forecast, summary

@@ -19,6 +19,7 @@ the earlier winner classifier and is kept only for history.
 | Championship ties were split equally | Fixed | Countback: most wins, then seconds, and so on. |
 | Championship treated classifier scores as log-strengths, making future races nearly uniform | Fixed | Remaining races use calibrated strengths plus a form-drift term for long horizons. |
 | No sprint points in forecasts | Fixed | `--sprint-rounds` simulates future sprints; `--sprint-results` adds completed ones. |
+| Forecast after qualifying filled missing practice and qualifying times with training medians | Fixed | Inputs the whole field lacks are left out of that forecast; winner log loss 1.134 vs 1.421 in a masked backtest (see Forecasts). |
 | Evaluation on 10 races | Fixed | 133 races (2021-2026), every one predicted from earlier races only, with bootstrap intervals. |
 
 Not fixable from this repository: fuel load is estimated, there is no archive
@@ -270,9 +271,10 @@ How the pre-weekend (form-only) forecasts did:
 | 21, Las Vegas | VER 30.1%, ANT 22.0%, NOR 12.2% | VER, NOR, PIA |
 
 Replayed after qualifying (actual grid and qualifying times, data through
-round 20), the Las Vegas forecast becomes VER 73.8%, RUS 10.2%, ANT 8.9%
+round 20), the Las Vegas forecast becomes VER 75.7%, ANT 10.3%, RUS 8.2%
 (Antonelli took pole but started sixth after a penalty; VER was 70.8% before
-the 28 November fixes). Reproduce with `python scripts/race_weekend.py
+the 28 November fixes and 73.8% before practice columns the race lacks were
+left out, see below). Reproduce with `python scripts/race_weekend.py
 --race-id 2026_21 --grid ANT=6`. Forecasts made after
 qualifying are the model's evaluated mode; pre-weekend ones are much weaker.
 
@@ -281,6 +283,38 @@ Round 22, Qatar (pre-weekend, form only, data through round 21):
 | | 1st | 2nd | 3rd | 4th | 5th |
 |---|---|---|---|---|---|
 | Win probability | VER 41.2% | NOR 14.7% | ANT 14.7% | RUS 9.1% | LEC 6.3% |
+
+Round 22, Qatar after qualifying (grid RUS, ANT, NOR, PIA, HAD, VER, LEC,
+LIN, HAM, LAW; no penalties announced when it was made). Jolpica had published
+the qualifying order but not the lap times, and there is no practice data, so
+the forecast uses the grid and prior form only:
+
+| Driver | Grid | Win | Podium | Points | Expected finish |
+|---|---:|---:|---:|---:|---:|
+| Russell | 1 | 37.0% | 75.9% | 100% | 2.5 |
+| Antonelli | 2 | 34.8% | 73.8% | 100% | 2.6 |
+| Norris | 3 | 12.5% | 47.0% | 99.9% | 3.9 |
+| Verstappen | 6 | 9.4% | 40.4% | 99.7% | 4.2 |
+| Piastri | 4 | 2.5% | 18.6% | 96.9% | 5.9 |
+| Hadjar | 5 | 2.3% | 17.4% | 95.9% | 6.1 |
+
+Weekend inputs the whole field lacks are left out of the model for that
+forecast (listed in `summary.json` as `missing_weekend_inputs`) rather than
+filled with the training median. Masked backtest on the last 40 races, with
+qualifying times and practice columns blanked for the target race only
+(uncalibrated winner log loss):
+
+| Model for the blanked race | Log loss | Winner correct |
+|---|---:|---:|
+| Full model, blanks filled with the median (before) | 1.421 | 52.5% |
+| Model without the blanked columns (now) | 1.134 | 55.0% |
+| Full model with the real values (reference) | 1.045 | 65.0% |
+
+Leaving them out is better by 0.288 (95% interval 0.202 to 0.369;
+`scripts/masked_backtest.py`, per race in `runs/feature_tests/masked_weekend_inputs.csv`). The first
+Qatar run, before this change, had Antonelli 38.5%, Russell 18.0%, Verstappen
+16.4%. Re-run `race_weekend.py` once Jolpica adds the qualifying times: the
+full model then applies.
 
 Championship after round 21, sprints included (the six 2026 sprints are in
 `data/manual/sprint_results_2026.csv`), two races left and no sprints
@@ -302,7 +336,7 @@ official points where the table has them; rounds 20 and 21 and the sprints
 are scored from classified positions, so check them against the official
 standings before quoting them.
 
-Files: `runs/forecast_2026_22/`, `runs/season_forecast_2026/`. The stored
+Files: `runs/forecast_2026_22/`, `runs/forecast_2026_22_post_qualifying/`, `runs/season_forecast_2026/`. The stored
 `runs/forecast_2026_20/` and `runs/forecast_2026_21/` are the pre-race
 forecasts for those rounds.
 

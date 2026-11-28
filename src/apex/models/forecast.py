@@ -13,6 +13,7 @@ import pandas as pd
 
 from apex.features.form_features import (
     FORM_COLUMNS,
+    WEEKEND_COLUMNS,
     ORDER_MODEL_COLUMNS,
     build_order_features,
     canonical_team,
@@ -112,7 +113,16 @@ def predict_race(
         raise ValueError(f"{race_id} is not in the table")
     target_order = int(order[target_mask].iloc[0])
     post_qualifying = _target_has_weekend_data(features[target_mask])
-    columns = ORDER_MODEL_COLUMNS if post_qualifying else FORM_COLUMNS
+    columns = list(ORDER_MODEL_COLUMNS if post_qualifying else FORM_COLUMNS)
+    # A weekend input the target race lacks for every driver (practice before
+    # F1TV data, qualifying times before they are published) would be filled
+    # with the training median for the whole field. A model trained without it
+    # forecasts such races better (masked backtest in RACE_MODEL_REPORT.md).
+    missing = [
+        column for column in columns
+        if column in WEEKEND_COLUMNS and features.loc[target_mask, column].isna().all()
+    ]
+    columns = [column for column in columns if column not in missing]
     earlier = [value for value in completed_orders(features) if value < target_order]
     if len(earlier) < 2:
         raise ValueError("at least two earlier completed races are required")
@@ -126,6 +136,7 @@ def predict_race(
     result = predictions[predictions["race_id"].eq(race_id)].copy()
     result["forecast_mode"] = "post-qualifying" if post_qualifying else "pre-weekend"
     result["calibration_races"] = len(warmup)
+    result["missing_weekend_inputs"] = ", ".join(missing)
     return result.sort_values("predicted_position").reset_index(drop=True)
 
 
