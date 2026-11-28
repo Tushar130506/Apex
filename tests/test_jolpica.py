@@ -184,3 +184,10 @@ def test_race_weekend_script_parses():
     result = subprocess.run([sys.executable, str(ROOT / "scripts" / "race_weekend.py"), "--help"],
                             capture_output=True, text=True, cwd=ROOT)
     assert result.returncode == 0 and "--pre-weekend" in result.stdout
+
+
+def test_race_weekend_rejects_grid_with_pre_weekend():
+    import subprocess, sys
+    result = subprocess.run([sys.executable, str(ROOT / "scripts" / "race_weekend.py"), "--race-id", "2026_22",
+                             "--pre-weekend", "--grid", "ANT=6"], capture_output=True, text=True, cwd=ROOT)
+    assert result.returncode == 2 and "--pre-weekend" in result.stderr

@@ -36,7 +36,10 @@ def main() -> None:
         overrides = parse_grid(args.grid)
     except ValueError as error:
         parser.error(str(error))
-    entries["grid_position"] = starting_grid(entries, overrides)
+    try:
+        entries["grid_position"] = starting_grid(entries, overrides)
+    except ValueError as error:
+        parser.error(str(error))
     out = Path(args.out or f"data/manual/{args.race_id}_grid.csv")
     out.parent.mkdir(parents=True, exist_ok=True)
     table = grid_table(entries)

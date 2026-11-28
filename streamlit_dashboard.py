@@ -449,7 +449,7 @@ def render_season_hub() -> None:
                                                                                       format="%.2f"),
                                     "deg_at_20_laps_range": "Range across races (s)",
                                     "pit_stops_per_race": st.column_config.NumberColumn("Pit stops per race",
-                                                                                        format="%.0f")})
+                                                                                        format="%.1f")})
         if not teams.empty:
             latest = int(teams["season"].max())
             st.markdown(f"**Team race pace, {latest}**: gap to the median team at a 12-lap-old tyre "

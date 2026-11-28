@@ -6,5 +6,9 @@
   "trained_through_race": 202621,
   "win_temperature": 0.8834644356687116,
   "predicted_winner": "VER",
-  "predicted_winner_probability": 0.41179776923878564
+  "predicted_winner_probability": 0.41179776923878564,
+  "extra_results": [
+    "data/manual/2026_20.csv",
+    "data/manual/2026_21.csv"
+  ]
 }

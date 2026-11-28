@@ -53,6 +53,8 @@ def main() -> None:
         overrides = parse_grid(args.grid)
     except ValueError as error:
         parser.error(str(error))
+    if args.pre_weekend and overrides:
+        parser.error("--grid cannot be combined with --pre-weekend (the grid comes from qualifying)")
 
     track = args.track or event_name(season, round_number)
     if track is None:
@@ -64,12 +66,15 @@ def main() -> None:
     if not args.pre_weekend:
         entries = qualifying(season, round_number)
         if entries.empty:
+            if overrides:
+                parser.error(f"--grid needs qualifying results, and none are published for {args.race_id} yet")
             print(f"Qualifying for {args.race_id} is not published yet: making the pre-weekend forecast.")
             entries = None
-            if overrides:
-                parser.error("--grid needs qualifying results")
         else:
-            entries["grid_position"] = starting_grid(entries, overrides)
+            try:
+                entries["grid_position"] = starting_grid(entries, overrides)
+            except ValueError as error:
+                parser.error(str(error))
             entries = grid_table(entries)
             grid_path = Path(args.manual) / f"{args.race_id}_grid.csv"
             entries.to_csv(grid_path, index=False)
