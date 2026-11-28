@@ -209,8 +209,14 @@ not yet used by any model).
 streamlit run streamlit_dashboard.py
 ```
 
-The dashboard reads stored predictions and forecasts from `runs/`, and lap and
-result files from `data/processed/` when they exist.
+The **Season hub** works on a fresh clone with no lap data or account: the
+latest race forecast (before or after qualifying), both championships with
+title probabilities and `title_status`, the model's walk-forward accuracy
+against the pole-sitter and grid-only baselines with calibration, fuel and
+tyre wear per circuit and team, and the feature tests. It reads only the
+committed files in `runs/` (`apex.reporting`). With processed laps in
+`data/processed/`, the telemetry and on-demand prediction tabs appear beside
+it.
 
 ```bash
 APEX_RUN=runs/pace_v1 uvicorn apex.api.app:app

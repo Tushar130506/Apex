@@ -125,7 +125,13 @@ def canonical_team(team: pd.Series) -> pd.Series:
 
 
 def circuit_key(frame: pd.DataFrame, circuits_file: Path | str | None = None) -> pd.Series:
-    """Circuit of each row: a ``circuit`` column, else the reference table, else the event name."""
+    """Circuit of each row.
+
+    In order: a ``circuit`` column, the reference table by ``race_id``, the
+    circuit of the latest listed race with the same event name, the event
+    name itself. Extend ``data/reference/race_circuits.csv`` each season so
+    renamed or moved events are keyed correctly.
+    """
     path = Path(circuits_file) if circuits_file is not None else CIRCUITS_FILE
     by_race = (
         pd.read_csv(path).set_index("race_id")["circuit"] if path.exists() else pd.Series(dtype=object)
@@ -133,8 +139,22 @@ def circuit_key(frame: pd.DataFrame, circuits_file: Path | str | None = None) ->
     key = frame["race_id"].astype(str).map(by_race)
     if "circuit" in frame:
         key = frame["circuit"].where(frame["circuit"].notna(), key)
-    fallback = frame["track"] if "track" in frame else pd.Series(None, index=frame.index, dtype=object)
-    return key.where(key.notna(), fallback)
+    if "track" not in frame:
+        return key
+    # A race not in the table (e.g. next season) takes the circuit of the most
+    # recent listed race with the same event name, so it keeps its history.
+    track = frame["track"]
+    known = pd.DataFrame({"track": track, "key": key, "order": race_order_or_nan(frame["race_id"])})
+    known = known[known["key"].notna() & known["track"].notna()].sort_values("order")
+    by_name = known.drop_duplicates("track", keep="last").set_index("track")["key"]
+    key = key.where(key.notna(), track.map(by_name))
+    return key.where(key.notna(), track)
+
+
+def race_order_or_nan(race_id: pd.Series) -> pd.Series:
+    """Like :func:`race_order`, but NaN for identifiers not of the form YYYY_round."""
+    parts = race_id.astype(str).str.extract(r"^(?P<season>\d{4})_(?P<round>\d+)$").astype(float)
+    return parts["season"] * 100 + parts["round"]
 
 
 def race_order(race_id: pd.Series) -> pd.Series:

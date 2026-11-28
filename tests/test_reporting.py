@@ -1,0 +1,63 @@
+"""The dashboard's season hub reads committed runs/ files without lap data."""
+import json
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from apex import reporting
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_committed_results_load():
+    forecasts = reporting.race_forecasts()
+    assert forecasts and forecasts[0].race_id >= "2026_22"
+    assert forecasts[0].table["race_probability"].is_monotonic_decreasing
+    assert forecasts[0].table["race_probability"].sum() == pytest.approx(1.0, abs=1e-3)   # CSV rounds to 4 dp
+    season = reporting.season_forecast()
+    assert season is not None and season.season == 2026 and not season.drivers.empty
+    accuracy = reporting.model_accuracy()
+    assert accuracy is not None and accuracy.overall["races"] == 133
+    low, high = accuracy.versus_pole_interval_points
+    assert low < accuracy.versus_pole_accuracy_points < high
+    assert not reporting.feature_tests().empty
+    circuits, teams = reporting.race_pace_tables()
+    assert not circuits.empty and not teams.empty
+
+
+def test_after_qualifying_forecast_comes_before_pre_weekend(tmp_path):
+    for name, mode, favourite in (("forecast_2026_22", "pre-weekend", "VER"),
+                                  ("forecast_2026_22_post_qualifying", "post-qualifying", "NOR"),
+                                  ("forecast_2026_9", "pre-weekend", "ANT")):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "summary.json").write_text(json.dumps(
+            {"race_id": name.split("_")[1] + "_" + name.split("_")[2], "track": "T", "forecast_mode": mode,
+             "trained_through_race": 202621}))
+        pd.DataFrame({"driver": [favourite, "X"], "race_probability": [0.6, 0.4]}).to_csv(
+            folder / "race_forecast.csv", index=False)
+    found = reporting.race_forecasts(tmp_path)
+    assert [(item.race_id, item.mode) for item in found] == [
+        ("2026_22", "after qualifying"), ("2026_22", "pre-weekend"), ("2026_9", "pre-weekend")]
+    assert found[0].table["driver"].iloc[0] == "NOR" and found[0].trained_through == "2026_21"
+
+
+def test_missing_files_give_empty_results(tmp_path):
+    assert reporting.race_forecasts(tmp_path) == []
+    assert reporting.season_forecast(tmp_path) is None and reporting.model_accuracy(tmp_path) is None
+    assert reporting.feature_tests(tmp_path).empty
+    circuits, teams = reporting.race_pace_tables(tmp_path)
+    assert circuits.empty and teams.empty
+
+
+def test_dashboard_shows_the_season_hub_without_lap_data():
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    if list((ROOT / "data" / "processed").glob("laps_*.parquet")):
+        pytest.skip("lap data present; this test covers the no-lap mode")
+    app = AppTest.from_file(str(ROOT / "streamlit_dashboard.py"), default_timeout=120).run()
+    assert not app.exception, [error.value for error in app.exception]
+    headers = [element.value for element in app.subheader]
+    assert {"Race forecast", "Championship", "How good is the model?"} <= set(headers)
+    assert len(app.dataframe) >= 5

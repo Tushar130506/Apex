@@ -118,3 +118,18 @@ def test_api_rejects_bad_requests_with_422():
         assert client.post("/strategy", json={**body, **bad}).status_code == 422
     last = client.post("/strategy", json={**body, "lap": 57, "compounds_used": ["HARD"]})
     assert last.status_code == 200 and last.json()["best"] == "No stop"
+
+
+def test_api_serialises_a_no_stop_row_next_to_stopping_strategies():
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+    from apex.api.app import app
+    client = TestClient(app, raise_server_exceptions=False)
+    body = dict(lap=50, total_laps=55, compound="MEDIUM", tyre_age=30, fuel_kg=8, base_pace=88, n_samples=200,
+                compounds_used=["HARD"])
+    response = client.post("/strategy", json=body)
+    assert response.status_code == 200
+    rows = response.json()["table"]
+    assert any(row["strategy"] == "No stop" and row["first_stop"] is None for row in rows)
+    assert any(row["first_stop"] is not None for row in rows)

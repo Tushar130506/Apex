@@ -53,7 +53,9 @@ def strategy(r: StrategyRequest):
     out = recommend(st, PACE, a, r.n_samples, data_ok=r.data_ok, data_msg=r.data_msg,
                     ood_reasons=r.ood_reasons)
     if "table" in out:
-        out["table"] = out["table"].round(3).to_dict("records")
+        table = out["table"].round(3).astype(object)
+        # JSON has no NaN: a "No stop" row has no first stop.
+        out["table"] = table.where(table.notna(), None).to_dict("records")
     return out
 
 

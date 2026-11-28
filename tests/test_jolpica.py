@@ -140,3 +140,30 @@ def test_red_flag_pit_lane_waits_are_not_counted_as_stops():
     stops = pd.DataFrame({"pit_lane_s": [22.1, 24.0, 1500.0, float("nan")]})
     assert count_pit_stops(stops) == (3, 1)
     assert count_pit_stops(pd.DataFrame(columns=["driver", "lap_no", "pit_lane_s"])) == (0, 0)
+
+
+def test_empty_pit_stops_are_cached_only_for_a_race_of_a_few_laps(monkeypatch):
+    import apex.ingestion.jolpica as jolpica
+    seen = []
+
+    def fake_races(path, cache_empty=False):
+        if path.endswith("results"):
+            return [{**RACE, "Results": [{"Driver": _driver("VER", "max_verstappen"), "Constructor": {"name": "Red Bull"}}]}]
+        if path.endswith("laps"):
+            return [{**RACE, "Laps": [{"number": str(n), "Timings": [
+                {"driverId": "max_verstappen", "position": "1", "time": "1:30.0"}]} for n in range(1, laps + 1)]}]
+        seen.append(cache_empty)
+        return []
+
+    monkeypatch.setattr(jolpica, "races", fake_races)
+    for laps in (57, 3):
+        jolpica.race_laps(2026, 22)
+    assert seen == [False, True]
+
+
+def test_unlisted_races_take_the_circuit_of_the_same_event_name():
+    from apex.features.form_features import circuit_key
+    frame = pd.DataFrame({"race_id": ["2025_1", "2026_14", "2027_1", "2027_9"],
+                          "track": ["Australian Grand Prix", "Spanish Grand Prix", "Australian Grand Prix",
+                                    "Spanish Grand Prix"]})
+    assert circuit_key(frame).tolist() == ["albert_park", "madring", "albert_park", "madring"]

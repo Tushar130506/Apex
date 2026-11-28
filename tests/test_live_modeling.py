@@ -84,6 +84,15 @@ def test_hazard_estimate_shrinks_towards_the_base_rate():
     assert max(none.values()) == 0
 
 
+def test_a_track_without_safety_cars_is_shrunk_to_the_field_rate_not_zero():
+    from apex.models.safety_hazard import historical_lap_hazard
+    rows = [{"session_id": f"{track}{n}", "track": track, "lap_no": lap,
+             "track_status": "4" if (track == "busy" and lap == 10) else "1"}
+            for track in ("busy", "calm") for n in range(10) for lap in range(1, 58)]
+    calm = historical_lap_hazard(pd.DataFrame(rows), track="calm")
+    assert 0 < min(calm.values()) < 0.01
+
+
 def test_compound_degradation_fit_without_stint_columns_keeps_an_intercept():
     age = np.tile(np.arange(0, 31), 4).astype(float)
     laps = pd.DataFrame(dict(valid=True, is_pit_lap=False, compound="MEDIUM", tyre_age=age, fuel_kg=0.0,

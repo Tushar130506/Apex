@@ -21,6 +21,7 @@ from apex.features.winner_features import (
     build_race_safety_summary,
 )
 from apex.models.forecast import add_upcoming_race, predict_race
+from apex import reporting
 
 
 ROOT = Path(__file__).parent
@@ -246,6 +247,16 @@ def predict_future_circuit(
     return forecast.sort_values("predicted_position")
 
 
+def _scheduled_race_id(season: int, circuit: str) -> str:
+    """race_id of a circuit's race in a season, from data/reference/race_circuits.csv."""
+    path = ROOT / "data" / "reference" / "race_circuits.csv"
+    if not path.exists():
+        return ""
+    table = pd.read_csv(path)
+    match = table[table["race_id"].str.startswith(f"{season}_") & table["circuit"].eq(circuit)]
+    return str(match["race_id"].iloc[-1]) if not match.empty else ""
+
+
 def _session_type(value: object) -> str:
     text = str(value)
     match = re.search(r"_(Practice 1|Practice 2|Practice 3|Qualifying|Sprint Qualifying|Sprint|Race)$", text)
@@ -295,8 +306,187 @@ def _format_driver(value: object) -> str:
     return str(value) if pd.notna(value) else "Unknown"
 
 
+LABELS = {
+    "driver": "Driver", "team": "Team", "current_points": "Points", "expected_final_points": "Expected final",
+    "max_possible_points": "Max possible", "title_status": "Status", "season": "Season", "races": "Races",
+}
+
+
+
+def _pct(frame: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
+    out = frame.copy()
+    for column in columns:
+        if column in out:
+            out[column] = out[column] * 100
+    return out
+
+
+def render_season_hub() -> None:
+    """Forecasts, standings, accuracy and race pace from committed ``runs/`` files only."""
+    st.header("Season hub")
+    st.caption("Built from the results stored in the repository: no lap data or account needed.")
+    forecasts = reporting.race_forecasts()
+    season = reporting.season_forecast()
+    accuracy = reporting.model_accuracy()
+
+    st.subheader("Race forecast")
+    if not forecasts:
+        st.info("No race forecast stored yet. Run `python scripts/predict_race.py --race-id <YYYY_round> ...`.")
+    else:
+        labels = [f"{item.track or item.race_id} ({item.race_id}) · {item.mode}" for item in forecasts]
+        chosen = forecasts[st.selectbox("Forecast", range(len(forecasts)), format_func=lambda i: labels[i])]
+        cards = st.columns(3)
+        top = chosen.table.iloc[0]
+        cards[0].metric("Favourite", f"{top['driver']} ({top.get('team', '')})")
+        cards[1].metric("Win probability", f"{top['race_probability']:.1%}")
+        cards[2].metric("Data through", chosen.trained_through or "-")
+        if chosen.mode == "pre-weekend":
+            st.caption("Pre-weekend forecasts use form only and are much weaker than forecasts made after qualifying.")
+        shown = [c for c in ("driver", "team", "grid_position", "race_probability", "podium_probability",
+                             "points_probability", "expected_position")
+                 if c in chosen.table and chosen.table[c].notna().any()]
+        st.dataframe(
+            _pct(chosen.table[shown], ["race_probability", "podium_probability", "points_probability"]),
+            hide_index=True, use_container_width=True,
+            column_config={
+                "race_probability": st.column_config.ProgressColumn("Win", min_value=0, max_value=100, format="%.1f%%"),
+                "podium_probability": st.column_config.ProgressColumn("Podium", min_value=0, max_value=100, format="%.1f%%"),
+                "points_probability": st.column_config.ProgressColumn("Points", min_value=0, max_value=100, format="%.1f%%"),
+                "grid_position": st.column_config.NumberColumn("Grid", format="P%d"),
+                "expected_position": st.column_config.NumberColumn("Expected finish", format="%.1f"),
+                **LABELS,
+            },
+        )
+
+    st.subheader("Championship")
+    if season is None:
+        st.info("No season forecast stored yet. Run `python scripts/forecast_season.py ...`.")
+    else:
+        st.caption(f"{season.season}, after {season.completed_races} races; remaining: "
+                   + (", ".join(season.remaining) or "none"))
+        left, right = st.columns(2)
+        driver_cols = [c for c in ("driver", "team", "current_points", "expected_final_points", "win_probability",
+                                   "top_three_probability", "max_possible_points", "title_status") if c in season.drivers]
+        team_cols = [c for c in ("team", "current_points", "expected_final_points", "win_probability",
+                                 "max_possible_points", "title_status") if c in season.constructors]
+        title = st.column_config.ProgressColumn("Title", min_value=0, max_value=100, format="%.1f%%")
+        left.markdown("**Drivers**")
+        left.dataframe(_pct(season.drivers[driver_cols], ["win_probability", "top_three_probability"]),
+                       hide_index=True, use_container_width=True,
+                       column_config={**LABELS, "win_probability": title,
+                                      "current_points": st.column_config.NumberColumn("Points", format="%.0f"),
+                                      "expected_final_points": st.column_config.NumberColumn("Expected final", format="%.0f"),
+                                      "max_possible_points": st.column_config.NumberColumn("Max possible", format="%.0f"),
+                                      "top_three_probability": st.column_config.ProgressColumn(
+                                          "Top three", min_value=0, max_value=100, format="%.1f%%")})
+        right.markdown("**Constructors**")
+        right.dataframe(_pct(season.constructors[team_cols], ["win_probability"]),
+                        hide_index=True, use_container_width=True,
+                        column_config={**LABELS, "win_probability": title,
+                                       "current_points": st.column_config.NumberColumn("Points", format="%.0f"),
+                                       "expected_final_points": st.column_config.NumberColumn("Expected final", format="%.0f"),
+                                       "max_possible_points": st.column_config.NumberColumn("Max possible", format="%.0f")})
+        st.caption("`title_status` is from points alone: clinched, contender (still mathematically possible) "
+                   "or eliminated.")
+
+    st.subheader("How good is the model?")
+    if accuracy is None:
+        st.info("No evaluation stored. Run `python scripts/evaluate_race_model.py`.")
+    else:
+        overall = accuracy.overall
+        cards = st.columns(4)
+        cards[0].metric("Winner accuracy", f"{overall.get('winner_accuracy', float('nan')):.1%}")
+        cards[0].caption(f"Picking the pole-sitter: {overall.get('pole_sitter_accuracy', float('nan')):.1%}")
+        cards[1].metric("Winner in top three", f"{overall.get('winner_in_top_three', float('nan')):.1%}")
+        cards[2].metric("Log loss (lower is better)", f"{overall.get('race_log_loss', float('nan')):.3f}")
+        cards[2].caption(f"Grid-only model: {overall.get('grid_only_log_loss', float('nan')):.3f}")
+        cards[3].metric("Races scored", int(overall.get("races", 0)))
+        cards[3].caption("Each predicted from earlier races only")
+        grid = accuracy.versus_grid_log_loss
+        if grid:
+            st.write(f"Log loss against the grid-only model: {grid['mean_difference']:+.3f} per race "
+                     f"(95% interval {grid['ci95_low']:+.3f} to {grid['ci95_high']:+.3f}; negative is better).")
+        if accuracy.versus_pole_accuracy_points is not None and accuracy.versus_pole_interval_points:
+            low, high = accuracy.versus_pole_interval_points
+            st.write(f"Winner accuracy against picking the pole-sitter: {accuracy.versus_pole_accuracy_points:+.1f} "
+                     f"points (95% interval {low:+.1f} to {high:+.1f}); not statistically established when the "
+                     "interval includes zero.")
+        seasons = accuracy.by_season[[c for c in ("season", "races", "winner_accuracy", "pole_sitter_accuracy",
+                                                   "winner_in_top_three", "race_log_loss", "grid_only_log_loss")
+                                      if c in accuracy.by_season]]
+        st.dataframe(
+            _pct(seasons, ["winner_accuracy", "pole_sitter_accuracy", "winner_in_top_three"]),
+            hide_index=True, use_container_width=True,
+            column_config={**LABELS,
+                           "winner_accuracy": st.column_config.NumberColumn("Model accuracy", format="%.1f%%"),
+                           "pole_sitter_accuracy": st.column_config.NumberColumn("Pole-sitter", format="%.1f%%"),
+                           "winner_in_top_three": st.column_config.NumberColumn("Winner in top three", format="%.1f%%"),
+                           "race_log_loss": st.column_config.NumberColumn("Log loss", format="%.3f"),
+                           "grid_only_log_loss": st.column_config.NumberColumn("Grid-only log loss", format="%.3f")},
+        )
+        if not accuracy.win_calibration.empty:
+            st.markdown("**Calibration of win probabilities**: drivers given each band, and how often they won")
+            calibration = _pct(accuracy.win_calibration, ["predicted", "observed"])
+            calibration["band"] = calibration["band"].str.replace("-0.00", "0.00", regex=False)
+            st.dataframe(calibration, hide_index=True, use_container_width=True,
+                         column_config={"band": "Predicted band", "rows": "Drivers",
+                                        "predicted": st.column_config.NumberColumn("Mean predicted", format="%.1f%%"),
+                                        "observed": st.column_config.NumberColumn("Observed", format="%.1f%%")})
+
+    st.subheader("Fuel, track and tyre wear from race laps")
+    circuits, teams = reporting.race_pace_tables()
+    if circuits.empty:
+        st.info("No race-pace measurements stored. Run `python scripts/race_pace_study.py --seasons ...`.")
+    else:
+        st.caption("Per dry race: lap-time gain per lap (fuel burn plus track grip) and time a 20-lap-old tyre "
+                   "has lost. Tyre wear is pulled towards the all-track median for circuits with few races.")
+        shown = [c for c in ("track", "races", "progress_s_per_lap", "deg_at_20_laps_s", "deg_at_20_laps_range",
+                             "pit_stops_per_race") if c in circuits]
+        st.dataframe(circuits[shown], hide_index=True, use_container_width=True,
+                     column_config={"track": "Circuit", "races": "Dry races",
+                                    "progress_s_per_lap": st.column_config.NumberColumn("Gain per lap (s)", format="%.3f"),
+                                    "deg_at_20_laps_s": st.column_config.NumberColumn("Tyre loss at 20 laps (s)",
+                                                                                      format="%.2f"),
+                                    "deg_at_20_laps_range": "Range across races (s)",
+                                    "pit_stops_per_race": st.column_config.NumberColumn("Pit stops per race",
+                                                                                        format="%.0f")})
+        if not teams.empty:
+            latest = int(teams["season"].max())
+            st.markdown(f"**Team race pace, {latest}**: gap to the median team at a 12-lap-old tyre "
+                        "(negative is faster) and tyre wear against the median team")
+            st.dataframe(teams[teams["season"].eq(latest)].drop(columns="season"), hide_index=True,
+                         use_container_width=True,
+                         column_config={"team": "Team", "races": "Races",
+                                        "pace_gap_pct": st.column_config.NumberColumn("Pace gap (%)", format="%+.2f"),
+                                        "deg_rel_s_per_lap": st.column_config.NumberColumn(
+                                            "Wear vs median (s/lap)", format="%+.3f")})
+
+    tests = reporting.feature_tests()
+    if not tests.empty:
+        st.subheader("Features tested")
+        st.caption("Each set was added to the model and both were refitted before every race; a set is adopted "
+                   "only if the whole 95% interval of the log-loss difference is below zero.")
+        st.dataframe(tests, hide_index=True, use_container_width=True,
+                     column_config={"test": "Test", "features": "Features", "races": "Races",
+                                    "log_loss_current": st.column_config.NumberColumn("Current", format="%.3f"),
+                                    "log_loss_with_features": st.column_config.NumberColumn("With features",
+                                                                                            format="%.3f"),
+                                    "difference": st.column_config.NumberColumn("Difference", format="%+.4f"),
+                                    "ci95_low": st.column_config.NumberColumn("95% low", format="%+.4f"),
+                                    "ci95_high": st.column_config.NumberColumn("95% high", format="%+.4f"),
+                                    "verdict": "Verdict"})
+
+
+lap_files = sorted(PROCESSED.glob("laps_*.parquet"))
+if not lap_files:
+    st.title("🏁 APEX Race Intelligence")
+    render_season_hub()
+    st.info("Lap-level views (telemetry, on-demand predictions) need processed laps: run "
+            "`python scripts/rebuild_data.py` with an F1TV account, or "
+            "`python scripts/build_dataset.py season 2024 2025`.")
+    st.stop()
+
 try:
-    lap_files = sorted(PROCESSED.glob("laps_*.parquet"))
     signature = tuple((str(path), path.stat().st_mtime_ns) for path in lap_files)
     laps = load_laps(signature)
 except FileNotFoundError:
@@ -338,8 +528,8 @@ with st.sidebar:
             else 0
         )
         st.info(
-            f"2026 data is currently loaded through race {loaded_races} "
-            "(Mexico City). Abu Dhabi is not materialized yet."
+            f"{season} lap data is loaded through race {loaded_races}; later races appear "
+            "once their laps are processed."
         )
     track = st.selectbox("Circuit", track_options)
     track_laps = season_laps[season_laps["track"].eq(track)]
@@ -365,7 +555,7 @@ with st.sidebar:
     target_race_id = (
         str(target_race_ids[0])
         if len(target_race_ids)
-        else ("2026_24" if season == 2026 and track == "Abu Dhabi Grand Prix" else "")
+        else (_scheduled_race_id(season, "yas_marina") if track == "Abu Dhabi Grand Prix" else "")
     )
     ask_model = st.button(
         "Ask model now",
@@ -399,9 +589,12 @@ if not selected_prediction.empty:
     selected_prediction["display_probability"] = _effective_probability(selected_prediction)
 selected_driver_prediction = selected_prediction[selected_prediction["driver"].eq(driver)].copy()
 
-tabs = st.tabs(
-    ["Prediction", "Championship", "Compare model", "Telemetry", "Season overview", "Data quality"]
+hub_tab, *tabs = st.tabs(
+    ["Season hub", "Prediction", "Championship", "Compare model", "Telemetry", "Season overview", "Data quality"]
 )
+
+with hub_tab:
+    render_season_hub()
 
 with tabs[0]:
     st.header(f"{track} · {season}")

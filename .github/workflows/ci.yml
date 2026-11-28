@@ -23,6 +23,6 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install
-        run: pip install -e ".[ml,app,dev]"
+        run: pip install -e ".[ml,app,dashboard,dev]"
       - name: Test
         run: pytest -q

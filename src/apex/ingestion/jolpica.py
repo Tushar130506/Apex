@@ -28,6 +28,7 @@ CACHE_DIR = os.environ.get("APEX_JOLPICA_CACHE", "data/raw/jolpica")
 # The service allows about 500 requests an hour; stay under it.
 MIN_INTERVAL_S = float(os.environ.get("APEX_JOLPICA_INTERVAL", "7.5"))
 _last_request = 0.0
+SHORT_RACE_LAPS = 5   # a race this short may genuinely have no pit stops
 
 
 def lap_seconds(value: object) -> float:
@@ -189,10 +190,12 @@ def race_laps(season: int, round_number: int) -> tuple[pd.DataFrame, pd.DataFram
     laps = races(f"{season}/{round_number}/laps")
     if not laps or not laps[0].get("Laps"):
         raise ValueError(f"no lap times published for {season} round {round_number}")
-    # Lap times and pit stops are published together, so once laps exist an
-    # empty pit-stop table is final (a race without stops) and can be cached.
-    pits = races(f"{season}/{round_number}/pitstops", cache_empty=True)
     lap_frame = lap_table(laps[0], codes)
+    # An empty pit-stop table is final only for a race of a few laps (Belgium
+    # 2021). For a full race it more likely means not published yet, so it is
+    # fetched again next time rather than cached as "no stops".
+    short_race = int(lap_frame["lap_no"].max()) <= SHORT_RACE_LAPS if not lap_frame.empty else False
+    pits = races(f"{season}/{round_number}/pitstops", cache_empty=short_race)
     if not lap_frame.empty:
         teams = {code: row["Constructor"]["name"] for row in results[0].get("Results", [])
                  for code in [codes[row["Driver"]["driverId"]]]}
