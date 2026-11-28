@@ -269,6 +269,22 @@ def mesh_cells(case: str | Path) -> float:
     return float("nan")
 
 
+def solver_log(case: str | Path) -> Path | None:
+    """The log of the solver named in controlDict (``log.<application>``).
+
+    Falls back to the most recently written ``log.*Foam`` when controlDict
+    names no application or its log is missing.
+    """
+    case = Path(case)
+    control = case / "system" / "controlDict"
+    if control.exists():
+        found = re.search(r"^application\s+(\w+);", control.read_text(), flags=re.MULTILINE)
+        if found and (case / f"log.{found.group(1)}").exists():
+            return case / f"log.{found.group(1)}"
+    logs = sorted(case.glob("log.*Foam"), key=lambda path: path.stat().st_mtime)
+    return logs[-1] if logs else None
+
+
 def solver_setup(case: str | Path) -> str:
     """Solver and turbulence model, so studies with different set-ups are not mixed."""
     case = Path(case)
@@ -304,8 +320,8 @@ def read_case(case: str | Path, *, window: int = 50, coefficient_tol: float = 0.
         and tail["Cd"].std() <= coefficient_tol * abs(cd)
         and tail["Cl"].std() <= coefficient_tol * max(abs(cl), 1e-9)
     )
-    logs = sorted(case.glob("log.*Foam"))
-    residuals = final_residuals(logs[-1]) if logs else {}
+    log = solver_log(case)
+    residuals = final_residuals(log) if log is not None else {}
     return {
         "geometry_id": design["geometry_id"],
         "provenance": "openfoam",
@@ -344,5 +360,6 @@ __all__ = [
     "force_history",
     "mesh_cells",
     "read_case",
+    "solver_log",
     "write_cases",
 ]

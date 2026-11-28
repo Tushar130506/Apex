@@ -67,3 +67,54 @@ def test_pace_model_for_a_new_circuit_follows_lap_length():
     assert short.deg == ParametricPace().deg
     with pytest.raises(ValueError):
         ParametricPace.for_lap_length(0)
+
+
+def test_compounds_already_used_count_for_the_two_compound_rule():
+    late = dict(lap=50, total_laps=57, compound="MEDIUM", tyre_age=20, fuel_kg=10.0, base_pace=88.0)
+    assert "No stop" not in {s.label(RaceState(**late)) for s in candidates(RaceState(**late))}
+    done = RaceState(**late, compounds_used=("HARD",))
+    assert "No stop" in {s.label(done) for s in candidates(done)}
+    final = RaceState(lap=56, total_laps=57, compound="MEDIUM", tyre_age=30, fuel_kg=2.0, base_pace=88.0,
+                      compounds_used=("hard",))
+    assert recommend(final, PACE, n=300)["best"] == "No stop"
+
+
+def test_last_lap_and_single_option_do_not_crash():
+    last = RaceState(lap=57, total_laps=57, compound="MEDIUM", tyre_age=30, fuel_kg=1.0, base_pace=88.0)
+    rec = recommend(last, PACE, n=200)
+    assert rec["best"] == "No stop" and rec["action"] == "STAY_OUT" and rec["expected_gain_vs_second_s"] is None
+    only_hard = RaceState(lap=56, total_laps=57, compound="MEDIUM", tyre_age=30, fuel_kg=2.0, base_pace=88.0,
+                          available_compounds=("HARD",))
+    assert recommend(only_hard, PACE, n=200)["best"] == "Pit L56 -> H"
+
+
+def test_race_state_rejects_bad_laps_and_wet_compounds_and_normalises_case():
+    assert RaceState(lap=1, total_laps=57, compound="medium", tyre_age=0, fuel_kg=100, base_pace=90).compound == "MEDIUM"
+    for bad in (dict(lap=58), dict(lap=0), dict(compound="INTERMEDIATE"), dict(tyre_age=-1)):
+        with pytest.raises(ValueError):
+            RaceState(**{**dict(lap=1, total_laps=57, compound="MEDIUM", tyre_age=0, fuel_kg=100, base_pace=90), **bad})
+
+
+def test_no_safety_car_sensitivity_also_clears_a_hazard_table():
+    from dataclasses import replace
+    from apex.strategy.race_simulator import draw
+    a = Assumptions(sc_hazard_by_lap=tuple((lap, 0.05) for lap in range(1, 58)))
+    st = RaceState(lap=20, total_laps=57, compound="MEDIUM", tyre_age=18, fuel_kg=60, base_pace=88)
+    assert (draw(500, st, a)["sc_start"] > 0).mean() > 0.5
+    cleared = replace(a, sc_prob_per_race_remaining=0.0, sc_hazard_by_lap=())
+    assert (draw(500, st, cleared)["sc_start"] > 0).mean() == 0
+    assert "hazard table" in recommend(st, PACE, a, n=300)["explanation"]
+
+
+def test_api_rejects_bad_requests_with_422():
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+    from apex.api.app import app
+    client = TestClient(app)
+    body = dict(lap=20, total_laps=57, compound="medium", tyre_age=10, fuel_kg=60, base_pace=88, n_samples=200)
+    assert client.post("/strategy", json=body).status_code == 200
+    for bad in (dict(lap=60), dict(compound="INTERMEDIATE"), dict(n_samples=1)):
+        assert client.post("/strategy", json={**body, **bad}).status_code == 422
+    last = client.post("/strategy", json={**body, "lap": 57, "compounds_used": ["HARD"]})
+    assert last.status_code == 200 and last.json()["best"] == "No stop"

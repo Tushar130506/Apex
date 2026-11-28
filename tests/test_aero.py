@@ -71,3 +71,9 @@ def test_propose_returns_flagged_candidates(doe):
     s = AeroSurrogate().fit(doe)
     out = propose(s, (0.52, 1.35), n_search=300, top_k=3)
     assert len(out) <= 3 and (out.status == "SURROGATE_ESTIMATE_NEEDS_CFD_RERUN").all() and not out.extrapolating.any()
+
+
+def test_rows_without_residuals_are_not_accepted_as_converged(doe):
+    missing = doe.copy(); missing.loc[0, "residual_max"] = float("nan")
+    with pytest.raises(ContractError):
+        validate_cfd(missing, allowed_provenance=("test_fixture",))

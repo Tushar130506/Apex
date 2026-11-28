@@ -213,7 +213,7 @@ scripts/track_layout_study.py`, `runs/track_layout/study.json`).
 |---|---:|---:|---|
 | Fuel-and-track gain (s/lap) | 0.012 | 0.016 | helps (interval -0.008 to -0.002) |
 | Tyre wear at 20 laps (s) | 0.79 | 0.72 | no; worse |
-| Pit stops per driver | 0.62 | 0.66 | no measurable gain |
+| Pit stops per driver (red-flag pit-lane waits excluded) | 0.54 | 0.56 | no measurable gain |
 | Safety-car laps per race | 3.5 | 3.0 | no; worse |
 | How closely the finish follows the grid | 0.172 | 0.166 | no measurable gain |
 

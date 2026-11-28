@@ -5,13 +5,22 @@ import numpy as np
 import pandas as pd
 
 
+PRIOR_SESSIONS = 10.0   # how many sessions' worth of weight the base rate gets
+
+
 def historical_lap_hazard(
     laps: pd.DataFrame,
     *,
     track: str | None = None,
     prior_only_before: int | None = None,
+    prior_sessions: float = PRIOR_SESSIONS,
 ) -> dict[int, float]:
-    """Estimate P(SC starts on a lap across sessions with that lap observed."""
+    """Estimate P(safety car starts on this lap) for each lap number.
+
+    Each lap's rate is shrunk towards the base rate of all laps together,
+    ``(starts + k * base) / (sessions + k)`` with ``k = prior_sessions``, so
+    a lap seen in few sessions is not pulled towards 50%.
+    """
     required = {"lap_no", "track_status", "session_id"}
     missing = required - set(laps.columns)
     if missing:
@@ -32,11 +41,12 @@ def historical_lap_hazard(
         fill_value=False
     )
     session_laps["sc_start"] = session_laps["sc"] & ~session_laps["previous_sc"]
+    base = float(session_laps["sc_start"].mean())
     rates: dict[int, float] = {}
     for lap, group in session_laps.groupby("lap_no"):
         starts = int(group["sc_start"].sum())
-        sessions = max(1, int(group["session_id"].nunique()))
-        rates[int(lap)] = (starts + 1.0) / (sessions + 2.0)
+        sessions = int(group["session_id"].nunique())
+        rates[int(lap)] = (starts + prior_sessions * base) / (sessions + prior_sessions)
     return rates
 
 

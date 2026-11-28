@@ -21,7 +21,10 @@ def validate_cfd(df: pd.DataFrame, residual_tol: float = 1e-3, allowed_provenanc
         raise ContractError("missing coefficients/conditions")
     if df["solver_setup"].nunique() > 1 or df["velocity_ms"].nunique() > 1 or df["rho"].nunique() > 1:
         raise ContractError("surrogate needs consistent solver setup and operating condition across rows")
-    bad = df[(~df["converged"].astype(bool)) | (df["residual_max"] > residual_tol)]
+    residual = pd.to_numeric(df["residual_max"], errors="coerce")
+    # A missing residual means the solver log was not found or not read: not evidence of convergence.
+    bad = df[(~df["converged"].astype(bool)) | residual.isna() | (residual > residual_tol)]
     if len(bad):
-        raise ContractError(f"{len(bad)} rows not converged / residual > {residual_tol}: {bad.geometry_id.tolist()[:5]}")
+        raise ContractError(
+            f"{len(bad)} rows not converged, residual missing or > {residual_tol}: {bad.geometry_id.tolist()[:5]}")
     return df

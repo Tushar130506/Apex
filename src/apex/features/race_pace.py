@@ -32,6 +32,7 @@ OUTLIER_RATIO = 1.05       # a driver's lap this much slower than their own usua
 MIN_CLEAN_LAPS = 150       # per race, across all drivers
 MIN_DRIVERS = 8
 MIXED_SPREAD = 1.06        # field_spread above this -> wet or drying race (dry races: 1.015-1.05)
+RED_FLAG_PIT_S = 60.0      # pit-lane time above this: waiting in the pit lane under a red flag
 
 
 def clean_race_laps(laps: pd.DataFrame, pit_stops: pd.DataFrame) -> pd.DataFrame:
@@ -72,6 +73,19 @@ def clean_race_laps(laps: pd.DataFrame, pit_stops: pd.DataFrame) -> pd.DataFrame
     frame["exclusion_reason"] = reason
     frame["valid"] = reason.isna()
     return frame
+
+
+def count_pit_stops(pit_stops: pd.DataFrame) -> tuple[int, int]:
+    """(pit stops, red-flag pit-lane entries) for one race.
+
+    Jolpica lists the cars that wait in the pit lane during a red flag as
+    stops lasting minutes. They still reset tyre age (tyres may be changed
+    then), but they are not strategy stops. A stop without a recorded time
+    counts as a stop.
+    """
+    duration = pd.to_numeric(pit_stops.get("pit_lane_s", pd.Series(dtype=float)), errors="coerce")
+    red_flag = int(duration.gt(RED_FLAG_PIT_S).sum())
+    return int(len(pit_stops)) - red_flag, red_flag
 
 
 def field_spread(cleaned: pd.DataFrame) -> float:
@@ -273,4 +287,4 @@ def circuit_table(races: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=columns).sort_values("deg_at_20_laps_s", ascending=False)
 
 
-__all__ = ["circuit_table", "shrink_weight", "wear_shrinkage", "clean_race_laps", "field_spread", "fit_race_pace", "team_race_pace"]
+__all__ = ["count_pit_stops", "circuit_table", "shrink_weight", "wear_shrinkage", "clean_race_laps", "field_spread", "fit_race_pace", "team_race_pace"]

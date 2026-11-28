@@ -43,3 +43,50 @@ def test_live_timing_events_update_state():
     assert state.pit_stops == 1
     assert state.safety_car_active
     assert state.driver_compounds["VER"] == "HARD"
+
+
+def test_one_race_cannot_change_how_another_is_read():
+    data = pd.DataFrame({"race_id": ["a"] * 3 + ["b"] * 3})
+    first = monte_carlo_race_probabilities(data, np.log([0.6, 0.3, 0.1, 0.6, 0.3, 0.1]), simulations=4000, seed=1)
+    second = monte_carlo_race_probabilities(data, np.log([0.6, 0.3, 0.1, 0.6, 0.4, 1e-9]), simulations=4000, seed=1)
+    assert np.allclose(first[:3], second[:3])
+
+
+def test_win_probabilities_come_back_as_given():
+    data = pd.DataFrame({"race_id": ["r"] * 3})
+    probabilities = monte_carlo_race_probabilities(
+        data, np.array([0.5, 0.3, 0.2]), simulations=40000, seed=0, score_type="win_probability")
+    assert probabilities == pytest.approx([0.5, 0.3, 0.2], abs=0.01)
+    with pytest.raises(ValueError):
+        monte_carlo_race_probabilities(data, np.array([0.5, 0.3, 0.2]), score_type="logit")
+
+
+def test_compound_degradation_fit_recovers_wear_within_stints():
+    rows = []
+    for stint, (base, laps) in enumerate(((75.0, 12), (105.0, 30), (90.0, 25))):
+        for age in range(1, laps + 1):
+            rows.append({"session_id": "s", "driver": "D", "stint_id": stint, "compound": "HARD", "valid": True,
+                         "is_pit_lap": False, "tyre_age": age, "fuel_kg": 0.0,
+                         "lap_time_s": base + 0.02 * age + 0.001 * age**2})
+    fitted = CompoundDegradation.fit(pd.DataFrame(rows))
+    linear, quadratic = fitted.coefficients["HARD"]
+    assert linear == pytest.approx(0.02, abs=1e-6) and quadratic == pytest.approx(0.001, abs=1e-7)
+    assert fitted.loss("HARD", 30) == pytest.approx(0.02 * 30 + 0.9, abs=1e-4)
+
+
+def test_hazard_estimate_shrinks_towards_the_base_rate():
+    from apex.models.safety_hazard import historical_lap_hazard
+    rows = [{"session_id": f"s{n}", "lap_no": lap, "track_status": "4" if (lap == 10 and n < 5) else "1"}
+            for n in range(20) for lap in range(1, 58)]
+    rates = historical_lap_hazard(pd.DataFrame(rows))
+    assert rates[3] < 0.01 and 0.1 < rates[10] < 0.25
+    none = historical_lap_hazard(pd.DataFrame([{**row, "track_status": "1"} for row in rows]))
+    assert max(none.values()) == 0
+
+
+def test_compound_degradation_fit_without_stint_columns_keeps_an_intercept():
+    age = np.tile(np.arange(0, 31), 4).astype(float)
+    laps = pd.DataFrame(dict(valid=True, is_pit_lap=False, compound="MEDIUM", tyre_age=age, fuel_kg=0.0,
+                             lap_time_s=90 + 0.001 * age**2))
+    fitted = CompoundDegradation.fit(laps)
+    assert fitted.loss("MEDIUM", 30) == pytest.approx(0.9, abs=1e-6)

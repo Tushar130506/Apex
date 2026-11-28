@@ -68,34 +68,34 @@
   "pit_stops_per_driver": {
     "races": 126,
     "circuits": 30,
-    "layout_mae": 0.6161792351235991,
-    "median_mae": 0.6587198178934872,
-    "difference_per_circuit": -0.01601155141625819,
+    "layout_mae": 0.5359301178282995,
+    "median_mae": 0.563957870938558,
+    "difference_per_circuit": -0.007959036146685522,
     "ci95": [
-      -0.09314209831723842,
-      0.06411241147643598
+      -0.09489015765434655,
+      0.08851578673814196
     ],
     "share_of_circuits_better": 0.5666666666666667,
     "verdict": "no measurable gain",
     "spearman_with_circuit_mean": {
-      "length_km": -0.41472911592710004,
-      "corners": -0.07814806110677629,
-      "slow_corners": -0.07763405656636045,
-      "corners_per_km": 0.21982423097423542,
-      "turning_deg_per_km": 0.2449388209121246,
-      "cornering_share": 0.3236929922135706,
-      "straight_share": -0.1568409343715239,
-      "longest_straight_m": -0.08476084538375972
+      "length_km": -0.36466792972345324,
+      "corners": -0.09079630221076321,
+      "slow_corners": -0.009027215879809355,
+      "corners_per_km": 0.15196351189818097,
+      "turning_deg_per_km": 0.2560622914349277,
+      "cornering_share": 0.30634037819799775,
+      "straight_share": -0.06918798665183537,
+      "longest_straight_m": -0.09365962180200223
     },
     "ridge_coefficient_per_sd": {
-      "length_km": -0.1377187229842539,
-      "corners": -0.08411304178109306,
-      "slow_corners": -0.0469775827515101,
-      "corners_per_km": 0.007194042143705875,
-      "turning_deg_per_km": -0.1349531010339234,
-      "cornering_share": 0.4003814333061512,
-      "straight_share": 0.08873477103840509,
-      "longest_straight_m": -0.0902255882433507
+      "length_km": -0.11742987149354292,
+      "corners": -0.1003331680715932,
+      "slow_corners": 0.0018414646496976907,
+      "corners_per_km": -0.08494468250833452,
+      "turning_deg_per_km": -0.06991727261658481,
+      "cornering_share": 0.4508257167174663,
+      "straight_share": 0.21407305707880792,
+      "longest_straight_m": -0.13389776505744366
     }
   },
   "safety_car_laps": {

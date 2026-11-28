@@ -20,7 +20,7 @@ import sys
 import pandas as pd
 
 sys.path.insert(0, "src")
-from apex.features.race_pace import circuit_table, clean_race_laps, fit_race_pace, team_race_pace
+from apex.features.race_pace import circuit_table, clean_race_laps, count_pit_stops, fit_race_pace, team_race_pace
 from apex.ingestion.jolpica import race_laps, races
 
 
@@ -44,6 +44,7 @@ def main() -> None:
                 skipped.append({"race_id": race_id, "reason": str(error)})
                 continue
             team_rows.append(teams)
+            stops, red_flag = count_pit_stops(pits)
             excluded = cleaned["exclusion_reason"].value_counts().to_dict()
             rows.append({
                 "race_id": race_id, "season": season, "track": race["raceName"],
@@ -55,7 +56,8 @@ def main() -> None:
                 "deg_at_20_laps_s": result["deg_at_20_laps_s"],
                 "deg20_low": result["deg_at_20_laps_ci95"][0], "deg20_high": result["deg_at_20_laps_ci95"][1],
                 "neutralised_laps": int(excluded.get("neutralised", 0)),
-                "pit_stops": int(len(pits)),
+                "pit_stops": stops,
+                "red_flag_pit_entries": red_flag,
                 "field_spread": result["field_spread"],
                 "mixed_conditions": result["mixed_conditions"],
             })

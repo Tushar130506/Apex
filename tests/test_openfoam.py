@@ -104,3 +104,15 @@ def test_final_residuals_reads_the_last_iteration(tmp_path):
     log.write_text("Time = 1\nsmoothSolver:  Solving for k, Initial residual = 1, Final residual = 0.1, No Iterations 1\n"
                    "Time = 2\nsmoothSolver:  Solving for k, Initial residual = 0.2, Final residual = 0.01, No Iterations 1\n")
     assert final_residuals(log) == {"k": 0.2}
+
+
+def test_residuals_come_from_the_solver_named_in_controldict(tmp_path):
+    from apex.aero.openfoam import solver_log
+    case = tmp_path / "case"
+    (case / "system").mkdir(parents=True)
+    (case / "system" / "controlDict").write_text("application     pimpleFoam;\n")
+    for name in ("log.potentialFoam", "log.pimpleFoam"):
+        (case / name).write_text("")
+    assert solver_log(case).name == "log.pimpleFoam"
+    (case / "system" / "controlDict").write_text("FoamFile {}\n")
+    assert solver_log(case) is not None

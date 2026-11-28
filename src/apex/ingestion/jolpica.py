@@ -6,6 +6,7 @@ sector times or telemetry.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 from pathlib import Path
@@ -49,11 +50,14 @@ def _cache_file(path: str, offset: int, limit: int) -> Path | None:
     return Path(CACHE_DIR) / f"{path.replace('/', '_')}__{offset}_{limit}.json"
 
 
-def fetch(path: str, *, offset: int = 0, limit: int = PAGE, retries: int = 4) -> dict:
+def fetch(path: str, *, offset: int = 0, limit: int = PAGE, retries: int = 4, cache_empty: bool = False) -> dict:
     """One page of ``/ergast/f1/<path>.json``, retrying when rate-limited.
 
     Pages that hold data are cached on disk; empty pages (a session not yet
-    published) are not, so they are fetched again next time.
+    published) are not, so they are fetched again next time, unless
+    ``cache_empty`` says the emptiness is final (e.g. a race with no stops).
+    Rate limits, server errors, timeouts and dropped connections are retried
+    with backoff.
     """
     global _last_request
     cached = _cache_file(path, offset, limit)
@@ -71,14 +75,14 @@ def fetch(path: str, *, offset: int = 0, limit: int = PAGE, retries: int = 4) ->
             with urllib.request.urlopen(request, timeout=30) as response:
                 data = json.load(response)["MRData"]
             _last_request = time.monotonic()
-            if cached is not None and int(data.get("total", 0)) > 0:
+            if cached is not None and (cache_empty or int(data.get("total", 0)) > 0):
                 cached.parent.mkdir(parents=True, exist_ok=True)
                 cached.write_text(json.dumps(data), encoding="utf-8")
             return data
         except urllib.error.HTTPError as error:
             if error.code not in (429, 500, 502, 503) or attempt == retries:
                 raise
-        except urllib.error.URLError:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException):
             if attempt == retries:
                 raise
         _last_request = time.monotonic()
@@ -86,12 +90,12 @@ def fetch(path: str, *, offset: int = 0, limit: int = PAGE, retries: int = 4) ->
     raise RuntimeError("unreachable")
 
 
-def races(path: str) -> list[dict]:
+def races(path: str, *, cache_empty: bool = False) -> list[dict]:
     """Every race object for ``path``, merging the pages of long tables (laps)."""
     merged: dict[tuple[str, str], dict] = {}
     offset = 0
     while True:
-        data = fetch(path, offset=offset)
+        data = fetch(path, offset=offset, cache_empty=cache_empty)
         for race in data["RaceTable"]["Races"]:
             key = (race["season"], race["round"])
             if key not in merged:
@@ -183,8 +187,12 @@ def race_laps(season: int, round_number: int) -> tuple[pd.DataFrame, pd.DataFram
         raise ValueError(f"no classification for {season} round {round_number}")
     codes = _driver_codes(results[0])
     laps = races(f"{season}/{round_number}/laps")
-    pits = races(f"{season}/{round_number}/pitstops")
-    lap_frame = lap_table(laps[0], codes) if laps else pd.DataFrame()
+    if not laps or not laps[0].get("Laps"):
+        raise ValueError(f"no lap times published for {season} round {round_number}")
+    # Lap times and pit stops are published together, so once laps exist an
+    # empty pit-stop table is final (a race without stops) and can be cached.
+    pits = races(f"{season}/{round_number}/pitstops", cache_empty=True)
+    lap_frame = lap_table(laps[0], codes)
     if not lap_frame.empty:
         teams = {code: row["Constructor"]["name"] for row in results[0].get("Results", [])
                  for code in [codes[row["Driver"]["driverId"]]]}

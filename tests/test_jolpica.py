@@ -77,3 +77,66 @@ def test_pit_lane_start_gets_grid_zero_and_the_field_closes_up():
         weekend.starting_grid(entries, {"VER": 0, "NOR": 5})      # only 4 slots left on the grid
     with pytest.raises(ValueError):
         weekend.parse_grid(["ANT"])
+
+
+class _Response:
+    def __init__(self, total):
+        self.body = ('{"MRData": {"total": "%d", "limit": "100", "RaceTable": {"Races": []}}}' % total).encode()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self, *args):
+        body, self.body = self.body, b""
+        return body
+
+
+def _offline(monkeypatch, tmp_path, replies):
+    import apex.ingestion.jolpica as jolpica
+    calls = []
+
+    def fake_urlopen(request, timeout):
+        calls.append(request.full_url)
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return _Response(reply)
+
+    monkeypatch.setattr(jolpica.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(jolpica.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(jolpica, "CACHE_DIR", str(tmp_path))
+    monkeypatch.setattr(jolpica, "MIN_INTERVAL_S", 0.0)
+    return jolpica, calls
+
+
+def test_fetch_retries_timeouts_and_dropped_connections(monkeypatch, tmp_path):
+    jolpica, calls = _offline(monkeypatch, tmp_path, [TimeoutError("read timed out"), ConnectionResetError(), 3])
+    assert jolpica.fetch("2026/1/results")["total"] == "3"
+    assert len(calls) == 3
+
+
+def test_empty_pages_are_cached_only_when_final(monkeypatch, tmp_path):
+    jolpica, calls = _offline(monkeypatch, tmp_path, [0, 0, 0])
+    jolpica.fetch("2026/22/results")
+    jolpica.fetch("2026/22/results")                    # not published yet: asked again
+    jolpica.fetch("2021/12/pitstops", cache_empty=True)
+    jolpica.fetch("2021/12/pitstops", cache_empty=True)  # a race without stops: from the cache
+    assert len(calls) == 3
+
+
+def test_race_without_published_laps_is_a_value_error(monkeypatch):
+    import apex.ingestion.jolpica as jolpica
+    result = {**RACE, "Results": [{"Driver": _driver("VER", "max_verstappen"), "Constructor": {"name": "Red Bull"}}]}
+    monkeypatch.setattr(jolpica, "races", lambda path, cache_empty=False: [result] if path.endswith("results") else [])
+    with pytest.raises(ValueError, match="no lap times"):
+        jolpica.race_laps(2026, 22)
+
+
+def test_red_flag_pit_lane_waits_are_not_counted_as_stops():
+    from apex.features.race_pace import count_pit_stops
+    stops = pd.DataFrame({"pit_lane_s": [22.1, 24.0, 1500.0, float("nan")]})
+    assert count_pit_stops(stops) == (3, 1)
+    assert count_pit_stops(pd.DataFrame(columns=["driver", "lap_no", "pit_lane_s"])) == (0, 0)
