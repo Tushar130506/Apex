@@ -15,3 +15,7 @@ fastf1_materialize_failures.json
 
 # Temporary agent worktrees
 .claude/worktrees/
+
+# Packaging output
+build/
+dist/
