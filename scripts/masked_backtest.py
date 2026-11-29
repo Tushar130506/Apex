@@ -11,6 +11,7 @@ practice data. Three models are scored on the winner (uncalibrated):
 - reduced:     model trained without the blanked columns (what predict_race does)
 
   python scripts/masked_backtest.py --out runs/feature_tests/masked_weekend_inputs.csv
+  python scripts/masked_backtest.py --keep-qualifying   # qualifying times known, practice missing
 """
 from __future__ import annotations
 
@@ -32,6 +33,8 @@ MASKED = [
     "prior_track_safety_car_lap_rate",
 ]
 
+QUALIFYING = ["quali_gap_pct", "quali_rank", "team_quali_gap_pct_now"]
+
 
 def winner_scores(strengths: np.ndarray, winner: np.ndarray) -> tuple[float, int]:
     probability = np.exp(strengths - strengths.max())
@@ -44,11 +47,14 @@ def main() -> None:
     parser.add_argument("--features", default="runs/walk_forward_championship/input_features.parquet")
     parser.add_argument("--races", type=int, default=40)
     parser.add_argument("--out", default=None, help="per-race CSV")
+    parser.add_argument("--keep-qualifying", action="store_true",
+                        help="blank only practice and track columns (qualifying times published)")
     args = parser.parse_args()
 
     features = build_order_features(pd.read_parquet(args.features))
     features["_order"] = race_order(features["race_id"])
-    reduced = [column for column in ORDER_MODEL_COLUMNS if column not in MASKED]
+    blank = [column for column in MASKED if not (args.keep_qualifying and column in QUALIFYING)]
+    reduced = [column for column in ORDER_MODEL_COLUMNS if column not in blank]
     rows = []
     for target_order in completed_orders(features)[-args.races:]:
         train = features[features["_order"] < target_order]
@@ -57,7 +63,7 @@ def main() -> None:
         if winner.sum() != 1:
             continue
         masked = target.copy()
-        masked[MASKED] = np.nan
+        masked[blank] = np.nan
         row = {"race_id": target["race_id"].iloc[0]}
         for name, columns, rows_in in (
             ("full_true", ORDER_MODEL_COLUMNS, target),

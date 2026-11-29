@@ -316,8 +316,11 @@ Leaving them out is better by 0.288 (95% interval 0.202 to 0.369;
 `scripts/masked_backtest.py`, per race in
 `runs/feature_tests/masked_weekend_inputs.csv`). For Qatar, the code that
 filled the blanks gives Antonelli 37.4%, Russell 19.0%, Verstappen 16.4%.
-The Las Vegas case (qualifying times present, practice missing) is not
-backtested separately. Re-run `race_weekend.py` once Jolpica adds the qualifying times: the
+With qualifying times known and only practice and the track rate missing
+(the Las Vegas case, `--keep-qualifying`), leaving them out gives 1.039
+against 1.115 filled (difference 0.076, 95% interval 0.037 to 0.112; per
+race in `runs/feature_tests/masked_practice_inputs.csv`), level with the
+full model given the real practice values (1.045). Re-run `race_weekend.py` once Jolpica adds the qualifying times: the
 full model then applies.
 
 Championship after round 21, sprints included (the six 2026 sprints are in
