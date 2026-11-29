@@ -175,9 +175,9 @@ class StrategyValidation:
     wear_scale: float
     stop_cost_s: float
     methods: pd.DataFrame      # method, stop-count accuracy and first-stop error with 95% intervals
-    drivers: int
+    drivers: int               # drivers and races every method is scored on (circuit raced the year before)
     races: int
-    examples: pd.DataFrame     # per driver: actual plan and the tuned simulator's plan
+    examples: pd.DataFrame     # per test-season driver: actual plan and the tuned simulator's plan
 
 
 STRATEGY_METHODS = {
@@ -211,19 +211,23 @@ def strategy_validation(runs: Path = RUNS) -> StrategyValidation | None:
             "first_stop_error_laps": first.get("mean"),
             "first_stop_error_range": (f"{first['ci95_low']:.1f} to {first['ci95_high']:.1f}" if first else ""),
         })
+    scored = test["stop_count_accuracy"].get("simulator_tuned", {})
+    calibration_seasons = [int(season) for season in summary.get("calibration_seasons", [])]
     examples = pd.DataFrame()
     if (folder / "drivers.csv").exists():
         drivers = pd.read_csv(folder / "drivers.csv")
         columns = ["race_id", "circuit", "driver", "actual_plan", "tuned_plan"]
         if set(columns) <= set(drivers.columns):
+            if calibration_seasons and "season" in drivers:
+                drivers = drivers[~drivers["season"].isin(calibration_seasons)]
             examples = drivers[columns].fillna("")
     return StrategyValidation(
         protocol=str(summary.get("protocol", "")),
         wear_scale=float(summary.get("tuned_wear_scale", 1.0)),
         stop_cost_s=float(summary.get("tuned_stop_cost_s", 0.0)),
         methods=pd.DataFrame(rows),
-        drivers=int(test.get("drivers", 0)),
-        races=int(test.get("races", 0)),
+        drivers=int(scored.get("drivers", 0)),
+        races=int(scored.get("races", 0)),
         examples=examples,
     )
 

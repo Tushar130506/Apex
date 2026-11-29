@@ -84,3 +84,28 @@ def test_one_long_pit_visit_is_not_a_red_flag():
     assert not red_flag_race(repair)
     stopped = _pits([("r", f"D{i}", 2, 1, 1600.0) for i in range(18)])
     assert red_flag_race(stopped)
+
+
+def test_new_set_of_same_compound_after_a_stop_is_a_stop():
+    # Albon, Baku 2025: one lap on mediums, pitted for new mediums, later hards.
+    stints = _stints([
+        ("ALB", 1, 1, 1, "MEDIUM", 0), ("ALB", 2, 2, 15, "MEDIUM", 0), ("ALB", 3, 16, 51, "HARD", 0),
+    ])
+    pits = _pits([("r", "ALB", 1, 1, 20.8), ("r", "ALB", 15, 2, 20.5)])
+    (plan,) = actual_plans(stints, pits, ["ALB"])
+    assert plan.stops == ((1, "MEDIUM"), (15, "HARD"))
+
+
+def test_missing_tyre_age_and_lap_do_not_crash():
+    stints = _stints([("AAA", 1, 1, 20, "MEDIUM", float("nan")), ("AAA", 2, 21, 57, "HARD", float("nan"))])
+    pits = _pits([("r", "AAA", 20, 1, 22.0)])
+    (plan,) = actual_plans(stints, pits, ["AAA"])
+    assert plan.start_tyre_age == 0 and plan.stops == ((20, "HARD"),)
+    broken = _stints([("BBB", 1, 1, 20, "MEDIUM", 0), ("BBB", 2, float("nan"), 57, "HARD", 0)])
+    assert actual_plans(broken, _pits([("r", "BBB", 20, 1, 22.0)]), ["BBB"]) == []
+
+
+def test_illegal_extra_plans_are_not_offered():
+    soft_only = Strategy(((20, "SOFT"),))
+    _, means = best_plan(ParametricPace(), 57, "SOFT", 0, Assumptions(), n=50, extra=[soft_only])
+    assert soft_only not in means

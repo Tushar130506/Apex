@@ -40,7 +40,6 @@ from apex.strategy.pace_model import ParametricPace
 from apex.strategy.race_simulator import Assumptions
 from apex.strategy.validation import (
     actual_plans,
-    as_strategy,
     best_plan,
     match_sessions,
     pit_loss_estimate,
@@ -176,7 +175,6 @@ def main() -> None:
             previous_first_fraction = float(np.median(firsts)) if firsts else None
 
         total = data["total_laps"]
-        extra = [as_strategy(plan) for plan in data["plans"]]
         means_by = {}
         for plan in data["plans"]:
             key = (plan.start_compound, plan.start_tyre_age)
@@ -184,7 +182,7 @@ def main() -> None:
                 if (key, scale) not in means_by:
                     _, means_by[(key, scale)] = best_plan(
                         pace, total, plan.start_compound, plan.start_tyre_age,
-                        replace(assumptions, deg_mult_scale=scale), n=args.samples, extra=extra,
+                        replace(assumptions, deg_mult_scale=scale), n=args.samples,
                     )
         for plan in data["plans"]:
             key = (plan.start_compound, plan.start_tyre_age)
@@ -257,6 +255,7 @@ def finish(drivers: pd.DataFrame, configs: pd.DataFrame, skipped: dict, calibrat
             "Each race simulated from earlier races only. Wear scale and per-stop cost tuned on "
             f"{calibration_seasons}, scored on the other seasons."
         ),
+        "calibration_seasons": list(calibration_seasons),
         "tuned_wear_scale": tuned[0],
         "tuned_stop_cost_s": tuned[1],
         "test": summarise(test),

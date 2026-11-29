@@ -58,26 +58,40 @@ class ActualPlan:
         return self.stops[0][0] if self.stops else None
 
 
-def tyre_changes(own_stints: pd.DataFrame) -> list[tuple[int, str]]:
+def _age(value) -> float:
+    return float(value) if pd.notna(value) else 0.0
+
+
+def tyre_changes(own_stints: pd.DataFrame, pit_laps: list[int] = ()) -> list[tuple[int, str]]:
     """(in-lap, compound fitted) for every new set of tyres in one driver's stints.
 
     OpenF1 also starts a stint when a car passes through the pit lane on the
     same tyres (Canada 2025 finished behind the safety car through the pit
     lane). A stint on the same compound whose tyre age carries on from the
-    previous one is the same set and is merged.
+    previous one is the same set and is merged, unless the age drops back and
+    the car pitted on that lap: then it is a new set of the same compound
+    (Albon, Baku 2025, after a one-lap first stint).
     """
     rows = own_stints.sort_values("stint").to_dict("records")
     changes = []
-    age = float(rows[0]["tyre_age_at_start"] or 0)
+    age = _age(rows[0]["tyre_age_at_start"])
     previous = rows[0]
     for row in rows[1:]:
+        if pd.isna(row["lap_start"]):
+            raise ValueError(f"stint without a first lap: {row}")
+        in_lap = int(row["lap_start"]) - 1
         laps_run = previous["lap_end"] - previous["lap_start"] + 1 if pd.notna(previous["lap_end"]) else np.nan
         carried = age + laps_run
-        start_age = float(row["tyre_age_at_start"] or 0)
-        if row["compound"] == previous["compound"] and pd.notna(carried) and abs(start_age - carried) <= 1:
+        start_age = _age(row["tyre_age_at_start"])
+        pitted = any(abs(pit - in_lap) <= 1 for pit in pit_laps)
+        same_set = (
+            row["compound"] == previous["compound"] and pd.notna(carried) and abs(start_age - carried) <= 1
+            and not (pitted and start_age < carried)
+        )
+        if same_set:
             age = carried
         else:
-            changes.append((int(row["lap_start"]) - 1, str(row["compound"])))
+            changes.append((in_lap, str(row["compound"])))
             age = start_age
         previous = row
     return changes
@@ -88,8 +102,9 @@ def actual_plans(stint_table: pd.DataFrame, pit_stops: pd.DataFrame, finishers: 
 
     Every tyre change must match a pit entry within a lap; pit entries without
     a tyre change (drive-through penalties, passes through the pit lane) are
-    not stops. Drivers with a wet or unknown tyre, a red-flag pit entry, or a
-    tyre change without a pit entry are left out.
+    not stops. Drivers with a wet or unknown tyre, a red-flag pit entry, a
+    stint without a first lap, or a tyre change without a pit entry are left
+    out.
     """
     plans = []
     red_flag = set(pit_stops.loc[pit_stops["pit_lane_s"].gt(RED_FLAG_PIT_S), "driver"])
@@ -98,7 +113,10 @@ def actual_plans(stint_table: pd.DataFrame, pit_stops: pd.DataFrame, finishers: 
         if own.empty or driver in red_flag or not own["compound"].isin(DRY).all():
             continue
         pits = sorted(pit_stops.loc[pit_stops["driver"].eq(driver), "lap_no"].astype(int))
-        changes = tyre_changes(own)
+        try:
+            changes = tyre_changes(own, pits)
+        except ValueError:
+            continue
         stops = []
         for lap, compound in changes:
             matched = [pit for pit in pits if abs(pit - lap) <= 1]
@@ -111,7 +129,7 @@ def actual_plans(stint_table: pd.DataFrame, pit_stops: pd.DataFrame, finishers: 
         plans.append(ActualPlan(
             driver=driver,
             start_compound=str(own["compound"].iloc[0]),
-            start_tyre_age=int(own["tyre_age_at_start"].iloc[0] or 0),
+            start_tyre_age=int(_age(own["tyre_age_at_start"].iloc[0])),
             stops=tuple(stops),
         ))
     return plans
@@ -153,7 +171,9 @@ def best_plan(
     options = candidates(state, assumptions, step=step, max_stops=min(max_stops, 2))
     if max_stops >= 3:
         options += three_stop_candidates(state, assumptions, step=max(step, 4))
-    options += [plan for plan in extra if plan not in options]
+    from apex.strategy.race_simulator import is_legal
+
+    options += [plan for plan in extra if plan not in options and is_legal(plan, state, assumptions)]
     draws = draw(n, state, assumptions, seed)
     means = {plan: float(simulate(plan, state, pace, assumptions, draws).mean()) for plan in options}
     return min(means, key=means.get), means

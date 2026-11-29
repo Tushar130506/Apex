@@ -465,11 +465,11 @@ def render_season_hub() -> None:
     if validation is not None and not validation.methods.empty:
         st.subheader("Does the strategy simulator match real races?")
         st.caption(
-            f"{validation.races} dry races, {validation.drivers} lead-lap finishers (test seasons). "
+            f"{validation.races} dry races, {validation.drivers} lead-lap finishers in the test seasons, at circuits "
+            "raced the year before. "
             "Each race is simulated from earlier races only, starting each driver on the tyre they really "
             "started on. Tuned on 2024: tyre wear x"
-            f"{validation.wear_scale:g}, {validation.stop_cost_s:g} s per stop for rejoining in traffic. "
-            "Methods are scored on drivers whose circuit was raced the year before."
+            f"{validation.wear_scale:g}, {validation.stop_cost_s:g} s per stop for rejoining in traffic."
         )
         st.dataframe(validation.methods, hide_index=True, width="stretch",
                      column_config={"method": "Method",
@@ -480,7 +480,7 @@ def render_season_hub() -> None:
                                         "First-stop error (laps)", format="%.1f"),
                                     "first_stop_error_range": "95% interval"})
         if not validation.examples.empty:
-            with st.expander("Every driver: real strategy against the simulator's"):
+            with st.expander("Every test-season driver: real strategy against the simulator's"):
                 st.dataframe(validation.examples, hide_index=True, width="stretch",
                              column_config={"race_id": "Race", "circuit": "Circuit", "driver": "Driver",
                                             "actual_plan": "Real stops", "tuned_plan": "Simulator"})
