@@ -9,6 +9,9 @@ from apex.strategy.pace_model import DRY, ParametricPace
 from apex.models.safety_hazard import sample_safety_car_starts
 
 
+MAX_STOPS = 6   # most stops a simulated plan may make
+
+
 @dataclass(frozen=True)
 class RaceState:
     lap: int                 # lap about to be driven (1-based)
@@ -102,11 +105,16 @@ def draw(n: int, st: RaceState, a: Assumptions, seed: int = 0) -> dict:
     sc_start = sample_safety_car_starts(
         r, remaining, hazard, n, first_lap=st.lap
     )
-    return dict(
-        deg_mult=np.exp(r.normal(0, a.deg_mult_sigma, (n, 4))) * a.deg_mult_scale,
-        pit_loss=r.normal(a.pit_loss_mean, a.pit_loss_sd, (n, 3)),
-        noise=r.normal(0, a.lap_noise_sd, (n, remaining)),
-        sc_start=np.where(sc_start >= 0, sc_start, -10**6))
+    deg_mult = np.exp(r.normal(0, a.deg_mult_sigma, (n, 4))) * a.deg_mult_scale
+    pit_loss = r.normal(a.pit_loss_mean, a.pit_loss_sd, (n, 3))
+    noise = r.normal(0, a.lap_noise_sd, (n, remaining))
+    # Room for up to MAX_STOPS stops. Drawn last so plans of three stops or
+    # fewer see exactly the same numbers as before.
+    extra = MAX_STOPS - 3
+    deg_mult = np.hstack([deg_mult, np.exp(r.normal(0, a.deg_mult_sigma, (n, extra))) * a.deg_mult_scale])
+    pit_loss = np.hstack([pit_loss, r.normal(a.pit_loss_mean, a.pit_loss_sd, (n, extra))])
+    return dict(deg_mult=deg_mult, pit_loss=pit_loss, noise=noise,
+                sc_start=np.where(sc_start >= 0, sc_start, -10**6))
 
 
 def _hazard_chance(st: RaceState, a: Assumptions) -> float:
@@ -120,6 +128,8 @@ def _hazard_chance(st: RaceState, a: Assumptions) -> float:
 
 def simulate(s: Strategy, st: RaceState, pace: ParametricPace, a: Assumptions, d: dict) -> np.ndarray:
     n = d["deg_mult"].shape[0]
+    if len(s.stops) > d["pit_loss"].shape[1]:
+        raise ValueError(f"at most {d['pit_loss'].shape[1]} stops can be simulated, got {len(s.stops)}")
     total = np.zeros(n)
     comp, age, fuel, stint = st.compound, st.tyre_age, st.fuel_kg, 0
     stops = dict(s.stops)

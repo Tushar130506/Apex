@@ -1,0 +1,60 @@
+import pandas as pd
+import pytest
+
+from apex.strategy.pace_model import ParametricPace
+from apex.strategy.race_simulator import Assumptions, Strategy
+from apex.strategy.validation import actual_plans, best_plan, match_sessions, pit_loss_estimate
+
+
+def _stints(rows):
+    return pd.DataFrame(rows, columns=["driver", "stint", "lap_start", "lap_end", "compound", "tyre_age_at_start"])
+
+
+def _pits(rows):
+    return pd.DataFrame(rows, columns=["race_id", "driver", "lap_no", "stop", "pit_lane_s"])
+
+
+def test_match_sessions_takes_nearest_race_within_two_days():
+    schedule = [
+        {"season": "2024", "round": "22", "date": "2024-11-23", "time": "06:00:00Z"},  # Las Vegas: local date, UTC time
+        {"season": "2024", "round": "23", "date": "2024-12-01", "time": "16:00:00Z"},
+        {"season": "2024", "round": "24", "date": "2024-12-30", "time": "13:00:00Z"},  # no session
+    ]
+    sessions = pd.DataFrame({
+        "session_key": [9644, 9655],
+        "date_start": pd.to_datetime(["2024-11-24T06:00:00Z", "2024-12-01T16:00:00Z"], utc=True),
+    })
+    assert match_sessions(schedule, sessions) == {"2024_22": 9644, "2024_23": 9655}
+
+
+def test_actual_plans_reads_stops_and_drops_unusable_drivers():
+    stints = _stints([
+        ("AAA", 1, 1, 20, "MEDIUM", 0), ("AAA", 2, 21, 57, "HARD", 0),
+        ("BBB", 1, 1, 15, "SOFT", 3), ("BBB", 2, 16, 35, "HARD", 0), ("BBB", 3, 36, 57, "MEDIUM", 0),
+        ("CCC", 1, 1, 10, "INTERMEDIATE", 0), ("CCC", 2, 11, 57, "HARD", 0),   # wet tyre
+        ("DDD", 1, 1, 30, "MEDIUM", 0), ("DDD", 2, 31, 57, "HARD", 0),          # stint without a stop
+        ("EEE", 1, 1, 25, "MEDIUM", 0), ("EEE", 2, 26, 57, "HARD", 0),          # red-flag pit entry
+    ])
+    pits = _pits([
+        ("r", "AAA", 20, 1, 22.1), ("r", "BBB", 15, 1, 22.0), ("r", "BBB", 35, 2, 23.0),
+        ("r", "CCC", 10, 1, 22.0), ("r", "EEE", 25, 1, 1500.0),
+    ])
+    plans = {plan.driver: plan for plan in actual_plans(stints, pits, ["AAA", "BBB", "CCC", "DDD", "EEE"])}
+    assert set(plans) == {"AAA", "BBB"}
+    assert plans["AAA"].stops == ((20, "HARD"),) and plans["AAA"].start_compound == "MEDIUM"
+    assert plans["BBB"].stops == ((15, "HARD"), (35, "MEDIUM"))
+    assert plans["BBB"].start_tyre_age == 3 and plans["BBB"].first_stop == 15 and plans["BBB"].n_stops == 2
+
+
+def test_pit_loss_ignores_red_flag_waits():
+    pits = _pits([("r", "A", 10, 1, 21.0), ("r", "B", 11, 1, 23.0), ("r", "C", 12, 1, 900.0)])
+    assert pit_loss_estimate(pits) == pytest.approx(22.0)
+    assert pit_loss_estimate(pits.iloc[:0]) == pytest.approx(22.0)
+
+
+def test_best_plan_scores_extra_plans_and_follows_pit_loss():
+    extra = Strategy(((20, "HARD"), (30, "MEDIUM"), (40, "HARD"), (50, "SOFT")))
+    cheap, means = best_plan(ParametricPace(), 57, "MEDIUM", 0, Assumptions(pit_loss_mean=5.0), n=100, extra=[extra])
+    assert extra in means
+    dear, _ = best_plan(ParametricPace(), 57, "MEDIUM", 0, Assumptions(pit_loss_mean=60.0), n=100)
+    assert len(cheap.stops) > len(dear.stops)

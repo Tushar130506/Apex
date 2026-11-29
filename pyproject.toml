@@ -13,7 +13,7 @@ dependencies = ["numpy", "pandas", "scikit-learn", "scipy", "pyarrow", "joblib"]
 ml = ["lightgbm"]
 fastf1 = ["fastf1"]
 app = ["fastapi", "uvicorn", "pydantic"]
-dashboard = ["streamlit"]
+dashboard = ["streamlit>=1.50"]
 dev = ["pytest", "httpx"]
 
 [tool.setuptools.packages.find]

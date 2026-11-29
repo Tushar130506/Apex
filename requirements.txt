@@ -1,0 +1,3 @@
+# Streamlit Community Cloud installs this file. The dashboard needs only the
+# committed results in runs/ (no lap data, no network).
+.[dashboard]

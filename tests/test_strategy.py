@@ -133,3 +133,15 @@ def test_api_serialises_a_no_stop_row_next_to_stopping_strategies():
     rows = response.json()["table"]
     assert any(row["strategy"] == "No stop" and row["first_stop"] is None for row in rows)
     assert any(row["first_stop"] is not None for row in rows)
+
+
+def test_four_stop_plan_simulates():
+    from apex.strategy.race_simulator import Strategy, draw, simulate
+    state = RaceState(1, 60, "MEDIUM", 0, 96.0, 90.0)
+    a = Assumptions()
+    d = draw(200, state, a, seed=3)
+    four = Strategy(((12, "HARD"), (24, "MEDIUM"), (36, "HARD"), (48, "SOFT")))
+    assert np.isfinite(simulate(four, state, ParametricPace(), a, d)).all()
+    assert d["deg_mult"].shape[1] == 7 and d["pit_loss"].shape[1] == 6
+    with pytest.raises(ValueError, match="at most"):
+        simulate(Strategy(tuple((lap, "HARD") for lap in range(5, 40, 5))), state, ParametricPace(), a, d)

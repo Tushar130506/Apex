@@ -347,7 +347,7 @@ def render_season_hub() -> None:
                  if c in chosen.table and chosen.table[c].notna().any()]
         st.dataframe(
             _pct(chosen.table[shown], ["race_probability", "podium_probability", "points_probability"]),
-            hide_index=True, use_container_width=True,
+            hide_index=True, width="stretch",
             column_config={
                 "race_probability": st.column_config.ProgressColumn("Win", min_value=0, max_value=100, format="%.1f%%"),
                 "podium_probability": st.column_config.ProgressColumn("Podium", min_value=0, max_value=100, format="%.1f%%"),
@@ -372,7 +372,7 @@ def render_season_hub() -> None:
         title = st.column_config.ProgressColumn("Title", min_value=0, max_value=100, format="%.1f%%")
         left.markdown("**Drivers**")
         left.dataframe(_pct(season.drivers[driver_cols], ["win_probability", "top_three_probability"]),
-                       hide_index=True, use_container_width=True,
+                       hide_index=True, width="stretch",
                        column_config={**LABELS, "win_probability": title,
                                       "current_points": st.column_config.NumberColumn("Points", format="%.0f"),
                                       "expected_final_points": st.column_config.NumberColumn("Expected final", format="%.0f"),
@@ -381,7 +381,7 @@ def render_season_hub() -> None:
                                           "Top three", min_value=0, max_value=100, format="%.1f%%")})
         right.markdown("**Constructors**")
         right.dataframe(_pct(season.constructors[team_cols], ["win_probability"]),
-                        hide_index=True, use_container_width=True,
+                        hide_index=True, width="stretch",
                         column_config={**LABELS, "win_probability": title,
                                        "current_points": st.column_config.NumberColumn("Points", format="%.0f"),
                                        "expected_final_points": st.column_config.NumberColumn("Expected final", format="%.0f"),
@@ -416,7 +416,7 @@ def render_season_hub() -> None:
                                       if c in accuracy.by_season]]
         st.dataframe(
             _pct(seasons, ["winner_accuracy", "pole_sitter_accuracy", "winner_in_top_three"]),
-            hide_index=True, use_container_width=True,
+            hide_index=True, width="stretch",
             column_config={**LABELS,
                            "winner_accuracy": st.column_config.NumberColumn("Model accuracy", format="%.1f%%"),
                            "pole_sitter_accuracy": st.column_config.NumberColumn("Pole-sitter", format="%.1f%%"),
@@ -428,7 +428,7 @@ def render_season_hub() -> None:
             st.markdown("**Calibration of win probabilities**: drivers given each band, and how often they won")
             calibration = _pct(accuracy.win_calibration, ["predicted", "observed"])
             calibration["band"] = calibration["band"].str.replace("-0.00", "0.00", regex=False)
-            st.dataframe(calibration, hide_index=True, use_container_width=True,
+            st.dataframe(calibration, hide_index=True, width="stretch",
                          column_config={"band": "Predicted band", "rows": "Drivers",
                                         "predicted": st.column_config.NumberColumn("Mean predicted", format="%.1f%%"),
                                         "observed": st.column_config.NumberColumn("Observed", format="%.1f%%")})
@@ -442,7 +442,7 @@ def render_season_hub() -> None:
                    "has lost. Tyre wear is pulled towards the all-track median for circuits with few races.")
         shown = [c for c in ("track", "races", "progress_s_per_lap", "deg_at_20_laps_s", "deg_at_20_laps_range",
                              "pit_stops_per_race") if c in circuits]
-        st.dataframe(circuits[shown], hide_index=True, use_container_width=True,
+        st.dataframe(circuits[shown], hide_index=True, width="stretch",
                      column_config={"track": "Circuit", "races": "Dry races",
                                     "progress_s_per_lap": st.column_config.NumberColumn("Gain per lap (s)", format="%.3f"),
                                     "deg_at_20_laps_s": st.column_config.NumberColumn("Tyre loss at 20 laps (s)",
@@ -455,7 +455,7 @@ def render_season_hub() -> None:
             st.markdown(f"**Team race pace, {latest}**: gap to the median team at a 12-lap-old tyre "
                         "(negative is faster) and tyre wear against the median team")
             st.dataframe(teams[teams["season"].eq(latest)].drop(columns="season"), hide_index=True,
-                         use_container_width=True,
+                         width="stretch",
                          column_config={"team": "Team", "races": "Races",
                                         "pace_gap_pct": st.column_config.NumberColumn("Pace gap (%)", format="%+.2f"),
                                         "deg_rel_s_per_lap": st.column_config.NumberColumn(
@@ -466,7 +466,7 @@ def render_season_hub() -> None:
         st.subheader("Features tested")
         st.caption("Each set was added to the model and both were refitted before every race; a set is adopted "
                    "only if the whole 95% interval of the log-loss difference is below zero.")
-        st.dataframe(tests, hide_index=True, use_container_width=True,
+        st.dataframe(tests, hide_index=True, width="stretch",
                      column_config={"test": "Test", "features": "Features", "races": "Races",
                                     "log_loss_current": st.column_config.NumberColumn("Current", format="%.3f"),
                                     "log_loss_with_features": st.column_config.NumberColumn("With features",
@@ -615,7 +615,7 @@ with tabs[0]:
                     fresh_columns.append(column)
             st.dataframe(
                 fresh[fresh_columns],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
                 column_config={
                     "win_probability_pct": st.column_config.ProgressColumn(
@@ -693,7 +693,7 @@ with tabs[0]:
         table = ranked[display_columns].copy()
         st.dataframe(
             table,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             column_config={
                 "win_probability_pct": st.column_config.ProgressColumn(
@@ -742,14 +742,14 @@ with tabs[1]:
         st.subheader("World Drivers' Championship standings")
         st.dataframe(
             wdc,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             column_config={"points": st.column_config.NumberColumn("Points", format="%.1f")},
         )
         st.subheader("Constructors' Championship standings")
         st.dataframe(
             wcc,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             column_config={"points": st.column_config.NumberColumn("Points", format="%.1f")},
         )
@@ -765,7 +765,7 @@ with tabs[1]:
         forecast_driver["top_three_probability_pct"] = forecast_driver["top_three_probability"] * 100
         st.dataframe(
             forecast_driver[[c for c in ("driver", "current_points", "max_possible_points", "title_status", "expected_final_points", "win_probability_pct", "top_three_probability_pct") if c in forecast_driver]],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             column_config={
                 "win_probability_pct": st.column_config.ProgressColumn("WDC win chance", min_value=0, max_value=100, format="%.1f%%"),
@@ -776,7 +776,7 @@ with tabs[1]:
         forecast_constructor["win_probability_pct"] = forecast_constructor["win_probability"] * 100
         st.dataframe(
             forecast_constructor[[c for c in ("team", "current_points", "max_possible_points", "title_status", "expected_final_points", "win_probability_pct") if c in forecast_constructor]],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             column_config={
                 "win_probability_pct": st.column_config.ProgressColumn("WCC win chance", min_value=0, max_value=100, format="%.1f%%"),
@@ -807,7 +807,7 @@ with tabs[2]:
         st.subheader("Accuracy by season")
         st.dataframe(
             summary,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             column_config={
                 "winner_accuracy_pct": st.column_config.ProgressColumn("Winner accuracy", min_value=0, max_value=100, format="%.1f%%"),
@@ -834,7 +834,7 @@ with tabs[2]:
             )
         race_compare = pd.DataFrame(race_rows)
         race_compare["correct"] = race_compare["predicted_winner"].eq(race_compare["actual_winner"])
-        st.dataframe(race_compare, use_container_width=True, hide_index=True)
+        st.dataframe(race_compare, width="stretch", hide_index=True)
 
 with tabs[3]:
     st.header(f"Telemetry · {driver} at {track} · {season}")
@@ -913,7 +913,7 @@ with tabs[3]:
             .agg(**summary_agg)
             .sort_values("session_id")
         )
-        st.dataframe(summary, use_container_width=True, hide_index=True)
+        st.dataframe(summary, width="stretch", hide_index=True)
 
 with tabs[4]:
     st.header(f"Season overview · {season}")
@@ -949,4 +949,4 @@ with tabs[5]:
     if "exclusion_reason" in laps:
         reasons = laps.loc[~laps["valid"], "exclusion_reason"].fillna("unspecified").value_counts().rename_axis("reason").to_frame("laps")
         st.subheader("Excluded lap reasons")
-        st.dataframe(reasons, use_container_width=True)
+        st.dataframe(reasons, width="stretch")
