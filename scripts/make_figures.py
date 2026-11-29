@@ -13,14 +13,20 @@ import argparse
 import json
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
 # Reference palette (light surface): two categorical slots, text and grid inks.
 SURFACE, TEXT, TEXT_2, GRID = "#ffffff", "#191919", "#666666", "#e6e6e6"
 SERIES = ["#257de0", "#f47230"]
+
+
+def _pyplot():
+    """matplotlib, imported only when drawing (pip install -e ".[figures]")."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    return plt
 
 
 def _style(ax) -> None:
@@ -35,6 +41,7 @@ def _style(ax) -> None:
 
 
 def calibration(metrics: dict, out: Path) -> None:
+    plt = _pyplot()
     fig, ax = plt.subplots(figsize=(6.4, 5.0), dpi=160, facecolor=SURFACE)
     _style(ax)
     ax.plot([0, 1], [0, 1], color=TEXT_2, linewidth=1, linestyle=(0, (4, 3)))
@@ -59,6 +66,7 @@ def calibration(metrics: dict, out: Path) -> None:
 
 
 def strategy(summary: dict, out: Path) -> None:
+    plt = _pyplot()
     test = summary["test"]
     stops = test["stop_count_accuracy"]
     rows = [
