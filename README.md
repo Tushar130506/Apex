@@ -1,19 +1,118 @@
-# APEX - F1 race prediction, strategy and aero from FastF1 data
+# APEX: Formula 1 race forecasting and pit-strategy simulation
 
-APEX has four parts:
+APEX predicts Formula 1 races and evaluates pit-stop strategies, and it
+measures how well it does: every number below comes from forecasts made using
+only races that had already happened (walk-forward), compared against simple
+baselines, with bootstrap confidence intervals.
 
-| Part | What it does | State |
-|---|---|---|
-| Race model | Predicts finishing order, win and podium probabilities, and both championships. | Evaluated on 133 races; see `RACE_MODEL_REPORT.md`. |
-| Lap-pace model | Predicts the next lap time in a stint, with 90% intervals. | Works; needs imported lap data. |
-| Strategy simulator | Compares pit-stop strategies for one car by Monte Carlo. | Simplified: no traffic, default assumptions. |
-| Aero surrogate | Fits drag and downforce from CFD runs and estimates lap-time effect. | Code only; no CFD results in the repo yet. |
+- **Race model:** win, podium and points probabilities for every driver, the
+  full finishing order and both championships, before the weekend or after
+  qualifying.
+- **Strategy simulator:** Monte-Carlo comparison of pit-stop plans with tyre
+  wear and race progress measured from official lap times, a per-circuit
+  pit loss and a safety-car hazard; checked against the strategies teams
+  actually ran.
+- **Dashboard and API:** a Streamlit season hub (forecasts, standings, model
+  accuracy, tyre wear, strategy check) that runs from the committed results,
+  and a FastAPI strategy endpoint.
 
-All race data comes from [FastF1](https://docs.fastf1.dev/). The repository
-ships no lap data; you import it yourself. `tests/fixtures.py` holds fake laps
-for unit tests only, and training refuses them.
+## Results
 
-## Install and test
+**Race winner, 133 races (2021-2026), each predicted from earlier races only**
+
+| | APEX | Baseline |
+|---|---:|---:|
+| Winner log loss (lower is better) | **1.130** | 1.483 (grid-only model) |
+| Winner picked correctly | 62.4% | 56.4% (pole-sitter) |
+| Winner in the top three picks | 91.7% | - |
+
+The log-loss gain over a grid-only model is solid (-0.354 per race, 95%
+interval -0.529 to -0.183). The accuracy edge over "pick the pole-sitter" is
+not statistically established (+6.0 points, 95% interval -1.5 to +14.3); in
+2026 the two tie at 13 of 19. In F1 the pole-sitter wins more than half the
+time, so the model's value is in calibrated probabilities for everyone, not
+in beating pole on the top pick.
+
+![Calibration of win and podium probabilities](docs/figures/calibration.png)
+
+Each point groups forecasts by predicted probability and shows how often
+those drivers actually won (or finished on the podium); points on the dashed
+line mean the probabilities can be taken at face value.
+
+**Pit strategy: the simulator against the stops teams really made, 27 dry races 2025-2026 (tuned on 2024 only)**
+
+| | Stop count right (337 drivers) | Races matched |
+|---|---:|---:|
+| Simulator, tuned on 2024 | **68.0%** | **22 of 27** |
+| Always one stop | 59.3% | 18 of 27 |
+| Repeat last year at this circuit | 57.9% | 17 of 27 |
+| Simulator, untuned | 57.0% | 18 of 27 |
+
+![Pit-stop count against baselines](docs/figures/strategy_validation.png)
+
+Each race is simulated from earlier races only (tyre wear, fuel-and-track
+gain and pit-lane time at that circuit before it), starting each driver on
+the tyre they really started on. Two settings the simulator cannot know (a
+scale on tyre wear and a time cost per stop for rejoining in traffic) were
+tuned on 2024 and then frozen. The tuned simulator leads every baseline, but
+by less than the sample can establish (+8.6 points against "always one stop",
+95% interval -1.1 to +19.4), and it does not place the first stop better than
+last year's timing at the circuit.
+
+Details, protocol and limits: [`RACE_MODEL_REPORT.md`](RACE_MODEL_REPORT.md).
+
+## How it works
+
+| Step | What happens |
+|---|---|
+| Data | Official results, qualifying, lap times and pit stops from the [Jolpica API](https://github.com/jolpica/jolpica-f1); tyre stints from [OpenF1](https://openf1.org); practice and telemetry from [FastF1](https://docs.fastf1.dev/) when you import them. No account needed except FastF1 lap timing (F1TV). |
+| Features | Grid, qualifying gap, recent form of driver and team (exponentially weighted, prior races only), reliability, record at the circuit; team names joined across renames. |
+| Race model | Plackett-Luce (exploded logit) finish-order model: a linear and a gradient-boosted (LightGBM) version, blended, refitted before every race and weighted towards recent races. |
+| Calibration | A temperature fitted on earlier out-of-sample races only, separately for the win and for the places behind it. |
+| Season | Monte-Carlo of the remaining races and sprints with countback tie-breaks and title status. |
+| Strategy | Lap-by-lap Monte Carlo with common random numbers across plans: compound offsets, wear curves per circuit (shrunk towards the all-track median), fuel and track gain, pit loss, safety-car hazard; recommendation with confidence and sensitivity checks. |
+
+Rejected ideas are recorded too: track temperature, team race pace and
+circuit-layout features were tested the same way and did not improve the
+model, so they are not in it.
+
+## Try it
+
+```bash
+pip install -e ".[ml,app,dashboard,dev]"
+```
+
+```bash
+streamlit run streamlit_dashboard.py
+```
+
+```bash
+python scripts/race_weekend.py --race-id 2026_22
+```
+
+The dashboard's Season hub works on a fresh clone with no downloads. To host
+it, point [Streamlit Community Cloud](https://streamlit.io/cloud) at this
+repository with `streamlit_dashboard.py` as the main file; it installs
+`requirements.txt`.
+
+## Limitations
+
+- The top pick only matches the pole-sitter; the gain is in probabilities.
+- No practice pace for races after the committed feature table (it needs an
+  F1TV account), no pre-race weather forecasts, no live timing feed.
+- The strategy simulator models one car: no traffic, rivals' stops or
+  position-dependent stop cost, so it predicts how many stops better than
+  when, and sometimes plans an unrealistic stop at the end of lap 1.
+- Fuel mass is estimated, not measured.
+- The aero module (CFD run sheets and a drag/downforce surrogate) is
+  experimental: it has no CFD results yet and its lap-time estimate uses a
+  generic car.
+
+## Reference
+
+The rest of this file documents each part in detail.
+
+### Install and test
 
 ```bash
 pip install -e ".[ml,fastf1,app,dashboard,dev]"
@@ -135,6 +234,20 @@ new circuit.
 official results of races missing from the feature table
 (`race_id, track, driver, team, grid_position, finish_position, status`).
 
+### Strategy simulator against real races
+
+```bash
+python scripts/validate_strategy.py --seasons 2024 2025 2026
+```
+
+Replays every dry race through the simulator, set up from earlier races
+only, and compares its plan with each lead-lap finisher's real one (tyre
+stints from OpenF1, cached in `data/raw/openf1/`). The wear scale and
+per-stop cost are tuned on `--calibration-seasons` (2024) and scored on the
+rest. Takes about an hour; `--from-results` re-scores the stored results.
+`python scripts/make_figures.py` (needs `pip install -e ".[figures]"`)
+redraws the charts in `docs/figures/`.
+
 ### Rebuilding the data
 
 This needs network access to the FastF1 data servers. Lap timing also needs an
@@ -219,7 +332,8 @@ The **Season hub** works on a fresh clone with no lap data or account: the
 latest race forecast (before or after qualifying), both championships with
 title probabilities and `title_status`, the model's walk-forward accuracy
 against the pole-sitter and grid-only baselines with calibration, fuel and
-tyre wear per circuit and team, and the feature tests. It reads only the
+tyre wear per circuit and team, the strategy simulator against real races,
+and the feature tests. It reads only the
 committed files in `runs/` (`apex.reporting`). With processed laps in
 `data/processed/`, the telemetry and on-demand prediction tabs appear beside
 it.
@@ -260,6 +374,7 @@ The optional strategy API uses the pace model fitted by that run.
 | `apex.features.race_pace`, `apex.ingestion.jolpica` | Fuel/track and tyre wear per race, circuit and team from official lap times |
 | `apex.features.track_layout` | Circuit layout measures from track centrelines |
 | `apex.strategy` | Parametric pace model and pit-strategy simulator |
+| `apex.strategy.validation`, `apex.ingestion.openf1` | Real strategies from OpenF1 tyre stints; the simulator checked against them |
 | `apex.models.race_monte_carlo`, `apex.models.safety_hazard` | Lap-level race simulation and safety-car hazard |
 | `apex.models.replay` | Leakage-safe lap-by-lap replay of a finished race |
 | `apex.ingestion.live_timing` | Live event contract; no feed is connected |
@@ -307,7 +422,7 @@ The lap-time estimate uses a generic car on a made-up circuit, so it compares
 designs under the same assumptions and is not a prediction for a real car.
 Candidates proposed by the surrogate must be re-run in CFD.
 
-## Limits
+## Limits in detail
 
 - **Winner accuracy:** the race model does not reliably beat the pole-sitter
   on the top pick (2025: worse, 2026: equal).
@@ -333,8 +448,11 @@ Candidates proposed by the surrogate must be re-run in CFD.
   half points below 75% before 2022, the fixed tables from 2022.
 - **Confounders in lap pace:** driver, team, circuit, weather and traffic;
   read `mae_by_track` and `mae_by_compound` in a run's `metrics.json`.
-- **Strategy and race simulation:** no traffic, no full strategy search, no
-  incident-specific retirement hazards, and no live timing feed.
+- **Strategy and race simulation:** one car, no traffic or rivals' stops, no
+  incident-specific retirement hazards, and no live timing feed. Checked
+  against real strategies in `runs/strategy_validation/` (see
+  `RACE_MODEL_REPORT.md`): it predicts the number of stops better than when to
+  make them.
 
 ## Other documents
 

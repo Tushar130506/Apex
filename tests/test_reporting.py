@@ -47,6 +47,7 @@ def test_missing_files_give_empty_results(tmp_path):
     assert reporting.race_forecasts(tmp_path) == []
     assert reporting.season_forecast(tmp_path) is None and reporting.model_accuracy(tmp_path) is None
     assert reporting.feature_tests(tmp_path).empty
+    assert reporting.strategy_validation(tmp_path) is None
     circuits, teams = reporting.race_pace_tables(tmp_path)
     assert circuits.empty and teams.empty
 
@@ -59,5 +60,14 @@ def test_dashboard_shows_the_season_hub_without_lap_data():
     app = AppTest.from_file(str(ROOT / "streamlit_dashboard.py"), default_timeout=120).run()
     assert not app.exception, [error.value for error in app.exception]
     headers = [element.value for element in app.subheader]
-    assert {"Race forecast", "Championship", "How good is the model?"} <= set(headers)
+    assert {"Race forecast", "Championship", "How good is the model?",
+            "Does the strategy simulator match real races?"} <= set(headers)
     assert len(app.dataframe) >= 5
+
+
+def test_strategy_validation_reads_the_test_seasons():
+    validation = reporting.strategy_validation()
+    assert validation is not None and validation.races > 0 and validation.drivers > 0
+    assert list(validation.methods["method"])[0] == "Simulator (tuned on 2024)"
+    assert validation.methods["stop_accuracy_pct"].between(0, 100).all()
+    assert {"actual_plan", "tuned_plan"} <= set(validation.examples.columns)

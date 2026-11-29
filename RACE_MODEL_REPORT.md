@@ -20,6 +20,7 @@ the earlier winner classifier and is kept only for history.
 | Championship treated classifier scores as log-strengths, making future races nearly uniform | Fixed | Remaining races use calibrated strengths plus a form-drift term for long horizons. |
 | No sprint points in forecasts | Fixed | `--sprint-rounds` simulates future sprints; `--sprint-results` adds completed ones. |
 | Forecast after qualifying filled missing practice and qualifying times with training medians | Fixed | Inputs the whole field lacks are left out of that forecast; winner log loss 1.134 vs 1.421 in a masked backtest (see Forecasts). |
+| Strategy simulator never checked against real races | Done | 54 dry races 2024-2026 against the real strategies; tuned on 2024, tested on 2025-2026 (see Strategy simulator). |
 | Evaluation on 10 races | Fixed | 133 races (2021-2026), every one predicted from earlier races only, with bootstrap intervals. |
 
 Not fixable from this repository: fuel load is estimated, there is no archive
@@ -254,6 +255,63 @@ Log-loss difference +0.005, 95% interval -0.005 to +0.015: no gain. Grid,
 qualifying pace and points form already carry what a team's recent race pace
 says about who wins. Reproduce with `python scripts/compare_features.py --set
 race_pace --first-season 2022 --last-season 2025`.
+
+## Strategy simulator against real races
+
+`python scripts/validate_strategy.py --seasons 2024 2025 2026` replays every
+dry race through the pit-strategy simulator and compares its plan with what
+each lead-lap finisher actually did. Tyre compounds come from OpenF1, laps
+and pit stops from Jolpica.
+
+Protocol:
+
+- Each race uses earlier races only: the circuit's tyre wear and fuel-and-track
+  gain from `runs/race_pace/races.csv` rows before it (shrunk towards the
+  all-track median), and the median pit-lane time at that circuit before it.
+- Each driver starts on the tyre they really started on; the simulator
+  searches one, two and three-stop plans (about 5,600 per start) and picks
+  the lowest expected race time.
+- The simulator has no notion of track position, so two settings were tuned
+  on the 19 dry races of 2024 only: a scale on tyre wear and a time cost per
+  stop beyond the pit lane (rejoining in traffic). Of 20 combinations, wear
+  x0.7 and 3 s per stop matched the most 2024 stop counts (64.6%).
+- 2025 and 2026 are the test. Methods are compared on the same 337 drivers in
+  27 races, those at circuits raced the year before; intervals resample
+  whole races.
+- 15 races were left out: 10 wet or mixed, 5 red-flagged (five or more cars
+  over a minute in the pit lane, tyres changed during the stoppage). Pit-lane
+  passes on the same tyres (Canada 2025) and drive-throughs are not stops.
+
+| Method (test races) | Stop count right | 95% interval | Races matched | First-stop error (laps) |
+|---|---:|---|---:|---:|
+| Simulator, tuned on 2024 | 68.0% | 54.8 to 80.1 | 22 of 27 | 8.4 |
+| Always one stop | 59.3% | 43.0 to 74.7 | 18 of 27 | - |
+| Repeat last year at this circuit | 57.9% | 43.1 to 73.2 | 17 of 27 | 8.1 |
+| Simulator, untuned | 57.0% | 42.6 to 71.8 | 18 of 27 | 7.5 |
+
+"Races matched" compares the most common stop count among each race's
+lead-lap finishers.
+
+- The tuned simulator is ahead of every baseline, but not by a margin the
+  sample can establish: +8.6 points against "always one stop" (95% interval
+  -1.1 to +19.4), +10.1 against "repeat last year" (-1.3 to +22.9).
+- It is not just a one-stop rule: it chose two stops for 123 of 433 test
+  drivers, and teams really did two stops or more for 187.
+- Neither version places the first stop better than last year's timing at
+  the circuit: errors of 7.5 to 8.4 laps, overlapping intervals. Stop timing
+  in a real race follows safety cars, traffic and rivals' stops, none of which
+  this single-car simulator models.
+- Untuned, the simulator does no better than the rules of thumb (57.0%).
+- Both versions sometimes plan a stop at the end of lap 1 (5 races untuned,
+  7 tuned, out of 54), using it to meet the two-compound rule. Real teams do
+  not, because dropping to the back costs far more than the 3 s per stop the
+  tuning allows; a stop cost that depends on running position would be the
+  next improvement.
+
+Files: `runs/strategy_validation/` (`drivers.csv` has every driver's real
+and simulated plan; `calibration_grid.csv` the 2024 tuning; `summary.json`
+the figures above). `--from-results` re-scores the stored results without
+simulating.
 
 ## Forecasts
 
