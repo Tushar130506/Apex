@@ -49,6 +49,9 @@ class Assumptions:
     deg_mult_scale: float = 1.0       # sensitivity knob
     require_two_compounds: bool = True
     sc_hazard_by_lap: tuple[tuple[int, float], ...] = ()
+    # Time lost per stop beyond the pit lane: rejoining in traffic and
+    # re-passing cars. 0 keeps the plain pit-loss model.
+    stop_cost_s: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -139,7 +142,7 @@ def simulate(s: Strategy, st: RaceState, pace: ParametricPace, a: Assumptions, d
         t = np.where(under_sc, st.base_pace * a.sc_slowdown, t)
         if lap in stops:
             loss = d["pit_loss"][:, stint] * np.where(under_sc, a.sc_pit_loss_factor, 1.0)
-            t = t + loss
+            t = t + loss + a.stop_cost_s
             comp, age, stint = stops[lap], 0, stint + 1
         else:
             age += 1

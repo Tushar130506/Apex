@@ -58,11 +58,38 @@ class ActualPlan:
         return self.stops[0][0] if self.stops else None
 
 
+def tyre_changes(own_stints: pd.DataFrame) -> list[tuple[int, str]]:
+    """(in-lap, compound fitted) for every new set of tyres in one driver's stints.
+
+    OpenF1 also starts a stint when a car passes through the pit lane on the
+    same tyres (Canada 2025 finished behind the safety car through the pit
+    lane). A stint on the same compound whose tyre age carries on from the
+    previous one is the same set and is merged.
+    """
+    rows = own_stints.sort_values("stint").to_dict("records")
+    changes = []
+    age = float(rows[0]["tyre_age_at_start"] or 0)
+    previous = rows[0]
+    for row in rows[1:]:
+        laps_run = previous["lap_end"] - previous["lap_start"] + 1 if pd.notna(previous["lap_end"]) else np.nan
+        carried = age + laps_run
+        start_age = float(row["tyre_age_at_start"] or 0)
+        if row["compound"] == previous["compound"] and pd.notna(carried) and abs(start_age - carried) <= 1:
+            age = carried
+        else:
+            changes.append((int(row["lap_start"]) - 1, str(row["compound"])))
+            age = start_age
+        previous = row
+    return changes
+
+
 def actual_plans(stint_table: pd.DataFrame, pit_stops: pd.DataFrame, finishers: list[str]) -> list[ActualPlan]:
     """Each finisher's real plan, from OpenF1 stints and Jolpica pit laps.
 
-    Drivers with a wet or unknown tyre, a red-flag pit entry, or stints that
-    do not line up with their pit stops are left out.
+    Every tyre change must match a pit entry within a lap; pit entries without
+    a tyre change (drive-through penalties, passes through the pit lane) are
+    not stops. Drivers with a wet or unknown tyre, a red-flag pit entry, or a
+    tyre change without a pit entry are left out.
     """
     plans = []
     red_flag = set(pit_stops.loc[pit_stops["pit_lane_s"].gt(RED_FLAG_PIT_S), "driver"])
@@ -71,21 +98,21 @@ def actual_plans(stint_table: pd.DataFrame, pit_stops: pd.DataFrame, finishers: 
         if own.empty or driver in red_flag or not own["compound"].isin(DRY).all():
             continue
         pits = sorted(pit_stops.loc[pit_stops["driver"].eq(driver), "lap_no"].astype(int))
-        # A stint change without a stop (OpenF1 sometimes splits a stint) is merged.
-        compounds = [own["compound"].iloc[0]]
-        changes = []
-        for _, row in own.iloc[1:].iterrows():
-            changes.append((int(row["lap_start"]) - 1, row["compound"]))
-        if len(changes) != len(pits):
-            continue
-        stops = tuple((lap, compound) for lap, (_, compound) in zip(pits, changes))
-        if any(abs(lap - change) > 1 for lap, (change, _) in zip(pits, changes)):
+        changes = tyre_changes(own)
+        stops = []
+        for lap, compound in changes:
+            matched = [pit for pit in pits if abs(pit - lap) <= 1]
+            if not matched:
+                break
+            stops.append((matched[0], compound))
+            pits.remove(matched[0])
+        if len(stops) != len(changes):
             continue
         plans.append(ActualPlan(
             driver=driver,
-            start_compound=compounds[0],
+            start_compound=str(own["compound"].iloc[0]),
             start_tyre_age=int(own["tyre_age_at_start"].iloc[0] or 0),
-            stops=stops,
+            stops=tuple(stops),
         ))
     return plans
 
@@ -146,6 +173,7 @@ def as_strategy(plan: ActualPlan) -> Strategy:
 
 __all__ = [
     "ActualPlan",
+    "tyre_changes",
     "actual_plans",
     "as_strategy",
     "best_plan",

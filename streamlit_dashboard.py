@@ -461,6 +461,30 @@ def render_season_hub() -> None:
                                         "deg_rel_s_per_lap": st.column_config.NumberColumn(
                                             "Wear vs median (s/lap)", format="%+.3f")})
 
+    validation = reporting.strategy_validation()
+    if validation is not None and not validation.methods.empty:
+        st.subheader("Does the strategy simulator match real races?")
+        st.caption(
+            f"{validation.races} dry races, {validation.drivers} lead-lap finishers (test seasons). "
+            "Each race is simulated from earlier races only, starting each driver on the tyre they really "
+            "started on. Tuned on 2024: tyre wear x"
+            f"{validation.wear_scale:g}, {validation.stop_cost_s:g} s per stop for rejoining in traffic. "
+            "Methods are scored on drivers whose circuit was raced the year before."
+        )
+        st.dataframe(validation.methods, hide_index=True, width="stretch",
+                     column_config={"method": "Method",
+                                    "stop_accuracy_pct": st.column_config.NumberColumn("Stops right (%)",
+                                                                                       format="%.1f"),
+                                    "stop_accuracy_range": "95% interval",
+                                    "first_stop_error_laps": st.column_config.NumberColumn(
+                                        "First-stop error (laps)", format="%.1f"),
+                                    "first_stop_error_range": "95% interval"})
+        if not validation.examples.empty:
+            with st.expander("Every driver: real strategy against the simulator's"):
+                st.dataframe(validation.examples, hide_index=True, width="stretch",
+                             column_config={"race_id": "Race", "circuit": "Circuit", "driver": "Driver",
+                                            "actual_plan": "Real stops", "tuned_plan": "Simulator"})
+
     tests = reporting.feature_tests()
     if not tests.empty:
         st.subheader("Features tested")

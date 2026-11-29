@@ -58,3 +58,21 @@ def test_best_plan_scores_extra_plans_and_follows_pit_loss():
     assert extra in means
     dear, _ = best_plan(ParametricPace(), 57, "MEDIUM", 0, Assumptions(pit_loss_mean=60.0), n=100)
     assert len(cheap.stops) > len(dear.stops)
+
+
+def test_same_set_through_the_pit_lane_is_not_a_stop():
+    # Canada 2025: finished behind the safety car through the pit lane on the same tyres.
+    stints = _stints([
+        ("RUS", 1, 1, 12, "MEDIUM", 3), ("RUS", 2, 13, 41, "HARD", 1), ("RUS", 3, 42, 66, "HARD", 0),
+        ("RUS", 4, 67, 67, "HARD", 25), ("RUS", 5, 68, 68, "HARD", 26), ("RUS", 6, 69, 70, "HARD", 27),
+    ])
+    pits = _pits([("r", "RUS", lap, n, 20.0) for n, lap in enumerate([13, 42, 67, 68, 69], start=1)])
+    (plan,) = actual_plans(stints, pits, ["RUS"])
+    assert plan.stops == ((13, "HARD"), (42, "HARD"))
+
+
+def test_drive_through_without_tyre_change_is_ignored():
+    stints = _stints([("AAA", 1, 1, 25, "MEDIUM", 0), ("AAA", 2, 26, 57, "HARD", 0)])
+    pits = _pits([("r", "AAA", 10, 1, 20.0), ("r", "AAA", 25, 2, 22.0)])
+    (plan,) = actual_plans(stints, pits, ["AAA"])
+    assert plan.stops == ((25, "HARD"),)

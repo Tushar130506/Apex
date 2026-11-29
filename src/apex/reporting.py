@@ -169,8 +169,68 @@ def race_pace_tables(runs: Path = RUNS) -> tuple[pd.DataFrame, pd.DataFrame]:
     return circuits, teams
 
 
+@dataclass(frozen=True)
+class StrategyValidation:
+    protocol: str
+    wear_scale: float
+    stop_cost_s: float
+    methods: pd.DataFrame      # method, stop-count accuracy and first-stop error with 95% intervals
+    drivers: int
+    races: int
+    examples: pd.DataFrame     # per driver: actual plan and the tuned simulator's plan
+
+
+STRATEGY_METHODS = {
+    "simulator_tuned": "Simulator (tuned on 2024)",
+    "simulator_untuned": "Simulator (untuned)",
+    "last_year_same_circuit": "Repeat last year at this circuit",
+    "always_one_stop": "Always one stop",
+}
+
+
+def strategy_validation(runs: Path = RUNS) -> StrategyValidation | None:
+    """Simulator against real strategies (``scripts/validate_strategy.py``), test seasons."""
+    folder = Path(runs) / "strategy_validation"
+    path = folder / "summary.json"
+    if not path.exists():
+        return None
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    test = summary.get("test")
+    if not test:
+        return None
+    rows = []
+    for key, label in STRATEGY_METHODS.items():
+        stops = test["stop_count_accuracy"].get(key)
+        first = test["first_stop_abs_error_laps"].get(key, {})
+        if stops is None:
+            continue
+        rows.append({
+            "method": label,
+            "stop_accuracy_pct": 100 * stops["mean"],
+            "stop_accuracy_range": f"{100 * stops['ci95_low']:.0f} to {100 * stops['ci95_high']:.0f}",
+            "first_stop_error_laps": first.get("mean"),
+            "first_stop_error_range": (f"{first['ci95_low']:.1f} to {first['ci95_high']:.1f}" if first else ""),
+        })
+    examples = pd.DataFrame()
+    if (folder / "drivers.csv").exists():
+        drivers = pd.read_csv(folder / "drivers.csv")
+        columns = ["race_id", "circuit", "driver", "actual_plan", "tuned_plan"]
+        if set(columns) <= set(drivers.columns):
+            examples = drivers[columns].fillna("")
+    return StrategyValidation(
+        protocol=str(summary.get("protocol", "")),
+        wear_scale=float(summary.get("tuned_wear_scale", 1.0)),
+        stop_cost_s=float(summary.get("tuned_stop_cost_s", 0.0)),
+        methods=pd.DataFrame(rows),
+        drivers=int(test.get("drivers", 0)),
+        races=int(test.get("races", 0)),
+        examples=examples,
+    )
+
+
 __all__ = [
     "ModelAccuracy",
+    "StrategyValidation",
     "RaceForecast",
     "SeasonForecast",
     "feature_tests",
@@ -178,4 +238,5 @@ __all__ = [
     "race_forecasts",
     "race_pace_tables",
     "season_forecast",
+    "strategy_validation",
 ]

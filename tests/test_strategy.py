@@ -145,3 +145,13 @@ def test_four_stop_plan_simulates():
     assert d["deg_mult"].shape[1] == 7 and d["pit_loss"].shape[1] == 6
     with pytest.raises(ValueError, match="at most"):
         simulate(Strategy(tuple((lap, "HARD") for lap in range(5, 40, 5))), state, ParametricPace(), a, d)
+
+
+def test_stop_cost_adds_exactly_per_stop():
+    from apex.strategy.race_simulator import Strategy, draw, simulate
+    state = RaceState(1, 57, "MEDIUM", 0, 91.2, 90.0)
+    plan = Strategy(((18, "HARD"), (38, "MEDIUM")))
+    base = Assumptions()
+    costly = Assumptions(stop_cost_s=7.5)
+    d = draw(300, state, base, seed=2)
+    assert np.allclose(simulate(plan, state, PACE, costly, d) - simulate(plan, state, PACE, base, d), 15.0)
