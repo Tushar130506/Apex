@@ -76,3 +76,11 @@ def test_drive_through_without_tyre_change_is_ignored():
     pits = _pits([("r", "AAA", 10, 1, 20.0), ("r", "AAA", 25, 2, 22.0)])
     (plan,) = actual_plans(stints, pits, ["AAA"])
     assert plan.stops == ((25, "HARD"),)
+
+
+def test_one_long_pit_visit_is_not_a_red_flag():
+    from apex.strategy.validation import red_flag_race
+    repair = _pits([("r", "AAA", 30, 1, 75.0), ("r", "BBB", 20, 1, 22.0)])
+    assert not red_flag_race(repair)
+    stopped = _pits([("r", f"D{i}", 2, 1, 1600.0) for i in range(18)])
+    assert red_flag_race(stopped)

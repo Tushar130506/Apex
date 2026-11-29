@@ -39,12 +39,12 @@ from apex.ingestion.openf1 import race_sessions, stints
 from apex.strategy.pace_model import ParametricPace
 from apex.strategy.race_simulator import Assumptions
 from apex.strategy.validation import (
-    RED_FLAG_PIT_S,
     actual_plans,
     as_strategy,
     best_plan,
     match_sessions,
     pit_loss_estimate,
+    red_flag_race,
 )
 
 
@@ -94,10 +94,21 @@ def main() -> None:
                         help="seasons used to tune wear scale and stop cost; the rest are the test")
     parser.add_argument("--wear-scales", type=float, nargs="+", default=[0.7, 1.0, 1.4, 2.0])
     parser.add_argument("--stop-costs", type=float, nargs="+", default=[0.0, 3.0, 6.0, 10.0, 15.0])
+    parser.add_argument("--from-results", action="store_true",
+                        help="re-score the stored configurations.csv and drivers.csv in --out without simulating")
     args = parser.parse_args()
     # The untuned simulator (wear scale 1, no stop cost) is always scored as well.
     args.wear_scales = sorted(set(args.wear_scales) | {1.0})
     args.stop_costs = sorted(set(args.stop_costs) | {0.0})
+
+    if args.from_results:
+        out = Path(args.out)
+        stored = pd.read_csv(out / "drivers.csv")
+        stored = stored.drop(columns=[c for c in stored.columns if c.startswith(("tuned_", "untuned_"))])
+        previous = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+        finish(stored, pd.read_csv(out / "configurations.csv"), previous.get("skipped", {}),
+               args.calibration_seasons, out)
+        return
 
     measured = pd.read_csv(args.race_pace)
     measured["_order"] = race_order(measured["race_id"])
@@ -134,7 +145,7 @@ def main() -> None:
         if data["wet"]:
             skipped[race_id] = "wet tyres used"
             continue
-        if data["pits"]["pit_lane_s"].gt(RED_FLAG_PIT_S).any():
+        if red_flag_race(data["pits"]):
             skipped[race_id] = "red flag (tyres changed during the stoppage)"
             continue
         if not data["plans"]:
@@ -212,15 +223,17 @@ def main() -> None:
         })
         print(f"{race_id} {circuit}: {len(data['plans'])} drivers, pit loss {pit_loss:.1f}s", flush=True)
 
-    drivers = pd.DataFrame(driver_rows)
-    configs = pd.DataFrame(config_rows)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    configs.to_csv(out / "configurations.csv", index=False)
     pd.DataFrame(race_rows).to_csv(out / "races.csv", index=False)
+    finish(pd.DataFrame(driver_rows), pd.DataFrame(config_rows), skipped, args.calibration_seasons, out)
 
-    # Tune wear scale and stop cost on the calibration seasons only.
-    calibration = configs[configs["season"].isin(args.calibration_seasons)].merge(
+
+def finish(drivers: pd.DataFrame, configs: pd.DataFrame, skipped: dict, calibration_seasons: list[int],
+           out: Path) -> None:
+    """Tune on the calibration seasons, score the rest, write the result files."""
+    configs.to_csv(out / "configurations.csv", index=False)
+    calibration = configs[configs["season"].isin(calibration_seasons)].merge(
         drivers[["race_id", "driver", "actual_stops", "actual_first_stop"]], on=["race_id", "driver"])
     calibration["hit"] = calibration["sim_stops"].eq(calibration["actual_stops"])
     calibration["first_error"] = (calibration["sim_first_stop"] - calibration["actual_first_stop"]).abs()
@@ -238,11 +251,11 @@ def main() -> None:
 
     drivers = attach(attach(drivers, (1.0, 0.0), "untuned"), tuned, "tuned")
     drivers.to_csv(out / "drivers.csv", index=False, float_format="%.3f")
-    test = drivers[~drivers["season"].isin(args.calibration_seasons)]
+    test = drivers[~drivers["season"].isin(calibration_seasons)]
     summary = {
         "protocol": (
             "Each race simulated from earlier races only. Wear scale and per-stop cost tuned on "
-            f"{args.calibration_seasons}, scored on the other seasons."
+            f"{calibration_seasons}, scored on the other seasons."
         ),
         "tuned_wear_scale": tuned[0],
         "tuned_stop_cost_s": tuned[1],
@@ -284,10 +297,35 @@ def summarise(drivers: pd.DataFrame) -> dict:
         "simulator_untuned": rate(error("untuned_first_stop"), first_known & drivers["untuned_first_stop"].notna()),
         "last_year_same_circuit": rate(error("last_year_first_stop"), first_known),
     }
+    def paired(other: pd.Series) -> dict:
+        tuned_hit = drivers["tuned_stops"].eq(actual).astype(float)
+        return rate(tuned_hit - other.astype(float), known)
+
+    hits = {
+        "always_one_stop": actual.eq(1),
+        "last_year_same_circuit": drivers["last_year_stops"].eq(actual),
+        "simulator_untuned": drivers["untuned_stops"].eq(actual),
+    }
+    tuned_minus = {name: paired(hit) for name, hit in hits.items()}
+
+    # Race level: the most common stop count among each race's lead-lap finishers.
+    def modal(series: pd.Series) -> float:
+        return float(series.mode().min())
+
+    by_race = drivers[known].groupby("race_id").agg(
+        actual=("actual_stops", modal), simulator_tuned=("tuned_stops", modal),
+        simulator_untuned=("untuned_stops", modal), last_year_same_circuit=("last_year_stops", "first"))
+    by_race["always_one_stop"] = 1.0
+    race_level = {
+        column: {"matched": int(by_race[column].eq(by_race["actual"]).sum()), "races": int(len(by_race))}
+        for column in ("simulator_tuned", "simulator_untuned", "last_year_same_circuit", "always_one_stop")
+    }
     return {
         "drivers": int(len(drivers)),
         "races": int(drivers["race_id"].nunique()),
         "stop_count_accuracy": stops,
+        "tuned_minus_baseline_stop_accuracy": tuned_minus,
+        "race_level_stop_count": race_level,
         "first_stop_abs_error_laps": first,
         "actual_stop_counts": {str(k): int(v) for k, v in actual.value_counts().sort_index().items()},
         "tuned_stop_counts": {str(k): int(v) for k, v in drivers["tuned_stops"].value_counts().sort_index().items()},

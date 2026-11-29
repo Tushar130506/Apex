@@ -117,6 +117,16 @@ def actual_plans(stint_table: pd.DataFrame, pit_stops: pd.DataFrame, finishers: 
     return plans
 
 
+def red_flag_race(pit_stops: pd.DataFrame, min_cars: int = 5) -> bool:
+    """Whether the race was stopped: several cars with a pit-lane time over a minute.
+
+    One long pit-lane time on its own is a repair or a retirement, not a
+    stoppage; that driver alone is left out by :func:`actual_plans`.
+    """
+    long = pit_stops.loc[pd.to_numeric(pit_stops["pit_lane_s"], errors="coerce").gt(RED_FLAG_PIT_S), "driver"]
+    return long.nunique() >= min_cars
+
+
 def pit_loss_estimate(pit_stops: pd.DataFrame) -> float:
     """Median pit-lane time of normal stops (red-flag waits left out)."""
     times = pd.to_numeric(pit_stops["pit_lane_s"], errors="coerce")
@@ -179,5 +189,6 @@ __all__ = [
     "best_plan",
     "match_sessions",
     "pit_loss_estimate",
+    "red_flag_race",
     "three_stop_candidates",
 ]

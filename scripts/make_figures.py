@@ -59,29 +59,30 @@ def calibration(metrics: dict, out: Path) -> None:
 
 
 def strategy(summary: dict, out: Path) -> None:
-    stops = summary["stop_count_accuracy"]
+    test = summary["test"]
+    stops = test["stop_count_accuracy"]
     rows = [
-        ("Simulator", stops["simulator_where_last_year_known"]),
-        ("Last year at this circuit", stops["last_year_same_circuit"]),
-        ("Always one stop", stops["always_one_stop"]),
-    ]
-    fig, ax = plt.subplots(figsize=(6.4, 2.8), dpi=160, facecolor=SURFACE)
+        ("Simulator, tuned on 2024", stops["simulator_tuned"], SERIES[0]),
+        ("Always one stop", stops["always_one_stop"], TEXT_2),
+        ("Repeat last year at this circuit", stops["last_year_same_circuit"], TEXT_2),
+        ("Simulator, untuned", stops["simulator_untuned"], TEXT_2),
+    ][::-1]
+    fig, ax = plt.subplots(figsize=(6.4, 3.0), dpi=160, facecolor=SURFACE)
     _style(ax)
-    ax.grid(True, axis="x", color=GRID)
     ax.grid(False, axis="y")
-    labels = [name for name, _ in rows][::-1]
-    values = [100 * item["mean"] for _, item in rows][::-1]
-    lows = [100 * item["mean"] - 100 * item["ci95_low"] for _, item in rows][::-1]
-    highs = [100 * item["ci95_high"] - 100 * item["mean"] for _, item in rows][::-1]
-    colors = [TEXT_2, TEXT_2, SERIES[0]]
-    ax.barh(labels, values, color=colors, height=0.5)
+    labels = [name for name, _, _ in rows]
+    values = [100 * item["mean"] for _, item, _ in rows]
+    lows = [100 * (item["mean"] - item["ci95_low"]) for _, item, _ in rows]
+    highs = [100 * (item["ci95_high"] - item["mean"]) for _, item, _ in rows]
+    ax.barh(labels, values, color=[color for _, _, color in rows], height=0.55)
     ax.errorbar(values, labels, xerr=[lows, highs], fmt="none", ecolor=TEXT, elinewidth=1, capsize=3)
     for value, label in zip(values, labels):
-        ax.text(1, label, f"{value:.0f}%", va="center", ha="left", color=SURFACE, fontsize=9, fontweight="bold")
+        ax.text(2, label, f"{value:.0f}%", va="center", ha="left", color=SURFACE, fontsize=9, fontweight="bold")
     ax.set_xlim(0, 100)
     ax.set_xlabel("Drivers whose number of pit stops was predicted (95% interval)", color=TEXT, fontsize=9)
     ax.tick_params(axis="y", labelcolor=TEXT, labelsize=9, length=0)
-    ax.set_title("Pit-stop count, dry races 2024-2026", color=TEXT, fontsize=11, loc="left")
+    ax.set_title(f"Pit-stop count, {stops['simulator_tuned']['races']} dry races 2025-2026 (held out)", color=TEXT,
+                 fontsize=11, loc="left")
     fig.tight_layout()
     fig.savefig(out, facecolor=SURFACE)
     plt.close(fig)
