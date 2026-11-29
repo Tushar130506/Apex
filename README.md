@@ -41,12 +41,12 @@ line mean the probabilities can be taken at face value.
 
 **Pit strategy: the simulator against the stops teams really made, 27 dry races 2025-2026 (tuned on 2024 only)**
 
-| | Stop count right (337 drivers) | Races matched |
+| | Stop count right (336 drivers) | Races matched |
 |---|---:|---:|
-| Simulator, tuned on 2024 | **68.0%** | **22 of 27** |
-| Always one stop | 59.3% | 18 of 27 |
-| Repeat last year at this circuit | 57.9% | 17 of 27 |
-| Simulator, untuned | 57.0% | 18 of 27 |
+| Simulator, tuned on 2024 | **67.6%** | **22 of 27** |
+| Always one stop | 58.9% | 18 of 27 |
+| Repeat last year at this circuit | 57.7% | 17 of 27 |
+| Simulator, untuned | 56.5% | 17 of 27 |
 
 ![Pit-stop count against baselines](docs/figures/strategy_validation.png)
 
@@ -56,8 +56,9 @@ the tyre they really started on. Two settings the simulator cannot know (a
 scale on tyre wear and a time cost per stop for rejoining in traffic) were
 tuned on 2024 and then frozen. The tuned simulator leads every baseline, but
 by less than the sample can establish (+8.6 points against "always one stop",
-95% interval -1.1 to +19.4), and it does not place the first stop better than
-last year's timing at the circuit.
+95% interval -1.2 to +19.4). It never predicts three or more stops (33 test
+drivers made them), and it is not measurably better at placing the first stop
+than repeating last year's timing at the circuit (8.9 against 8.2 laps off).
 
 Details, protocol and limits: [`RACE_MODEL_REPORT.md`](RACE_MODEL_REPORT.md).
 
@@ -102,7 +103,8 @@ repository with `streamlit_dashboard.py` as the main file; it installs
   F1TV account), no pre-race weather forecasts, no live timing feed.
 - The strategy simulator models one car: no traffic, rivals' stops or
   position-dependent stop cost, so it predicts how many stops better than
-  when, and sometimes plans an unrealistic stop at the end of lap 1.
+  when, never predicts three or more, and sometimes plans an unrealistic stop
+  at the end of lap 1.
 - Fuel mass is estimated, not measured.
 - The aero module (CFD run sheets and a drag/downforce surrogate) is
   experimental: it has no CFD results yet and its lap-time estimate uses a

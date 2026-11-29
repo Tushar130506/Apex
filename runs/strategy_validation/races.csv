@@ -36,7 +36,7 @@ race_id,circuit,total_laps,drivers,pit_loss_s,deg_s_per_lap,pace_model
 2025_19,americas,56,16,24.31,0.04304160593867706,race_pace:americas:4races_before
 2025_20,rodriguez,71,11,22.82,0.04115146191918932,race_pace:rodriguez:4races_before
 2025_21,interlagos,71,17,23.48,0.044278994071173666,race_pace:interlagos:4races_before
-2025_22,vegas,50,15,21.58,0.017797262661746503,race_pace:vegas:2races_before
+2025_22,vegas,50,14,21.58,0.017797262661746503,race_pace:vegas:2races_before
 2025_23,losail,57,13,28.33,0.01661015170257071,race_pace:losail:3races_before
 2025_24,yas_marina,58,16,22.05,0.05486966829884472,race_pace:yas_marina:4races_before
 2026_1,albert_park,58,6,18.1,0.03750078978580938,race_pace:albert_park:3races_before

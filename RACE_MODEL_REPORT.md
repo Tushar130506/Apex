@@ -275,33 +275,49 @@ Protocol:
   on the 19 dry races of 2024 only: a scale on tyre wear and a time cost per
   stop beyond the pit lane (rejoining in traffic). Of 20 combinations, wear
   x0.7 and 3 s per stop matched the most 2024 stop counts (64.6%).
-- 2025 and 2026 are the test. Methods are compared on the same 337 drivers in
-  27 races, those at circuits raced the year before; intervals resample
-  whole races.
-- 15 races were left out: 10 wet or mixed, 5 red-flagged (five or more cars
-  over a minute in the pit lane, tyres changed during the stoppage). Pit-lane
-  passes on the same tyres (Canada 2025) and drive-throughs are not stops.
+- 2025 and 2026 are the test: 35 dry races simulated, 432 drivers. Methods
+  are compared on the same 336 drivers in the 27 of those races held at a
+  circuit raced the year before (the "repeat last year" baseline needs one);
+  intervals resample whole races.
+- 15 of 69 races were left out: 9 wet or mixed (wet tyres used, or lap times
+  spread like a wet race), 5 red-flagged (five or more cars over a minute in
+  the pit lane, tyres changed during the stoppage), and Monaco 2024, which
+  was dry but red-flagged on lap 1; the free tyre change and slow restart
+  spread its lap times enough for the wet check to catch it. Pit-lane passes
+  on the same tyres (Canada 2025) and drive-throughs are not stops.
+- Candidate plans are the simulator's own (a lap grid for one, two and three
+  stops); rivals' real plans are not offered, so the answer cannot be copied
+  from the race being scored.
+- Caveat on the order of work: the tuning step (two settings, fitted on 2024)
+  was added after a first, untuned run had already been scored on 2025-2026.
+  The test seasons were not used to pick the settings, but they did prompt
+  the decision to tune, so the held-out result is less clean than a protocol
+  fixed in advance.
 
 | Method (test races) | Stop count right | 95% interval | Races matched | First-stop error (laps) |
 |---|---:|---|---:|---:|
-| Simulator, tuned on 2024 | 68.0% | 54.8 to 80.1 | 22 of 27 | 8.4 |
-| Always one stop | 59.3% | 43.0 to 74.7 | 18 of 27 | - |
-| Repeat last year at this circuit | 57.9% | 43.1 to 73.2 | 17 of 27 | 8.1 |
-| Simulator, untuned | 57.0% | 42.6 to 71.8 | 18 of 27 | 7.5 |
+| Simulator, tuned on 2024 | 67.6% | 54.3 to 79.7 | 22 of 27 | 8.9 |
+| Always one stop | 58.9% | 42.7 to 74.3 | 18 of 27 | - |
+| Repeat last year at this circuit | 57.7% | 43.1 to 72.6 | 17 of 27 | 8.2 |
+| Simulator, untuned | 56.5% | 41.9 to 71.7 | 17 of 27 | 7.8 |
 
 "Races matched" compares the most common stop count among each race's
 lead-lap finishers.
 
 - The tuned simulator is ahead of every baseline, but not by a margin the
   sample can establish: +8.6 points against "always one stop" (95% interval
-  -1.1 to +19.4), +10.1 against "repeat last year" (-1.3 to +22.9).
-- It is not just a one-stop rule: it chose two stops for 123 of 433 test
-  drivers, and teams really did two stops or more for 187.
-- Neither version places the first stop better than last year's timing at
-  the circuit: errors of 7.5 to 8.4 laps, overlapping intervals. Stop timing
-  in a real race follows safety cars, traffic and rivals' stops, none of which
+  -1.2 to +19.4), +9.8 against "repeat last year" (-1.3 to +22.4).
+- It is not just a one-stop rule: it chose two stops for 129 of 432 test
+  drivers, and teams really did two stops or more for 188. It never chose
+  three or more, which 33 test drivers made.
+- Neither version is measurably better at placing the first stop than last
+  year's timing at the circuit (7.8 to 8.9 laps off, overlapping intervals),
+  and the tuning makes it slightly worse (8.9 tuned, 7.8 untuned): with a
+  cost per stop it stops later (median 4 laps after the real first stop,
+  against 2.5 untuned). Stop timing in a
+  real race follows safety cars, traffic and rivals' stops, none of which
   this single-car simulator models.
-- Untuned, the simulator does no better than the rules of thumb (57.0%).
+- Untuned, the simulator does no better than the rules of thumb (56.5%).
 - Both versions sometimes plan a stop at the end of lap 1 (5 races untuned,
   7 tuned, out of 54), using it to meet the two-compound rule. Real teams do
   not, because dropping to the back costs far more than the 3 s per stop the
