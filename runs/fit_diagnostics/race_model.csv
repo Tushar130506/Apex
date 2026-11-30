@@ -1,0 +1,11 @@
+variant,races,in_sample_log_loss,out_of_sample_log_loss,gap,minus_published,minus_published_ci95_low,minus_published_ci95_high
+"linear only, l2 30 (simpler)",133,1.2435,1.1835,-0.0600,0.0413,0.0108,0.0726
+"linear only, l2 3",133,1.1934,1.1656,-0.0278,0.0234,-0.0061,0.0532
+"linear only, l2 0.3 (less regularised)",133,1.1579,1.1748,0.0169,0.0326,-0.0098,0.0769
+trees only,133,1.0199,1.1567,0.1368,0.0144,-0.0156,0.0443
+"blend, 40 tree rounds (simpler)",133,1.1960,1.1851,-0.0109,0.0429,0.0186,0.0654
+"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",133,1.0893,1.1422,0.0530,0.0000,0.0000,0.0000
+"blend, 15-leaf trees, 400 rounds, l2 1 (more complex)",133,0.4076,1.1981,0.7905,0.0558,-0.0249,0.1432
+"blend, half-life 20 races",133,1.1440,1.1443,0.0003,0.0021,-0.0254,0.0302
+"blend, no forgetting",133,1.0751,1.1667,0.0917,0.0245,0.0065,0.0423
+"blend, last 40 races only",133,0.8315,1.1573,0.3258,0.0150,-0.0297,0.0612

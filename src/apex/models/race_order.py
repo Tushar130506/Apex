@@ -18,6 +18,7 @@ from apex.models.plackett_luce import (
     DEFAULT_STAGE_WEIGHTS,
     BoostedPlackettLuce,
     LinearPlackettLuce,
+    NeuralPlackettLuce,
     break_ties,
     build_layout,
     fit_temperature,
@@ -51,7 +52,11 @@ class RaceOrderModel:
     linear_params: dict = field(default_factory=dict)
     boosted_params: dict = field(default_factory=dict)
     boosted_weight: float = 0.5
+    # Share of a small neural network in the final strengths (0: not fitted).
+    neural_weight: float = 0.0
+    neural_params: dict = field(default_factory=dict)
     linear_: LinearPlackettLuce | None = None
+    neural_: NeuralPlackettLuce | None = None
     boosted_: BoostedPlackettLuce | None = None
     training_races_: int = 0
 
@@ -80,6 +85,11 @@ class RaceOrderModel:
             self.boosted_ = BoostedPlackettLuce(
                 stage_weights=self.stage_weights, seed=self.seed, **self.boosted_params
             ).fit(features, layout)
+        self.neural_ = None
+        if self.neural_weight > 0:
+            self.neural_ = NeuralPlackettLuce(
+                stage_weights=self.stage_weights, seed=self.seed, **self.neural_params
+            ).fit(features, layout)
         self.training_races_ = layout.races
         return self
 
@@ -91,6 +101,8 @@ class RaceOrderModel:
         if self.boosted_ is not None:
             weight = self.boosted_weight
             values = (1.0 - weight) * values + weight * self.boosted_.strengths(data[self.columns])
+        if self.neural_ is not None:
+            values = (1.0 - self.neural_weight) * values + self.neural_weight * self.neural_.strengths(data[self.columns])
         return values
 
 

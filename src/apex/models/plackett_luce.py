@@ -279,6 +279,87 @@ class LinearPlackettLuce:
 
 
 @dataclass
+class NeuralPlackettLuce:
+    """Small neural network trained on the exploded-logit loss.
+
+    strength = x.v + tanh(x W + b).w : a linear skip connection plus one
+    hidden layer, so the network starts from the linear model and only adds
+    the interactions the data supports. Inputs are prepared exactly as for
+    :class:`LinearPlackettLuce` (median fill, missing indicators,
+    standardised). Weight decay on every weight, full-batch L-BFGS, and the
+    strengths of several random starts are averaged.
+    """
+
+    hidden: int = 8
+    l2: float = 3.0
+    starts: int = 2
+    max_iter: int = 300
+    stage_weights: tuple[float, ...] = DEFAULT_STAGE_WEIGHTS
+    seed: int = 0
+    prep_: LinearPlackettLuce | None = None
+    weights_: list = field(default_factory=list)
+
+    def _unpack(self, theta: np.ndarray, inputs: int):
+        h = self.hidden
+        v = theta[:inputs]
+        w1 = theta[inputs:inputs + inputs * h].reshape(inputs, h)
+        b1 = theta[inputs + inputs * h:inputs + inputs * h + h]
+        w2 = theta[inputs + inputs * h + h:]
+        return v, w1, b1, w2
+
+    def fit(self, features: pd.DataFrame, layout: RaceLayout) -> "NeuralPlackettLuce":
+        self.prep_ = LinearPlackettLuce()
+        design = self.prep_._design(features, fit=True)
+        inputs = design.shape[1]
+        total = max(float(layout.weight.sum()), 1e-12)
+
+        def objective(theta: np.ndarray) -> tuple[float, np.ndarray]:
+            v, w1, b1, w2 = self._unpack(theta, inputs)
+            hidden = np.tanh(design @ w1 + b1)
+            out = design @ v + hidden @ w2
+            loss, gradient, _ = _stage_terms(out, layout, self.stage_weights)
+            d_hidden = np.outer(gradient, w2) * (1.0 - hidden ** 2)
+            grad = np.concatenate([
+                design.T @ gradient,
+                (design.T @ d_hidden).ravel(),
+                d_hidden.sum(axis=0),
+                hidden.T @ gradient,
+            ])
+            penalised = theta.copy()
+            penalised[inputs + inputs * self.hidden:inputs + inputs * self.hidden + self.hidden] = 0.0  # no decay on b1
+            loss += 0.5 * self.l2 * float(penalised @ penalised)
+            grad += self.l2 * penalised
+            return loss / total, grad / total
+
+        size = inputs + inputs * self.hidden + 2 * self.hidden
+        rng = np.random.default_rng(self.seed)
+        self.weights_ = []
+        for _ in range(self.starts):
+            theta = np.concatenate([
+                np.zeros(inputs),
+                rng.normal(0.0, 1.0 / np.sqrt(inputs), inputs * self.hidden),
+                np.zeros(self.hidden),
+                rng.normal(0.0, 0.1, self.hidden),
+            ])
+            assert theta.size == size
+            solution = minimize(objective, theta, jac=True, method="L-BFGS-B",
+                                options={"maxiter": self.max_iter})
+            self.weights_.append(solution.x)
+        return self
+
+    def strengths(self, features: pd.DataFrame) -> np.ndarray:
+        if self.prep_ is None:
+            raise RuntimeError("model is not fitted")
+        design = self.prep_._design(features, fit=False)
+        inputs = design.shape[1]
+        values = []
+        for theta in self.weights_:
+            v, w1, b1, w2 = self._unpack(theta, inputs)
+            values.append(design @ v + np.tanh(design @ w1 + b1) @ w2)
+        return np.mean(values, axis=0)
+
+
+@dataclass
 class BoostedPlackettLuce:
     """Gradient-boosted trees trained directly on the exploded-logit loss."""
 

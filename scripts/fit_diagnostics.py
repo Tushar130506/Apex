@@ -17,7 +17,7 @@ Strategy: the two tuned settings are re-chosen with each season held in turn
 as the tuning set, using the stored ``runs/strategy_validation/configurations.csv``,
 to see whether the choice and its held-out accuracy are stable.
 
-Writes runs/fit_diagnostics/{race_model_races.csv,race_model.csv,
+Writes runs/fit_diagnostics/{race_model_races_<run>.csv,race_model.csv,
 strategy_tuning.csv,summary.json}.
 """
 from __future__ import annotations
@@ -49,6 +49,14 @@ VARIANTS: dict[str, dict] = {
     "blend, no forgetting": dict(halflife_races=None),
     "blend, last 40 races only": dict(window=40),
 }
+# Neural network variants (slower; run with --variants neural).
+NEURAL: dict[str, dict] = {
+    "neural network only, 8 hidden units, l2 3": dict(use_boosting=False, neural_weight=1.0),
+    "neural network only, 32 hidden units, l2 0.3 (more complex)": dict(
+        use_boosting=False, neural_weight=1.0, neural_params=dict(hidden=32, l2=0.3)),
+    "published blend + neural network (one third)": dict(neural_weight=1 / 3),
+}
+ALL_VARIANTS = {**VARIANTS, **NEURAL}
 
 
 def winner_log_loss(frame: pd.DataFrame, strengths: np.ndarray) -> pd.Series:
@@ -65,7 +73,7 @@ def winner_log_loss(frame: pd.DataFrame, strengths: np.ndarray) -> pd.Series:
     return -winners.set_index("race_id")["log_p"]
 
 
-def race_model(features: pd.DataFrame, first_season: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+def race_model(features: pd.DataFrame, first_season: int, variants: dict[str, dict]) -> pd.DataFrame:
     order = race_order(features["race_id"])
     orders = sorted(order.unique())
     targets = [value for position, value in enumerate(orders)
@@ -75,7 +83,7 @@ def race_model(features: pd.DataFrame, first_season: int) -> tuple[pd.DataFrame,
         test = features[order.eq(target)]
         if not pd.to_numeric(test["finish_position"], errors="coerce").eq(1).any():
             continue
-        for name, settings in VARIANTS.items():
+        for name, settings in variants.items():
             settings = dict(settings)
             window = settings.pop("window", None)
             earlier = order.lt(target)
@@ -94,10 +102,13 @@ def race_model(features: pd.DataFrame, first_season: int) -> tuple[pd.DataFrame,
                 "out_of_sample_log_loss": float(outside.iloc[0]),
             })
         print(test["race_id"].iloc[0], flush=True)
-    per_race = pd.DataFrame(rows)
+    return pd.DataFrame(rows)
+
+
+def summarise_race_model(per_race: pd.DataFrame) -> pd.DataFrame:
     published = per_race[per_race["variant"].eq(PUBLISHED)].set_index("race_id")["out_of_sample_log_loss"]
     table = []
-    for name in VARIANTS:
+    for name in [name for name in ALL_VARIANTS if name in set(per_race["variant"])]:
         own = per_race[per_race["variant"].eq(name)].set_index("race_id")
         versus = paired_bootstrap(own["out_of_sample_log_loss"].to_numpy(),
                                   published.loc[own.index].to_numpy())
@@ -111,7 +122,7 @@ def race_model(features: pd.DataFrame, first_season: int) -> tuple[pd.DataFrame,
             "minus_published_ci95_low": versus["ci95_low"],
             "minus_published_ci95_high": versus["ci95_high"],
         })
-    return per_race, pd.DataFrame(table)
+    return pd.DataFrame(table)
 
 
 def strategy_tuning(configs: pd.DataFrame, drivers: pd.DataFrame) -> pd.DataFrame:
@@ -145,19 +156,27 @@ def main() -> None:
     parser.add_argument("--first-season", type=int, default=2021)
     parser.add_argument("--strategy", default="runs/strategy_validation")
     parser.add_argument("--out", default="runs/fit_diagnostics")
-    parser.add_argument("--skip-race-model", action="store_true",
-                        help="only redo the strategy check and reuse race_model.csv")
+    parser.add_argument("--variants", choices=["standard", "neural", "none"], default="standard",
+                        help="race-model variants to run now (results of other runs in --out are kept)")
+    parser.add_argument("--only", nargs="+", default=None, help="run just these variant names")
     args = parser.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    if args.skip_race_model:
-        table = pd.read_csv(out / "race_model.csv")
-    else:
+    if args.variants != "none":
+        chosen = VARIANTS if args.variants == "standard" else NEURAL
+        if args.only:
+            chosen = {name: chosen[name] for name in args.only}
+            chosen.setdefault(PUBLISHED, VARIANTS[PUBLISHED])
         features = build_order_features(pd.read_parquet(args.features))
-        per_race, table = race_model(features, args.first_season)
-        per_race.to_csv(out / "race_model_races.csv", index=False, float_format="%.4f")
-        table.to_csv(out / "race_model.csv", index=False, float_format="%.4f")
+        runs = race_model(features, args.first_season, chosen)
+        tag = args.variants if not args.only else f"{args.variants}_" + "_".join(
+            str(list(ALL_VARIANTS).index(name)) for name in args.only)
+        runs.to_csv(out / f"race_model_races_{tag}.csv", index=False, float_format="%.4f")
+    frames = [pd.read_csv(path) for path in sorted(out.glob("race_model_races_*.csv"))]
+    per_race = pd.concat(frames).drop_duplicates(["race_id", "variant"]) if frames else pd.DataFrame()
+    table = summarise_race_model(per_race) if not per_race.empty else pd.DataFrame()
+    table.to_csv(out / "race_model.csv", index=False, float_format="%.4f")
 
     strategy_dir = Path(args.strategy)
     tuning = strategy_tuning(pd.read_csv(strategy_dir / "configurations.csv"),

@@ -240,3 +240,44 @@ def test_blend_weight_mixes_linear_and_trees():
     assert np.allclose(model.strengths(data), 0.5 * (linear + trees))
     model.boosted_weight = 1.0
     assert np.allclose(model.strengths(data), trees)
+
+
+def test_neural_network_gradient_matches_finite_differences():
+    from apex.models.plackett_luce import (
+        DEFAULT_STAGE_WEIGHTS, LinearPlackettLuce, NeuralPlackettLuce, _stage_terms, build_layout,
+    )
+
+    data = build_order_features(_table(6).assign(classified=True))
+    layout = build_layout(data["race_id"], data["finish_position"])
+    design = LinearPlackettLuce()._design(data[list(ORDER_MODEL_COLUMNS)], fit=True)
+    network = NeuralPlackettLuce(hidden=3)
+    inputs = design.shape[1]
+
+    def loss_and_grad(theta):
+        v, w1, b1, w2 = network._unpack(theta, inputs)
+        hidden = np.tanh(design @ w1 + b1)
+        loss, gradient, _ = _stage_terms(design @ v + hidden @ w2, layout, DEFAULT_STAGE_WEIGHTS)
+        d_hidden = np.outer(gradient, w2) * (1 - hidden ** 2)
+        return loss, np.concatenate([design.T @ gradient, (design.T @ d_hidden).ravel(),
+                                     d_hidden.sum(axis=0), hidden.T @ gradient])
+
+    theta = np.random.default_rng(0).normal(0, 0.3, inputs + inputs * 3 + 6)
+    _, analytic = loss_and_grad(theta)
+    step = 1e-6
+    numeric = np.array([(loss_and_grad(theta + step * e)[0] - loss_and_grad(theta - step * e)[0]) / (2 * step)
+                        for e in np.eye(len(theta))])
+    assert np.allclose(numeric, analytic, atol=1e-5)
+
+
+def test_neural_network_learns_the_order():
+    from apex.models.race_order import RaceOrderModel
+
+    data = build_order_features(_table(40).assign(classified=True))
+    model = RaceOrderModel(use_boosting=False, neural_weight=1.0,
+                           neural_params=dict(hidden=4, max_iter=100)).fit(data)
+    assert model.neural_ is not None and len(model.neural_.weights_) == 2
+    strengths = model.strengths(data)
+    finish = pd.to_numeric(data["finish_position"], errors="coerce")
+    assert np.corrcoef(strengths[finish.notna()], -finish[finish.notna()])[0, 1] > 0.3
+    # Off by default: the published model has no network.
+    assert RaceOrderModel().neural_weight == 0.0
