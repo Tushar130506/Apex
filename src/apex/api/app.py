@@ -52,8 +52,11 @@ def strategy(r: StrategyRequest):
         raise HTTPException(status_code=422, detail=str(error)) from error
     a = Assumptions(pit_loss_mean=r.pit_loss_mean, sc_prob_per_race_remaining=r.sc_probability,
                     max_stint_laps=r.max_stint_laps)
-    out = recommend(st, PACE, a, r.n_samples, data_ok=r.data_ok, data_msg=r.data_msg,
-                    ood_reasons=r.ood_reasons)
+    try:
+        out = recommend(st, PACE, a, r.n_samples, data_ok=r.data_ok, data_msg=r.data_msg,
+                        ood_reasons=r.ood_reasons)
+    except ValueError as error:   # e.g. a stint limit no searched plan can meet
+        raise HTTPException(status_code=422, detail=str(error)) from error
     if "table" in out:
         table = out["table"].round(3).astype(object)
         # JSON has no NaN: a "No stop" row has no first stop.

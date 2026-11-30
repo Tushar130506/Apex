@@ -127,14 +127,19 @@ def summarise_race_model(per_race: pd.DataFrame) -> pd.DataFrame:
 
 def strategy_tuning(configs: pd.DataFrame, drivers: pd.DataFrame) -> pd.DataFrame:
     """Re-choose the tuned settings with each season as the tuning set."""
-    actual = drivers.set_index(["race_id", "driver"])["actual_stops"]
+    actual = drivers.set_index(["race_id", "driver"])[["actual_stops", "actual_first_stop"]]
     frame = configs.join(actual, on=["race_id", "driver"])
     frame["right"] = frame["sim_stops"].eq(frame["actual_stops"]).astype(float)
+    frame["first_error"] = (frame["sim_first_stop"] - frame["actual_first_stop"]).abs()
     rows = []
     for season in sorted(frame["season"].unique()):
         tune = frame[frame["season"].eq(season)]
-        scores = tune.groupby(["wear_scale", "stop_cost_s"])["right"].mean()
-        best = scores.idxmax()
+        # Same rule as validate_strategy.py: most stop counts right, ties by first-stop error.
+        grid = (tune.groupby(["wear_scale", "stop_cost_s"])
+                .agg(right=("right", "mean"), first_error=("first_error", "mean"))
+                .sort_values(["right", "first_error"], ascending=[False, True]))
+        scores = grid["right"]
+        best = grid.index[0]
         held = frame[~frame["season"].eq(season)
                      & frame["wear_scale"].eq(best[0]) & frame["stop_cost_s"].eq(best[1])]
         untuned = frame[~frame["season"].eq(season) & frame["wear_scale"].eq(1.0) & frame["stop_cost_s"].eq(0.0)]

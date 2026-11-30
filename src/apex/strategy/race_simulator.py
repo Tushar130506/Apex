@@ -75,7 +75,9 @@ def is_legal(s: Strategy, st: RaceState, a: Assumptions) -> bool:
         return False
     if a.max_stint_laps is not None:
         first, *rest = stint_lengths(s, st)
-        # A set already at the limit can only come off at the end of this lap.
+        # Recovery rule: a set that would pass the limit whatever happens is
+        # legal only if it comes off at the end of this lap (the in-lap may
+        # take it one lap over); later sets must stay within the limit.
         first_ok = first <= a.max_stint_laps or (s.stops and s.stops[0][0] == st.lap)
         if not first_ok or any(length > a.max_stint_laps for length in rest):
             return False
@@ -95,18 +97,36 @@ def stint_lengths(s: Strategy, st: RaceState) -> list[int]:
     return lengths
 
 
-def candidates(st: RaceState, a: Assumptions = Assumptions(), step: int = 3, max_stops: int = 2) -> list[Strategy]:
+MAX_SEARCH_STOPS = 3   # largest stop count the full grid search will enumerate
+
+
+def stops_needed(st: RaceState, a: Assumptions) -> int:
+    """Fewest stops that can keep every set within the stint limit (0 without one)."""
+    if a.max_stint_laps is None:
+        return 0
+    remaining = st.total_laps - st.lap + 1 + st.tyre_age
+    return max(0, -(-remaining // a.max_stint_laps) - 1)
+
+
+def candidates(st: RaceState, a: Assumptions = Assumptions(), step: int = 3, max_stops: int = 2,
+               add_stops_for_limit: bool = True) -> list[Strategy]:
     """Legal strategies from this lap on.
 
-    When none is legal (the last lap, with the two-compound rule still
-    unmet), staying out is the only thing left to do and is returned alone.
+    Without a stint limit, when none is legal (the last lap, with the
+    two-compound rule still unmet), staying out is the only thing left to do
+    and is returned alone. With a stint limit the search adds the stops the
+    limit needs (``add_stops_for_limit``) and raises ValueError rather than
+    return an illegal plan when the lap grid has none, or when more than
+    MAX_SEARCH_STOPS stops would be needed.
     """
     grid = list(range(st.lap, st.total_laps, step))
     out = []
-    if a.max_stint_laps is not None:
-        # Enough stops to stay within the stint limit.
-        remaining = st.total_laps - st.lap + 1 + st.tyre_age
-        max_stops = max(max_stops, -(-remaining // a.max_stint_laps) - 1)
+    if add_stops_for_limit and a.max_stint_laps is not None:
+        needed = stops_needed(st, a)
+        if needed > MAX_SEARCH_STOPS:
+            raise ValueError(f"a {a.max_stint_laps}-lap stint limit needs {needed} stops; "
+                             f"at most {MAX_SEARCH_STOPS} are searched")
+        max_stops = max(max_stops, needed)
     for n in range(0, max_stops + 1):
         for laps in product(grid, repeat=n):
             if list(laps) != sorted(set(laps)) or (n == 2 and laps[1] - laps[0] < 8):
@@ -115,6 +135,8 @@ def candidates(st: RaceState, a: Assumptions = Assumptions(), step: int = 3, max
                 s = Strategy(tuple(zip(laps, comps)))
                 if is_legal(s, st, a):
                     out.append(s)
+    if not out and a.max_stint_laps is not None:
+        raise ValueError(f"no plan on a {step}-lap grid keeps every set within {a.max_stint_laps} laps")
     return out or [Strategy()]
 
 

@@ -197,3 +197,21 @@ def test_api_takes_a_stint_limit():
     worn = client.post("/strategy", json={**body, "lap": 30, "tyre_age": 29, "compounds_used": ["HARD"],
                                           "max_stint_laps": 27}).json()
     assert worn["action"] == "PIT_NOW"
+
+
+def test_stint_limit_needing_too_many_stops_raises_instead_of_no_stop():
+    from apex.strategy.race_simulator import Assumptions, RaceState, candidates
+
+    state = RaceState(1, 57, "MEDIUM", 0, 90.0, 90.0)
+    with pytest.raises(ValueError):
+        candidates(state, Assumptions(max_stint_laps=10))
+
+
+def test_api_rejects_an_unmeetable_stint_limit():
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+    from apex.api.app import app
+    body = dict(lap=1, total_laps=57, compound="MEDIUM", tyre_age=0, fuel_kg=91, base_pace=88, n_samples=200,
+                max_stint_laps=10)
+    assert TestClient(app).post("/strategy", json=body).status_code == 422

@@ -21,7 +21,7 @@ the earlier winner classifier and is kept only for history.
 | No sprint points in forecasts | Fixed | `--sprint-rounds` simulates future sprints; `--sprint-results` adds completed ones. |
 | Forecast after qualifying filled missing practice and qualifying times with training medians | Fixed | Inputs the whole field lacks are left out of that forecast; winner log loss 1.134 vs 1.421 in a masked backtest (see Forecasts). |
 | Strategy simulator never checked against real races | Done | 54 dry races 2024-2026 against the real strategies; tuned on 2024, tested on 2025-2026 (see Strategy simulator). |
-| No check for over- or underfitting | Done | Ten settings from simpler to more complex and three neural networks, each refitted before every race: the published settings have the lowest out-of-sample loss (see Over- and underfitting). |
+| No check for over- or underfitting | Done | 12 alternatives to the published settings (simpler and more complex, two neural networks and a neural blend), each refitted before every race: none is measurably better out of sample (see Over- and underfitting). |
 | Strategy simulator ignored stint limits (Qatar) | Fixed | Pirelli's maximum laps per set are enforced; Qatar 2026 goes from a wrong one-stop to the two stops every team made, and the 2025-2026 stop-count score from 67.6% to 71.4%. |
 | Evaluation on 10 races | Fixed | 133 races (2021-2026), every one predicted from earlier races only, with bootstrap intervals. |
 
@@ -140,8 +140,17 @@ at simpler and more complex ones, and records two numbers: the winner log
 loss on the races it was trained on, and on the race it then predicts. A
 model that overfits has a low first number and a worse second one; one that
 underfits has both high. Losses are before the calibration step, so the
-variants are compared on their raw output; intervals resample races, paired
+variants are compared on their raw output; that step would partly repair an
+over-confident variant, so the worst next-race numbers below overstate
+what a calibrated version would score. Intervals resample races, paired
 with the published model.
+
+Two caveats. The published settings were fixed before this check, which
+reuses the 2021-2026 races (2026 included), so it tests the settings rather
+than choosing them. And the trained-on column is an unweighted mean over
+all training races while the models weight recent races more, so the gap
+partly reflects how much a variant forgets: a 20-race half-life shows no
+gap largely because it barely fits the older races in that average.
 
 | Variant (simpler to more complex) | Trained-on races | Next race | Next race vs published (95% interval) |
 |---|---:|---:|---|
@@ -156,7 +165,8 @@ with the published model.
 | Blend, last 40 races only | 0.831 | 1.157 | +0.015 (-0.030 to +0.061) |
 | Blend, 15-leaf trees, 400 rounds | 0.408 | 1.198 | +0.056 (-0.025 to +0.143) |
 | Neural network only, 32 hidden units, l2 0.3 | 0.063 | 2.057 | +0.915 (+0.532 to +1.316) |
-| Half-life 20 races / no down-weighting | 1.144 / 1.075 | 1.144 / 1.167 | +0.002 / +0.024 |
+| Blend, half-life 20 races | 1.144 | 1.144 | +0.002 (-0.025 to +0.030) |
+| Blend, old races not down-weighted | 1.075 | 1.167 | +0.024 (+0.007 to +0.042) |
 
 ![Training against next-race loss per variant](docs/figures/fit_diagnostics.png)
 
@@ -165,38 +175,46 @@ with the published model.
   holds. Both are measurably worse than the published model.
 - **Overfitting:** larger trees, the neural networks and a short training
   window fit the races they saw far better (down to 0.06) and the next race
-  worse. The 32-unit network is the textbook case: near-perfect on its
-  training races, 2.06 on the next one.
+  no better; only the 32-unit network is measurably worse on it. That
+  network is the textbook case: near-perfect on its training races, 2.06 on
+  the next one (partly over-confidence that calibration would reduce).
 - **The published settings sit at the bottom of the U:** no other variant
-  is measurably better on the next race, and their gap (0.05) is small.
-  Some gap is expected for any fitted model, since it was fitted to those
-  races.
+  is measurably better on the next race (the neural blend is 0.011 lower,
+  not established), and their gap (0.05) is small. Some gap is expected for
+  any fitted model, since it was fitted to those races. Not down-weighting
+  old races is measurably worse (+0.024), which supports the half-life.
 - **Neural network (tried, not adopted):** a small ranking network (one
   hidden tanh layer plus a linear skip connection, trained on the same
   exploded-logit loss with weight decay, averaged over two random starts;
   `apex.models.plackett_luce.NeuralPlackettLuce`, gradient checked in the
   tests). On its own it overfits; mixed in at one third it is 0.011 better
   on the next race, with an interval that includes zero (-0.038 to +0.016).
-  That is the best of 12 variants tried, so a gain this small is what
-  chance alone would produce, and the network is ten times slower to fit.
+  That is the best of 12 alternatives tried, so a gain this small is what
+  chance alone would produce, and the network is far slower to fit (about
+  9 s per random start, against under a second for the published blend).
   It stays off (`RaceOrderModel(neural_weight=...)` turns it on). About 190
   races of 20 drivers is a small dataset for a network; with lap-level
   inputs (practice long runs, telemetry) it would be worth trying again.
 
 **Strategy tuning, one season held out at a time**
 (`runs/fit_diagnostics/strategy_tuning.csv`): the two settings are chosen
-on one season and scored on the other two.
+on one season (most stop counts right, ties broken by first-stop error, as
+in the main run) and scored on the other two. These columns count every
+simulated driver in those seasons, not only the 336 with a last-year
+baseline in the main table, so they are lower than its 71.4% and 60.4%.
 
 | Tuned on | Settings chosen | Accuracy on the tuning season | On the other seasons | Untuned, other seasons |
 |---|---|---:|---:|---:|
 | 2024 | wear x0.7, 3 s per stop | 64.6% | 66.0% | 55.6% |
-| 2025 | wear x1.0, 6 s per stop | 67.6% | 65.5% | 54.5% |
+| 2025 | wear x1.4, 10 s per stop | 67.6% | 62.1% | 54.5% |
 | 2026 | wear x0.7, 3 s per stop | 73.4% | 63.1% | 56.5% |
 
-Two of three seasons pick the same settings and the third a neighbouring
-pair; every choice scores 9 to 11 points above the untuned simulator on
-seasons it did not see. Tuned on 2026 the score drops from 73.4% to 63.1%
-out of season (some fit to that season), tuned on 2024 or 2025 it holds up.
+Two of three seasons pick the same settings; 2025 picks heavier wear and a
+costlier stop (several pairs tie on 2025 stop counts). Every choice scores
+7 to 10 points above the untuned simulator on seasons it did not see. Tuned
+on 2026 the score drops from 73.4% to 63.1% out of season and tuned on 2025
+from 67.6% to 62.1% (some fit to the tuning season); tuned on 2024 it holds
+up.
 With only two settings fitted, the strategy tuning is not where overfitting
 risk lies; the simulator's limits (no traffic, no compound-specific wear)
 are underfitting, listed above.
@@ -414,7 +432,9 @@ before it).** All eight lead-lap finishers stopped twice, six of them
 under the lap-11 safety car, because of the 27-lap limit. Without the limit
 the simulator chose one stop for every driver (wrong); with it, two stops
 for every driver (right), first stop on lap 7 tuned and 13 untuned against
-a real lap 11, but on softs rather than the mediums and hards teams used.
+a real lap 11, but on softs rather than the mediums and hards teams used
+(`python scripts/check_race_strategy.py --race-id 2026_22 --circuit losail`,
+stored in `runs/strategy_validation/race_checks/2026_22.csv`).
 
 Files: `runs/strategy_validation/` (`drivers.csv` has every driver's real
 and simulated plan; `calibration_grid.csv` the 2024 tuning; `summary.json`

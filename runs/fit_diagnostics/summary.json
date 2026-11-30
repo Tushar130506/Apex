@@ -143,10 +143,10 @@
     },
     {
       "tuning_season": 2025,
-      "wear_scale": 1.0,
-      "stop_cost_s": 6.0,
+      "wear_scale": 1.4,
+      "stop_cost_s": 10.0,
       "tuning_accuracy": 0.6762589928057554,
-      "held_out_accuracy": 0.6552631578947369,
+      "held_out_accuracy": 0.6210526315789474,
       "held_out_untuned_accuracy": 0.5447368421052632,
       "held_out_drivers": 380
     },

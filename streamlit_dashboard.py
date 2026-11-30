@@ -470,8 +470,8 @@ def render_season_hub() -> None:
             "Each race is simulated from earlier races only, starting each driver on the tyre they really "
             "started on. Tuned on 2024: tyre wear x"
             f"{validation.wear_scale:g}, {validation.stop_cost_s:g} s per stop for rejoining in traffic. "
-            "Pirelli stint limits (Qatar) are enforced. Much of the lead over the rules of thumb comes from "
-            "Qatar 2025, where only the simulator knows the limit; see RACE_MODEL_REPORT.md."
+            "Pirelli stint limits (Qatar) are enforced. The lead over the rules of thumb is only statistically "
+            "clear because of Qatar 2025, where only the simulator knows the limit; see RACE_MODEL_REPORT.md."
         )
         st.dataframe(validation.methods, hide_index=True, width="stretch",
                      column_config={"method": "Method",

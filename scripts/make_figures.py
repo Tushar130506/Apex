@@ -102,7 +102,9 @@ FIT_ORDER = [
     ("blend, 40 tree rounds (simpler)", "Blend, 40 tree rounds"),
     ("linear only, l2 3", "Linear only"),
     ("linear only, l2 0.3 (less regularised)", "Linear, weak regularisation"),
+    ("blend, half-life 20 races", "Blend, half-life 20 races"),
     ("published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)", "Published blend"),
+    ("blend, no forgetting", "Blend, old races not down-weighted"),
     ("published blend + neural network (one third)", "Blend + neural net (1/3)"),
     ("trees only", "Trees only"),
     ("neural network only, 8 hidden units, l2 3", "Neural net, 8 units"),
@@ -117,10 +119,10 @@ def fitting(table, out: Path, limit: float = 1.45) -> None:
     plt = _pyplot()
     rows = table.set_index("variant")
     entries = [(label, rows.loc[name]) for name, label in FIT_ORDER if name in rows.index][::-1]
-    fig, ax = plt.subplots(figsize=(6.8, 4.6), dpi=160, facecolor=SURFACE)
+    fig, ax = plt.subplots(figsize=(6.8, 5.2), dpi=160, facecolor=SURFACE)
     _style(ax)
     ax.grid(False, axis="y")
-    published = rows.loc[FIT_ORDER[4][0], "out_of_sample_log_loss"]
+    published = rows.loc[next(name for name, label in FIT_ORDER if label == "Published blend"), "out_of_sample_log_loss"]
     ax.axvline(published, color=GRID, linewidth=6, zorder=0)
     for y, (label, row) in enumerate(entries):
         inside, outside = row["in_sample_log_loss"], row["out_of_sample_log_loss"]

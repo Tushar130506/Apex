@@ -307,6 +307,27 @@ class NeuralPlackettLuce:
         w2 = theta[inputs + inputs * h + h:]
         return v, w1, b1, w2
 
+    def _objective(self, theta: np.ndarray, design: np.ndarray, layout: RaceLayout,
+                   total: float) -> tuple[float, np.ndarray]:
+        """Penalised loss per unit of race weight, and its gradient."""
+        inputs = design.shape[1]
+        v, w1, b1, w2 = self._unpack(theta, inputs)
+        hidden = np.tanh(design @ w1 + b1)
+        out = design @ v + hidden @ w2
+        loss, gradient, _ = _stage_terms(out, layout, self.stage_weights)
+        d_hidden = np.outer(gradient, w2) * (1.0 - hidden ** 2)
+        grad = np.concatenate([
+            design.T @ gradient,
+            (design.T @ d_hidden).ravel(),
+            d_hidden.sum(axis=0),
+            hidden.T @ gradient,
+        ])
+        penalised = theta.copy()
+        penalised[inputs + inputs * self.hidden:inputs + inputs * self.hidden + self.hidden] = 0.0  # no decay on b1
+        loss += 0.5 * self.l2 * float(penalised @ penalised)
+        grad += self.l2 * penalised
+        return loss / total, grad / total
+
     def fit(self, features: pd.DataFrame, layout: RaceLayout) -> "NeuralPlackettLuce":
         self.prep_ = LinearPlackettLuce()
         design = self.prep_._design(features, fit=True)
@@ -314,22 +335,7 @@ class NeuralPlackettLuce:
         total = max(float(layout.weight.sum()), 1e-12)
 
         def objective(theta: np.ndarray) -> tuple[float, np.ndarray]:
-            v, w1, b1, w2 = self._unpack(theta, inputs)
-            hidden = np.tanh(design @ w1 + b1)
-            out = design @ v + hidden @ w2
-            loss, gradient, _ = _stage_terms(out, layout, self.stage_weights)
-            d_hidden = np.outer(gradient, w2) * (1.0 - hidden ** 2)
-            grad = np.concatenate([
-                design.T @ gradient,
-                (design.T @ d_hidden).ravel(),
-                d_hidden.sum(axis=0),
-                hidden.T @ gradient,
-            ])
-            penalised = theta.copy()
-            penalised[inputs + inputs * self.hidden:inputs + inputs * self.hidden + self.hidden] = 0.0  # no decay on b1
-            loss += 0.5 * self.l2 * float(penalised @ penalised)
-            grad += self.l2 * penalised
-            return loss / total, grad / total
+            return self._objective(theta, design, layout, total)
 
         size = inputs + inputs * self.hidden + 2 * self.hidden
         rng = np.random.default_rng(self.seed)
