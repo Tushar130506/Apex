@@ -155,3 +155,45 @@ def test_stop_cost_adds_exactly_per_stop():
     costly = Assumptions(stop_cost_s=7.5)
     d = draw(300, state, base, seed=2)
     assert np.allclose(simulate(plan, state, PACE, costly, d) - simulate(plan, state, PACE, base, d), 15.0)
+
+
+def test_stint_limit_rules_out_long_stints():
+    from apex.strategy.race_simulator import Assumptions, RaceState, Strategy, candidates, is_legal, stint_lengths
+
+    state = RaceState(1, 57, "MEDIUM", 0, 90.0, 90.0)
+    one_stop = Strategy(((27, "HARD"),))
+    assert stint_lengths(one_stop, state) == [27, 30]
+    assert is_legal(one_stop, state, Assumptions())
+    limited = Assumptions(max_stint_laps=27)
+    assert not is_legal(one_stop, state, limited)
+    assert is_legal(Strategy(((11, "HARD"), (35, "HARD"))), state, limited)
+    # Laps a used set already has count towards the limit.
+    used = RaceState(1, 57, "MEDIUM", 3, 90.0, 90.0)
+    assert stint_lengths(Strategy(((25, "HARD"), (50, "HARD"))), used) == [28, 25, 7]
+    options = candidates(state, limited, step=3)
+    assert options and all(len(plan.stops) >= 2 and max(stint_lengths(plan, state)) <= 27 for plan in options)
+
+
+def test_stint_limit_adds_stops_when_two_are_not_enough():
+    from apex.strategy.race_simulator import Assumptions, RaceState, candidates, stint_lengths
+
+    state = RaceState(1, 57, "MEDIUM", 0, 90.0, 90.0)
+    options = candidates(state, Assumptions(max_stint_laps=18), step=3)
+    assert options and all(len(plan.stops) == 3 and max(stint_lengths(plan, state)) <= 18 for plan in options)
+
+
+def test_api_takes_a_stint_limit():
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+    from apex.api.app import app
+    client = TestClient(app)
+    body = dict(lap=1, total_laps=57, compound="MEDIUM", tyre_age=0, fuel_kg=91, base_pace=88, n_samples=200)
+    free = client.post("/strategy", json=body).json()
+    limited = client.post("/strategy", json={**body, "max_stint_laps": 27}).json()
+    assert all(row["n_stops"] >= 2 for row in limited["table"])
+    assert free["table"] != limited["table"]
+    # A set already over the limit must come off now.
+    worn = client.post("/strategy", json={**body, "lap": 30, "tyre_age": 29, "compounds_used": ["HARD"],
+                                          "max_stint_laps": 27}).json()
+    assert worn["action"] == "PIT_NOW"

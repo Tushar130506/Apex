@@ -109,3 +109,13 @@ def test_illegal_extra_plans_are_not_offered():
     soft_only = Strategy(((20, "SOFT"),))
     _, means = best_plan(ParametricPace(), 57, "SOFT", 0, Assumptions(), n=50, extra=[soft_only])
     assert soft_only not in means
+
+
+def test_best_plan_respects_stint_limit():
+    plan, means = best_plan(ParametricPace(), 57, "MEDIUM", 0, Assumptions(max_stint_laps=27), n=50, max_stops=2)
+    assert len(plan.stops) == 2 and all(len(option.stops) == 2 for option in means)
+
+
+def test_known_stint_limits():
+    from apex.strategy.regulations import max_stint_laps
+    assert max_stint_laps("2026_22") == 27 and max_stint_laps("2025_23") == 25 and max_stint_laps("2026_21") is None

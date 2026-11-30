@@ -46,6 +46,11 @@ class RaceOrderModel:
     halflife_races: float | None = 60.0
     use_boosting: bool = True
     stage_weights: tuple[float, ...] = DEFAULT_STAGE_WEIGHTS
+    # Hyperparameter overrides and blend weight, used by the fit diagnostics
+    # (scripts/fit_diagnostics.py); the defaults are the published model.
+    linear_params: dict = field(default_factory=dict)
+    boosted_params: dict = field(default_factory=dict)
+    boosted_weight: float = 0.5
     linear_: LinearPlackettLuce | None = None
     boosted_: BoostedPlackettLuce | None = None
     training_races_: int = 0
@@ -68,12 +73,12 @@ class RaceOrderModel:
             weight = 0.5 ** (age / self.halflife_races)
         layout = build_layout(train["race_id"], train["finish_position"], weight)
         features = train[self.columns]
-        self.linear_ = LinearPlackettLuce(stage_weights=self.stage_weights).fit(features, layout)
+        self.linear_ = LinearPlackettLuce(stage_weights=self.stage_weights, **self.linear_params).fit(features, layout)
         self.boosted_ = None
         # Trees need a reasonable number of races before they add anything.
         if self.use_boosting and layout.races >= 30 and _has_lightgbm():
             self.boosted_ = BoostedPlackettLuce(
-                stage_weights=self.stage_weights, seed=self.seed
+                stage_weights=self.stage_weights, seed=self.seed, **self.boosted_params
             ).fit(features, layout)
         self.training_races_ = layout.races
         return self
@@ -84,7 +89,8 @@ class RaceOrderModel:
             raise RuntimeError("model is not fitted")
         values = self.linear_.strengths(data[self.columns])
         if self.boosted_ is not None:
-            values = 0.5 * (values + self.boosted_.strengths(data[self.columns]))
+            weight = self.boosted_weight
+            values = (1.0 - weight) * values + weight * self.boosted_.strengths(data[self.columns])
         return values
 
 

@@ -213,3 +213,30 @@ def test_teammate_gap_is_missing_without_a_teammate_time():
     features = build_order_features(pd.DataFrame(rows)).set_index(["race_id", "driver"])
     assert pd.isna(features.loc[("2025_2", "A"), "driver_vs_teammate_quali"])   # race 1 had no teammate time
     assert features.loc[("2025_2", "C"), "driver_vs_teammate_quali"] < 0
+
+
+def test_fit_diagnostics_winner_log_loss():
+    import importlib.util
+    import numpy as np
+    import pandas as pd
+
+    spec = importlib.util.spec_from_file_location("fit_diagnostics", "scripts/fit_diagnostics.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    frame = pd.DataFrame({"race_id": ["a", "a", "b", "b"], "finish_position": [1, 2, 2, 1]})
+    loss = module.winner_log_loss(frame, np.array([0.0, 0.0, 0.0, np.log(3.0)]))
+    assert loss["a"] == pytest.approx(np.log(2.0)) and loss["b"] == pytest.approx(-np.log(0.75))
+
+
+def test_blend_weight_mixes_linear_and_trees():
+    pytest.importorskip("lightgbm")
+    from apex.models.race_order import RaceOrderModel
+
+    data = build_order_features(_table(40).assign(classified=True))
+    model = RaceOrderModel().fit(data)
+    assert model.boosted_ is not None and model.boosted_weight == 0.5
+    linear = model.linear_.strengths(data[model.columns])
+    trees = model.boosted_.strengths(data[model.columns])
+    assert np.allclose(model.strengths(data), 0.5 * (linear + trees))
+    model.boosted_weight = 1.0
+    assert np.allclose(model.strengths(data), trees)

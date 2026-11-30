@@ -343,6 +343,7 @@ How the pre-weekend (form-only) forecasts did:
 |---|---|---|
 | 20, São Paulo | VER 35.8%, ANT 25.2%, LEC 10.7% (NOR 5.6%) | NOR, VER, HAD |
 | 21, Las Vegas | VER 30.1%, ANT 22.0%, NOR 12.2% | VER, NOR, PIA |
+| 22, Qatar | VER 41.2%, NOR 14.7%, ANT 14.7% | ANT, RUS, PIA |
 
 Replayed after qualifying (actual grid and qualifying times, data through
 round 20), the Las Vegas forecast becomes VER 75.7%, ANT 10.3%, RUS 8.2%
@@ -372,6 +373,22 @@ the forecast uses the grid and prior form only:
 | Verstappen | 6 | 9.4% | 40.4% | 99.7% | 4.2 |
 | Piastri | 4 | 2.5% | 18.6% | 96.9% | 5.9 |
 | Hadjar | 5 | 2.3% | 17.4% | 95.9% | 6.1 |
+
+**Result (29 November):** Antonelli won from second, ahead of Russell,
+Piastri, Verstappen and Norris. Scored against it:
+
+| | After qualifying | Pre-weekend |
+|---|---:|---:|
+| Winner's probability (rank among drivers) | 34.8% (2nd) | 14.7% (3rd) |
+| Winner log loss | 1.06 | 1.92 |
+| Top-3 by podium probability that finished top 3 | 2 of 3 (missed PIA, 18.6%) | 1 of 3 |
+| Top 10 by points probability that scored | 9 of 10 (LIN retired, BOR scored) | 9 of 10 |
+| Rank correlation, expected vs actual finish (19 classified finishers) | 0.96 | 0.92 |
+
+The post-qualifying log loss (1.06) is in line with the walk-forward
+average (1.13); picking the pole-sitter, Russell, would have been wrong. One
+race cannot confirm or refute the model; it is listed so every published
+forecast is scored.
 
 Weekend inputs the whole field lacks are left out of the model for that
 forecast (listed in `summary.json` as `missing_weekend_inputs`) rather than

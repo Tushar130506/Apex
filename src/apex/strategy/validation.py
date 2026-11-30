@@ -168,12 +168,15 @@ def best_plan(
 ) -> tuple[Strategy, dict[Strategy, float]]:
     """Lowest expected race time from lap 1, and the mean time of every plan tried."""
     state = RaceState(1, total_laps, start_compound, start_tyre_age, FUEL_KG_PER_LAP * total_laps, base_pace)
-    options = candidates(state, assumptions, step=step, max_stops=min(max_stops, 2))
-    if max_stops >= 3:
-        options += three_stop_candidates(state, assumptions, step=max(step, 4))
     from apex.strategy.race_simulator import is_legal
 
+    options = [plan for plan in candidates(state, assumptions, step=step, max_stops=min(max_stops, 2))
+               if len(plan.stops) <= 2 and is_legal(plan, state, assumptions)]
+    if max_stops >= 3:
+        options += three_stop_candidates(state, assumptions, step=max(step, 4))
     options += [plan for plan in extra if plan not in options and is_legal(plan, state, assumptions)]
+    if not options:
+        raise ValueError("no legal plan with up to three stops")
     draws = draw(n, state, assumptions, seed)
     means = {plan: float(simulate(plan, state, pace, assumptions, draws).mean()) for plan in options}
     return min(means, key=means.get), means

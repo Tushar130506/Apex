@@ -52,6 +52,9 @@ class Assumptions:
     # Time lost per stop beyond the pit lane: rejoining in traffic and
     # re-passing cars. 0 keeps the plain pit-loss model.
     stop_cost_s: float = 0.0
+    # Most laps one set of tyres may run, counting laps it already has (Pirelli
+    # stint limits, e.g. Qatar: 25 laps in 2025, 27 in 2026). None: no limit.
+    max_stint_laps: int | None = None
 
 
 @dataclass(frozen=True)
@@ -70,7 +73,26 @@ def is_legal(s: Strategy, st: RaceState, a: Assumptions) -> bool:
         return False
     if a.require_two_compounds and len({st.compound, *st.compounds_used, *[c for _, c in s.stops]} & set(DRY)) < 2:
         return False
+    if a.max_stint_laps is not None:
+        first, *rest = stint_lengths(s, st)
+        # A set already at the limit can only come off at the end of this lap.
+        first_ok = first <= a.max_stint_laps or (s.stops and s.stops[0][0] == st.lap)
+        if not first_ok or any(length > a.max_stint_laps for length in rest):
+            return False
     return all(c in st.available_compounds for _, c in s.stops)
+
+
+def stint_lengths(s: Strategy, st: RaceState) -> list[int]:
+    """Laps each set of tyres will have run at the end of its stint.
+
+    The set on the car counts the laps it already has; a stop at the end of
+    lap L fits a new set that runs from lap L + 1.
+    """
+    ends = [l for l, _ in s.stops] + [st.total_laps]
+    starts = [st.lap - 1] + [l for l, _ in s.stops]
+    lengths = [end - start for start, end in zip(starts, ends)]
+    lengths[0] += st.tyre_age
+    return lengths
 
 
 def candidates(st: RaceState, a: Assumptions = Assumptions(), step: int = 3, max_stops: int = 2) -> list[Strategy]:
@@ -81,6 +103,10 @@ def candidates(st: RaceState, a: Assumptions = Assumptions(), step: int = 3, max
     """
     grid = list(range(st.lap, st.total_laps, step))
     out = []
+    if a.max_stint_laps is not None:
+        # Enough stops to stay within the stint limit.
+        remaining = st.total_laps - st.lap + 1 + st.tyre_age
+        max_stops = max(max_stops, -(-remaining // a.max_stint_laps) - 1)
     for n in range(0, max_stops + 1):
         for laps in product(grid, repeat=n):
             if list(laps) != sorted(set(laps)) or (n == 2 and laps[1] - laps[0] < 8):

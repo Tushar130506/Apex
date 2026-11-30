@@ -38,6 +38,7 @@ from apex.ingestion.jolpica import race_laps, races
 from apex.ingestion.openf1 import race_sessions, stints
 from apex.strategy.pace_model import ParametricPace
 from apex.strategy.race_simulator import Assumptions
+from apex.strategy.regulations import max_stint_laps
 from apex.strategy.validation import (
     actual_plans,
     best_plan,
@@ -164,7 +165,7 @@ def main() -> None:
         same_circuit = earlier[earlier["circuit"].eq(circuit)].sort_values("_order")
         pit_frames = [frame for frame in (pits_of(rid) for rid in same_circuit["race_id"]) if frame is not None]
         pit_loss = pit_loss_estimate(pd.concat(pit_frames)) if pit_frames else pit_loss_estimate(data["pits"].iloc[:0])
-        assumptions = Assumptions(pit_loss_mean=pit_loss)
+        assumptions = Assumptions(pit_loss_mean=pit_loss, max_stint_laps=max_stint_laps(race_id))
 
         # Baseline: what lead-lap finishers did at this circuit last time.
         previous = load(same_circuit["race_id"].iloc[-1]) if not same_circuit.empty else None

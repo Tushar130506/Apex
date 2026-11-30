@@ -35,6 +35,7 @@ class StrategyRequest(BaseModel):
     data_ok: bool = True; data_msg: str = "ok"; ood_reasons: list[str] = []
     pit_loss_mean: float = Field(22.0, ge=0); sc_probability: float = Field(0.25, ge=0, le=1)
     n_samples: int = Field(1000, ge=100, le=5000)
+    max_stint_laps: int | None = Field(None, ge=1)   # Pirelli stint limit, if the race has one
 
 
 @app.get("/health")
@@ -49,7 +50,8 @@ def strategy(r: StrategyRequest):
                        compounds_used=tuple(r.compounds_used))
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
-    a = Assumptions(pit_loss_mean=r.pit_loss_mean, sc_prob_per_race_remaining=r.sc_probability)
+    a = Assumptions(pit_loss_mean=r.pit_loss_mean, sc_prob_per_race_remaining=r.sc_probability,
+                    max_stint_laps=r.max_stint_laps)
     out = recommend(st, PACE, a, r.n_samples, data_ok=r.data_ok, data_msg=r.data_msg,
                     ood_reasons=r.ood_reasons)
     if "table" in out:

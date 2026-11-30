@@ -71,7 +71,7 @@ Details, protocol and limits: [`RACE_MODEL_REPORT.md`](RACE_MODEL_REPORT.md).
 | Race model | Plackett-Luce (exploded logit) finish-order model: a linear and a gradient-boosted (LightGBM) version, blended, refitted before every race and weighted towards recent races. |
 | Calibration | A temperature fitted on earlier out-of-sample races only, separately for the win and for the places behind it. |
 | Season | Monte-Carlo of the remaining races and sprints with countback tie-breaks and title status. |
-| Strategy | Lap-by-lap Monte Carlo with common random numbers across plans: compound offsets, wear curves per circuit (shrunk towards the all-track median), fuel and track gain, pit loss, safety-car hazard; recommendation with confidence and sensitivity checks. |
+| Strategy | Lap-by-lap Monte Carlo with common random numbers across plans: compound offsets, wear curves per circuit (shrunk towards the all-track median), fuel and track gain, pit loss, safety-car hazard, race-specific stint limits (Qatar); recommendation with confidence and sensitivity checks. |
 
 Rejected ideas are recorded too: track temperature, team race pace and
 circuit-layout features were tested the same way and did not improve the
@@ -377,6 +377,7 @@ The optional strategy API uses the pace model fitted by that run.
 | `apex.features.track_layout` | Circuit layout measures from track centrelines |
 | `apex.strategy` | Parametric pace model and pit-strategy simulator |
 | `apex.strategy.validation`, `apex.ingestion.openf1` | Real strategies from OpenF1 tyre stints; the simulator checked against them |
+| `apex.strategy.regulations` | Pirelli stint limits per race (Qatar 2025: 25 laps, 2026: 27) |
 | `apex.models.race_monte_carlo`, `apex.models.safety_hazard` | Lap-level race simulation and safety-car hazard |
 | `apex.models.replay` | Leakage-safe lap-by-lap replay of a finished race |
 | `apex.ingestion.live_timing` | Live event contract; no feed is connected |
