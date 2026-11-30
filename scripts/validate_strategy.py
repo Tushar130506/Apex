@@ -33,6 +33,7 @@ import pandas as pd
 
 sys.path.insert(0, "src")
 from apex.features.form_features import race_order
+from apex.features.compound_pace import compound_table
 from apex.features.race_pace import circuit_table
 from apex.ingestion.jolpica import race_laps, races
 from apex.ingestion.openf1 import race_sessions, stints
@@ -94,6 +95,9 @@ def main() -> None:
                         help="seasons used to tune wear scale and stop cost; the rest are the test")
     parser.add_argument("--wear-scales", type=float, nargs="+", default=[0.7, 1.0, 1.4, 2.0])
     parser.add_argument("--stop-costs", type=float, nargs="+", default=[0.0, 3.0, 6.0, 10.0, 15.0])
+    parser.add_argument("--compound-pace", default=None,
+                        help="runs/compound_pace/races.csv: measured compound pace and wear from earlier "
+                             "races replace the default compound assumptions")
     parser.add_argument("--from-results", action="store_true",
                         help="re-score the stored configurations.csv and drivers.csv in --out without simulating")
     args = parser.parse_args()
@@ -112,6 +116,10 @@ def main() -> None:
 
     measured = pd.read_csv(args.race_pace)
     measured["_order"] = race_order(measured["race_id"])
+    compounds = None
+    if args.compound_pace:
+        compounds = pd.read_csv(args.compound_pace)
+        compounds["_order"] = race_order(compounds["race_id"])
     seasons = sorted(set(args.seasons) | {min(args.seasons) - 1})
     sessions: dict[str, int] = {}
     for season in seasons:
@@ -162,6 +170,15 @@ def main() -> None:
             )
         else:
             pace = ParametricPace()
+        if compounds is not None:
+            earlier_compounds = compounds[compounds["_order"].lt(target["_order"])]
+            if not earlier_compounds.empty:
+                found = compound_table(earlier_compounds, circuit)
+                pace = pace.with_compounds(
+                    {"SOFT": found["offset_SOFT"], "HARD": found["offset_HARD"]},
+                    {"SOFT": found["deg_diff_SOFT"], "HARD": found["deg_diff_HARD"]},
+                    provenance=f"{pace.fit_provenance}+compounds:{found['races']}races_before",
+                )
         same_circuit = earlier[earlier["circuit"].eq(circuit)].sort_values("_order")
         pit_frames = [frame for frame in (pits_of(rid) for rid in same_circuit["race_id"]) if frame is not None]
         pit_loss = pit_loss_estimate(pd.concat(pit_frames)) if pit_frames else pit_loss_estimate(data["pits"].iloc[:0])
@@ -169,9 +186,11 @@ def main() -> None:
 
         # Baseline: what lead-lap finishers did at this circuit last time.
         previous = load(same_circuit["race_id"].iloc[-1]) if not same_circuit.empty else None
-        previous_stops = previous_first_fraction = None
+        previous_stops = previous_first_fraction = previous_compound = None
         if previous is not None and not previous["wet"] and previous["plans"]:
             previous_stops = Counter(plan.n_stops for plan in previous["plans"]).most_common(1)[0][0]
+            fitted = [plan.stops[0][1] for plan in previous["plans"] if plan.stops]
+            previous_compound = Counter(fitted).most_common(1)[0][0] if fitted else None
             firsts = [plan.first_stop / previous["total_laps"] for plan in previous["plans"] if plan.first_stop]
             previous_first_fraction = float(np.median(firsts)) if firsts else None
 
@@ -199,6 +218,7 @@ def main() -> None:
                 "actual_plan": " / ".join(f"L{lap} {compound}" for lap, compound in plan.stops),
                 "last_year_stops": previous_stops,
                 "last_year_first_stop": None if previous_first_fraction is None else round(previous_first_fraction * total),
+                "last_year_first_compound": previous_compound,
                 "pit_loss_s": pit_loss,
                 "pace_model": pace.fit_provenance,
             }
@@ -297,6 +317,21 @@ def summarise(drivers: pd.DataFrame) -> dict:
         "simulator_untuned": rate(error("untuned_first_stop"), first_known & drivers["untuned_first_stop"].notna()),
         "last_year_same_circuit": rate(error("last_year_first_stop"), first_known),
     }
+    # Compound fitted at the first stop, for drivers who stopped.
+    def first_compound(plans: pd.Series) -> pd.Series:
+        return plans.fillna("").str.extract(r"^L\d+ (\w+)", expand=False)
+
+    actual_compound = first_compound(drivers["actual_plan"])
+    stopped = known & actual_compound.notna()
+    compound = {
+        "simulator_tuned": rate(first_compound(drivers["tuned_plan"]).eq(actual_compound), stopped),
+        "simulator_untuned": rate(first_compound(drivers["untuned_plan"]).eq(actual_compound), stopped),
+        "always_hard": rate(actual_compound.eq("HARD"), stopped),
+    }
+    if "last_year_first_compound" in drivers:
+        compound["last_year_same_circuit"] = rate(drivers["last_year_first_compound"].eq(actual_compound),
+                                                  stopped & drivers["last_year_first_compound"].notna())
+
     def paired(other: pd.Series) -> dict:
         tuned_hit = drivers["tuned_stops"].eq(actual).astype(float)
         return rate(tuned_hit - other.astype(float), known)
@@ -327,6 +362,7 @@ def summarise(drivers: pd.DataFrame) -> dict:
         "tuned_minus_baseline_stop_accuracy": tuned_minus,
         "race_level_stop_count": race_level,
         "first_stop_abs_error_laps": first,
+        "first_stop_compound_accuracy": compound,
         "actual_stop_counts": {str(k): int(v) for k, v in actual.value_counts().sort_index().items()},
         "tuned_stop_counts": {str(k): int(v) for k, v in drivers["tuned_stops"].value_counts().sort_index().items()},
     }

@@ -1,0 +1,53 @@
+{
+  "races": 75,
+  "skipped": {
+    "2023_1": "compounds with enough laps: ['SOFT', 'HARD']; need MEDIUM and one other",
+    "2023_6": "wet or unknown tyres used",
+    "2023_13": "wet or unknown tyres used",
+    "2024_1": "compounds with enough laps: ['SOFT', 'HARD']; need MEDIUM and one other",
+    "2024_8": "wet or mixed conditions",
+    "2024_9": "wet or mixed conditions",
+    "2024_12": "wet or unknown tyres used",
+    "2024_21": "wet or unknown tyres used",
+    "2024_23": "wet or unknown tyres used",
+    "2025_1": "wet or mixed conditions",
+    "2025_12": "wet or mixed conditions",
+    "2025_13": "wet or unknown tyres used",
+    "2026_5": "wet or unknown tyres used",
+    "2026_16": "wet or unknown tyres used",
+    "2026_19": "wet or unknown tyres used",
+    "2026_20": "wet or mixed conditions",
+    "2026_22": "not in the race-pace table",
+    "2026_23": "not in the race-pace table"
+  },
+  "offset_SOFT": {
+    "races": 36,
+    "median": -0.06221509007949103,
+    "p10": -0.4410637851781039,
+    "p90": 0.2763925960394583
+  },
+  "offset_HARD": {
+    "races": 69,
+    "median": 0.09346240991897944,
+    "p10": -0.20379089613155002,
+    "p90": 0.528560940769848
+  },
+  "deg_SOFT": {
+    "races": 36,
+    "median": 0.05384523949916059,
+    "p10": 0.004250002060663276,
+    "p90": 0.12970534790593113
+  },
+  "deg_MEDIUM": {
+    "races": 75,
+    "median": 0.05279158096703702,
+    "p10": 0.01808786150998311,
+    "p90": 0.10547516202249597
+  },
+  "deg_HARD": {
+    "races": 69,
+    "median": 0.04469331333659736,
+    "p10": 0.018631016815022276,
+    "p90": 0.08148351079418416
+  }
+}

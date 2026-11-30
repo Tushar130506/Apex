@@ -92,6 +92,27 @@ class ParametricPace:
             fit_provenance=provenance,
         )
 
+    def with_compounds(self, offsets: dict, deg_diffs: dict, provenance: str | None = None) -> "ParametricPace":
+        """Copy with measured compound differences (``apex.features.compound_pace``).
+
+        ``offsets``: SOFT and HARD pace against MEDIUM (s). ``deg_diffs``: their
+        wear against MEDIUM (s per lap of age), added to this model's MEDIUM
+        wear and floored at no wear. Missing (NaN) values keep the current
+        figures. The curvature term is MEDIUM's for every compound.
+        """
+        offset, deg = dict(self.offset), dict(self.deg)
+        for compound in ("SOFT", "HARD"):
+            if np.isfinite(offsets.get(compound, np.nan)):
+                offset[compound] = float(offsets[compound])
+            if np.isfinite(deg_diffs.get(compound, np.nan)):
+                deg[compound] = max(self.deg["MEDIUM"] + float(deg_diffs[compound]), 0.0)
+        quad = self.deg_quad.get("MEDIUM", 0.0)
+        return ParametricPace(
+            offset=offset, deg=deg, fuel_s_per_kg=self.fuel_s_per_kg, burn_kg_per_lap=self.burn_kg_per_lap,
+            deg_quad={compound: quad for compound in DRY},
+            fit_provenance=provenance or f"{self.fit_provenance}+compounds",
+        )
+
     @classmethod
     def for_lap_length(cls, length_km: float, burn_kg_per_lap: float = 1.6) -> "ParametricPace":
         """Pace model for a circuit with no measured races, from its lap length.
