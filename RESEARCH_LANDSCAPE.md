@@ -325,6 +325,15 @@ model's half-life weighting may adapt too slowly at a regulation reset.
 
 ---
 
+## Status (30 November 2026)
+
+| Item | Status |
+|---|---|
+| 1. Betting-market benchmark | Blocked on data. No public archive of 2021-2025 F1 race-winner odds was found; it would have to be collected or bought. |
+| 2. Dynamic Bayesian driver/constructor ratings | Built and tested (`apex.features.dynamic_ratings`). No measurable gain; replacing the form features came closest (-0.019 log loss, interval crossing zero). See `RACE_MODEL_REPORT.md`. |
+| 5a. Rank-dependent calibration | Tested. A beta map on the places behind the winner improves podium log loss, confirmed on 2026. Not yet wired into the race model. |
+| 3, 4, 5b, 6 | Not started. |
+
 ## Suggested research order
 
 Ordered by expected gain relative to effort, as a judgement call:

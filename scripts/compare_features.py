@@ -22,6 +22,8 @@ import pandas as pd
 
 sys.path.insert(0, "src")
 from apex.features.form_features import (
+    DYNAMIC_COLUMNS,
+    FORM_COLUMNS,
     ORDER_MODEL_COLUMNS,
     TEMPERATURE_COLUMNS,
     build_order_features,
@@ -30,7 +32,7 @@ from apex.features.form_features import (
 from apex.models.race_order import paired_bootstrap, walk_forward_order
 from apex.models.walk_forward import MIN_TRAINING_RACES
 
-FEATURE_SETS = {"temperature": TEMPERATURE_COLUMNS}
+FEATURE_SETS = {"temperature": TEMPERATURE_COLUMNS, "dynamic": DYNAMIC_COLUMNS}
 
 
 def per_race(predictions: pd.DataFrame) -> pd.DataFrame:
@@ -56,6 +58,8 @@ def main() -> None:
     parser.add_argument("--first-season", type=int, default=2021)
     parser.add_argument("--last-season", type=int, default=2025)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--replace-form", action="store_true",
+                        help="candidate drops the prior-race form columns instead of keeping them")
     parser.add_argument("--out", default=None, help="optional JSON file for the result")
     args = parser.parse_args()
 
@@ -71,7 +75,8 @@ def main() -> None:
         if position >= MIN_TRAINING_RACES and value < targets[0]
     ]
     races = {}
-    for name, columns in (("current", ORDER_MODEL_COLUMNS), ("with_extra", ORDER_MODEL_COLUMNS + extra)):
+    base = [c for c in ORDER_MODEL_COLUMNS if not (args.replace_form and c in FORM_COLUMNS)]
+    for name, columns in (("current", ORDER_MODEL_COLUMNS), ("with_extra", base + extra)):
         scored = walk_forward_order(features, warmup + targets, columns=list(columns), seed=args.seed)
         races[name] = per_race(scored[race_order(scored["race_id"]).isin(targets)])
     current = races["current"]
@@ -80,6 +85,7 @@ def main() -> None:
     season = pd.Series(current.index.str[:4].astype(int), index=current.index)
     report = {
         "extra_columns": extra,
+        "replace_form": args.replace_form,
         "seasons": [args.first_season, args.last_season],
         "races": len(current),
         "current": {"log_loss": float(current["log_loss"].mean()), "winner_accuracy": float(current["hit"].mean())},

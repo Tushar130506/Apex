@@ -1,0 +1,153 @@
+{
+  "window": [
+    201901,
+    202099
+  ],
+  "default_loss": 1.5280531436143376,
+  "best": {
+    "loss": 1.460421128469907,
+    "params": {
+      "driver_prior_var": 0.5,
+      "team_prior_var": 1.0,
+      "driver_race_var": 0.00010000000000000009,
+      "team_race_var": 0.007487069476136802,
+      "driver_season_var": 0.0010000000000000002,
+      "team_season_var": 0.9971798617725082,
+      "reset_factor": 3.0,
+      "stage_decay": 0.7,
+      "include_retirements": true,
+      "season_shrink": 1.0,
+      "newton_steps": 4
+    }
+  },
+  "all": [
+    {
+      "loss": 1.460421128469907,
+      "params": {
+        "driver_prior_var": 0.5,
+        "team_prior_var": 1.0,
+        "driver_race_var": 0.00010000000000000009,
+        "team_race_var": 0.007487069476136802,
+        "driver_season_var": 0.0010000000000000002,
+        "team_season_var": 0.9971798617725082,
+        "reset_factor": 3.0,
+        "stage_decay": 0.7,
+        "include_retirements": true,
+        "season_shrink": 1.0,
+        "newton_steps": 4
+      }
+    },
+    {
+      "loss": 1.4614951384722443,
+      "params": {
+        "driver_prior_var": 0.5,
+        "team_prior_var": 1.0,
+        "driver_race_var": 0.00010000000000000009,
+        "team_race_var": 0.00010000000000000009,
+        "driver_season_var": 0.0010000000000000002,
+        "team_season_var": 1.0,
+        "reset_factor": 3.0,
+        "stage_decay": 0.8,
+        "include_retirements": true,
+        "season_shrink": 1.0,
+        "newton_steps": 4
+      }
+    },
+    {
+      "loss": 1.4722246276171187,
+      "params": {
+        "driver_prior_var": 0.5,
+        "team_prior_var": 1.0,
+        "driver_race_var": 0.00010000000000000009,
+        "team_race_var": 0.03501264632372881,
+        "driver_season_var": 0.0010000000000000002,
+        "team_season_var": 1.0,
+        "reset_factor": 3.0,
+        "stage_decay": 0.6,
+        "include_retirements": true,
+        "season_shrink": 1.0,
+        "newton_steps": 4
+      }
+    },
+    {
+      "loss": 1.4895206778254089,
+      "params": {
+        "driver_prior_var": 0.5,
+        "team_prior_var": 1.0,
+        "driver_race_var": 0.0023696382447844677,
+        "team_race_var": 0.00010000000000000009,
+        "driver_season_var": 0.0010000000000000002,
+        "team_season_var": 1.0,
+        "reset_factor": 3.0,
+        "stage_decay": 0.9,
+        "include_retirements": true,
+        "season_shrink": 1.0,
+        "newton_steps": 4
+      }
+    },
+    {
+      "loss": 1.4915475165448047,
+      "params": {
+        "driver_prior_var": 0.5,
+        "team_prior_var": 1.0,
+        "driver_race_var": 0.00010000000000000009,
+        "team_race_var": 0.00010000000000000009,
+        "driver_season_var": 0.0010000000000000002,
+        "team_season_var": 1.0,
+        "reset_factor": 3.0,
+        "stage_decay": 0.8,
+        "include_retirements": false,
+        "season_shrink": 1.0,
+        "newton_steps": 4
+      }
+    },
+    {
+      "loss": 1.4968666231816081,
+      "params": {
+        "driver_prior_var": 0.5,
+        "team_prior_var": 1.0,
+        "driver_race_var": 0.00010000000000000009,
+        "team_race_var": 0.00010000000000000009,
+        "driver_season_var": 0.0010000000000000002,
+        "team_season_var": 1.0,
+        "reset_factor": 3.0,
+        "stage_decay": 0.9,
+        "include_retirements": false,
+        "season_shrink": 1.0,
+        "newton_steps": 4
+      }
+    },
+    {
+      "loss": 1.4978079809712432,
+      "params": {
+        "driver_prior_var": 0.5,
+        "team_prior_var": 1.0,
+        "driver_race_var": 0.00010000000000000009,
+        "team_race_var": 0.00010000000000000009,
+        "driver_season_var": 0.0010067881453005262,
+        "team_season_var": 1.0,
+        "reset_factor": 3.0,
+        "stage_decay": 0.7,
+        "include_retirements": false,
+        "season_shrink": 1.0,
+        "newton_steps": 4
+      }
+    },
+    {
+      "loss": 1.5114167149041442,
+      "params": {
+        "driver_prior_var": 0.5,
+        "team_prior_var": 1.0,
+        "driver_race_var": 0.00010000000000000009,
+        "team_race_var": 0.00010000000000000009,
+        "driver_season_var": 0.0010000000000000002,
+        "team_season_var": 1.0,
+        "reset_factor": 3.0,
+        "stage_decay": 0.6,
+        "include_retirements": false,
+        "season_shrink": 1.0,
+        "newton_steps": 4
+      }
+    }
+  ]
+}

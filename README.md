@@ -76,7 +76,11 @@ python scripts/compare_features.py --set temperature
 
 It refits both models before every 2021-2025 race and reports the log-loss
 difference with a bootstrap interval. The temperature features gave no
-measurable gain, so they are not in the model.
+measurable gain, so they are not in the model. Neither did the dynamic
+driver and constructor ratings (`--set dynamic`, optionally with
+`--replace-form`; tuned beforehand by `scripts/tune_dynamic_ratings.py`).
+`scripts/compare_calibration.py --later-only` tests a podium calibration that
+does help; both are described in `RACE_MODEL_REPORT.md`.
 
 `predict_race.py` and `forecast_season.py` accept `--extra-results` for
 official results of races missing from the feature table
@@ -192,6 +196,7 @@ The optional strategy API uses the pace model fitted by that run.
 | `apex.ingestion.fastf1_loader` | FastF1 sessions to the lap contract in `apex.schemas.contracts` |
 | `apex.ingestion.race_results` | Race and sprint classifications; which rounds have been run |
 | `apex.features.form_features` | Race-relative weekend features and prior-race form |
+| `apex.features.dynamic_ratings` | Bayesian driver and constructor rating filter (experimental features) |
 | `apex.features.winner_features` | Per-race rows from laps: practice and qualifying pace, results join |
 | `apex.models.plackett_luce` | Exploded-logit loss, linear and boosted models, temperature fit |
 | `apex.models.race_order` | Blended race model, walk-forward loop, metrics |
@@ -272,6 +277,7 @@ Candidates proposed by the surrogate must be re-run in CFD.
 | File | Content |
 |---|---|
 | `RACE_MODEL_REPORT.md` | Current race model: design, results, calibration, forecasts |
+| `RESEARCH_LANDSCAPE.md` | Literature survey per component, gaps and research status |
 | `scripts/legacy/README.md` | What the legacy scripts were and what replaced them |
 | `WINNER_WALK_FORWARD_2026_MEXICO_REPORT.md` | Earlier classifier's 2026 results (history) |
 | `WINNER_MODEL_FEATURE_SPEC.md`, `APEX_RACE_WINNER_CONTEXT.md` | Earlier feature spec and leakage rules |

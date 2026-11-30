@@ -146,6 +146,66 @@ needs lap data and belongs to the degradation work. The features stay in
 `apex.features.form_features.TEMPERATURE_COLUMNS` and the test reproduces
 with `python scripts/compare_features.py --set temperature`.
 
+## Dynamic driver and constructor ratings (tested, not adopted)
+
+`apex.features.dynamic_ratings` is an online Bayesian filter in the style of
+Glickman & Hennessy (2015) and van Kesteren & Bergkamp (2023). Each driver has
+a skill and each constructor lineage a car strength, both Gaussian. A car's
+race strength is their sum, and the finishing order is a Plackett-Luce draw.
+Variance grows between races and at season breaks, and a team's grows three
+times as much at a regulation reset (2022, 2026). After each race the ratings
+are updated by a Laplace approximation. It gives five features read before
+the race: driver skill, car strength, gap to the strongest car in the field,
+rating uncertainty, and skill relative to the team-mate.
+
+The filter's settings were tuned on its own one-step-ahead winner log loss
+over 2019-2020 (`scripts/tune_dynamic_ratings.py`, 2018 as burn-in), before
+the evaluation seasons. The result: driver skill barely drifts, a car's
+strength is nearly re-learned every season, later places count less (each
+counts 0.7 times the one above), and retirements stay in the ranking. Three
+of the four variances ended at the edge of their allowed range. Two season
+breaks cannot pin them down precisely.
+
+Walk-forward on 2021-2025 (114 races), `scripts/compare_features.py --set dynamic`:
+
+| Candidate | Winner log loss | Difference (95% interval) | Winner accuracy |
+|---|---:|---:|---:|
+| Current model | 1.149 | | 60.5% |
+| Plus the 5 rating features | 1.143 | -0.006 (-0.020 to +0.008) | 59.6% |
+| Rating features *instead of* the 23 form features (`--replace-form`) | 1.130 | -0.019 (-0.051 to +0.012) | 62.3% |
+
+Neither interval is wholly below zero, so neither change is adopted and 2026
+was not scored with them. The replacement is the more interesting result: 5
+features from one fitted model do at least as well as 23 hand-set averages,
+and better in four of five seasons (worse in 2023). It is the first candidate
+to try again with more data or a better-identified drift, for example tuning
+on a window that includes a regulation reset.
+
+## Podium calibration (tested, ready to adopt)
+
+Podium probabilities were miscalibrated at the tails: drivers given 85-100%
+made the podium 84% of the time, and those given 15-50% did so more often
+than predicted. `scripts/compare_calibration.py` recalibrates the stored
+walk-forward strengths race by race, fitting only on earlier races, with a
+beta-calibration map, the diagonal case of Dirichlet calibration (Kull et al.
+2019): log-strength `a log p + b log(1 - p)`, where `p` is the raw win
+probability, shrunk towards the identity.
+
+Races 2021_13 to 2025_24 (102 races; the first 12 are history):
+
+| Variant | Winner log loss | Podium log loss difference (95% interval) |
+|---|---:|---:|
+| Current (two temperatures) | 1.097 | |
+| Map on every place, win included | 1.115 | -0.0010 (-0.0032 to +0.0014) |
+| Map on the places behind the winner only | 1.097 (unchanged) | -0.0025 (-0.0043 to -0.0006) |
+
+The second variant was chosen after the first failed, on the same seasons.
+2026 was then scored once: -0.0043 (-0.0089 to -0.0009), and the variant is
+better in every season from 2021 to 2026. The fitted `b` is about 0.9: places
+2 and 3 are less concentrated on the favourites than the win is. The gain is
+small. It is not yet in `apex.models.race_order`, so the forecasts and the
+numbers above this section still use the two temperatures.
+
 ## Forecasts
 
 Updated 22 November 2026. The feature table ends at round 19 (Mexico City).

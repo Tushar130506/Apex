@@ -1,0 +1,52 @@
+{
+  "extra_columns": [
+    "dyn_driver_skill",
+    "dyn_team_strength",
+    "dyn_strength_gap",
+    "dyn_strength_sd",
+    "dyn_driver_vs_teammate"
+  ],
+  "replace_form": true,
+  "seasons": [
+    2021,
+    2025
+  ],
+  "races": 114,
+  "current": {
+    "log_loss": 1.1488747753167492,
+    "winner_accuracy": 0.6052631578947368
+  },
+  "with_extra": {
+    "log_loss": 1.1295922671043281,
+    "winner_accuracy": 0.6228070175438597
+  },
+  "log_loss_difference": {
+    "mean_difference": -0.019282508212420973,
+    "ci95_low": -0.0505938722033964,
+    "ci95_high": 0.012305835973665101,
+    "probability_model_better": 0.8807
+  },
+  "by_season_log_loss": {
+    "2021": {
+      "current": 1.4742697039599157,
+      "with_extra": 1.4316075507154238
+    },
+    "2022": {
+      "current": 1.2391771806652514,
+      "with_extra": 1.2332158404894953
+    },
+    "2023": {
+      "current": 0.3941728670466107,
+      "with_extra": 0.4520381336176991
+    },
+    "2024": {
+      "current": 1.5976981611549885,
+      "with_extra": 1.5482352343627774
+    },
+    "2025": {
+      "current": 1.0108055825671067,
+      "with_extra": 0.9602049699620476
+    }
+  },
+  "verdict": "no measurable gain"
+}

@@ -96,6 +96,16 @@ TEMPERATURE_COLUMNS = [
 TRACK_TEMP_CENTRE = 36.0
 TRACK_TEMP_SCALE = 8.5
 HEAT_SHRINKAGE = 1.0
+# Dynamic driver and constructor ratings (apex.features.dynamic_ratings).
+# Experimental like the temperature columns: not in ORDER_MODEL_COLUMNS
+# unless the walk-forward evaluation shows they help.
+DYNAMIC_COLUMNS = [
+    "dyn_driver_skill",
+    "dyn_team_strength",
+    "dyn_strength_gap",
+    "dyn_strength_sd",
+    "dyn_driver_vs_teammate",
+]
 
 FAST_HALFLIFE = 3.0
 SLOW_HALFLIFE = 10.0
@@ -311,6 +321,7 @@ def build_order_features(table: pd.DataFrame) -> pd.DataFrame:
     frame["grid_vs_team_form"] = frame["grid_filled"] - frame["driver_grid_fast"]
 
     _add_temperature_features(frame, team_race)
+    _add_dynamic_features(frame)
 
     helper = [column for column in frame.columns if column.startswith("_")]
     return frame.drop(columns=helper)
@@ -355,6 +366,15 @@ def _add_temperature_features(frame: pd.DataFrame, team_race: pd.DataFrame) -> N
         on=["race_id", "team_canonical"], how="left", validate="many_to_one",
     )["_team_slope"].to_numpy()
     frame["team_heat_effect"] = slope * frame["track_temp_z"]
+
+
+def _add_dynamic_features(frame: pd.DataFrame) -> None:
+    """Add :data:`DYNAMIC_COLUMNS` in place (prior races only)."""
+    from apex.features.dynamic_ratings import add_dynamic_ratings
+
+    rated = add_dynamic_ratings(frame[["race_id", "driver", "team_canonical", "finish_position", "status"]])
+    for column in DYNAMIC_COLUMNS:
+        frame[column] = rated[column].to_numpy()
 
 
 def results_table(table: pd.DataFrame) -> pd.DataFrame:
