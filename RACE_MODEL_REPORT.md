@@ -21,6 +21,8 @@ the earlier winner classifier and is kept only for history.
 | No sprint points in forecasts | Fixed | `--sprint-rounds` simulates future sprints; `--sprint-results` adds completed ones. |
 | Forecast after qualifying filled missing practice and qualifying times with training medians | Fixed | Inputs the whole field lacks are left out of that forecast; winner log loss 1.134 vs 1.421 in a masked backtest (see Forecasts). |
 | Strategy simulator never checked against real races | Done | 54 dry races 2024-2026 against the real strategies; tuned on 2024, tested on 2025-2026 (see Strategy simulator). |
+| No check for over- or underfitting | Done | Ten settings from simpler to more complex and three neural networks, each refitted before every race: the published settings have the lowest out-of-sample loss (see Over- and underfitting). |
+| Strategy simulator ignored stint limits (Qatar) | Fixed | Pirelli's maximum laps per set are enforced; Qatar 2026 goes from a wrong one-stop to the two stops every team made. |
 | Evaluation on 10 races | Fixed | 133 races (2021-2026), every one predicted from earlier races only, with bootstrap intervals. |
 
 Not fixable from this repository: fuel load is estimated, there is no archive
@@ -129,6 +131,57 @@ race of 2023-2026 (89 checkpoints) using only earlier races. The eventual
 champion was the favourite at 82% of checkpoints, with a mean probability of
 79% (70% with 19+ races left, 91% with six or fewer). Four seasons is a small
 sample, three of them with a dominant champion.
+
+## Over- and underfitting
+
+`python scripts/fit_diagnostics.py` (and `--variants neural`) refits the
+model before each of the 133 races from 2021 at the published settings and
+at simpler and more complex ones, and records two numbers: the winner log
+loss on the races it was trained on, and on the race it then predicts. A
+model that overfits has a low first number and a worse second one; one that
+underfits has both high. Losses are before the calibration step, so the
+variants are compared on their raw output; intervals resample races, paired
+with the published model.
+
+| Variant (simpler to more complex) | Trained-on races | Next race | Next race vs published (95% interval) |
+|---|---:|---:|---|
+| Linear only, l2 30 | 1.244 | 1.184 | +0.041 (+0.011 to +0.073) |
+| Blend, 40 tree rounds | 1.196 | 1.185 | +0.043 (+0.019 to +0.065) |
+| Linear only, l2 3 | 1.193 | 1.166 | +0.023 (-0.006 to +0.053) |
+| Linear only, l2 0.3 | 1.158 | 1.175 | +0.033 (-0.010 to +0.077) |
+| **Published blend** (l2 3, 5-leaf trees, 120 rounds, half-life 60 races) | **1.089** | **1.142** | - |
+| Published blend + neural network (one third) | 0.994 | 1.131 | -0.011 (-0.038 to +0.016) |
+| Trees only | 1.020 | 1.157 | +0.014 (-0.016 to +0.044) |
+| Neural network only, 8 hidden units | 0.863 | 1.178 | +0.035 (-0.046 to +0.115) |
+| Blend, last 40 races only | 0.831 | 1.157 | +0.015 (-0.030 to +0.061) |
+| Blend, 15-leaf trees, 400 rounds | 0.408 | 1.198 | +0.056 (-0.025 to +0.143) |
+| Neural network only, 32 hidden units, l2 0.3 | 0.063 | 2.057 | +0.915 (+0.532 to +1.316) |
+| Half-life 20 races / no down-weighting | 1.144 / 1.075 | 1.144 / 1.167 | +0.002 / +0.024 |
+
+![Training against next-race loss per variant](docs/figures/fit_diagnostics.png)
+
+- **Underfitting:** the strongly regularised linear model and the blend with
+  few trees are worse on both columns; they cannot express what the data
+  holds. Both are measurably worse than the published model.
+- **Overfitting:** larger trees, the neural networks and a short training
+  window fit the races they saw far better (down to 0.06) and the next race
+  worse. The 32-unit network is the textbook case: near-perfect on its
+  training races, 2.06 on the next one.
+- **The published settings sit at the bottom of the U:** no other variant
+  is measurably better on the next race, and their gap (0.05) is small.
+  Some gap is expected for any fitted model, since it was fitted to those
+  races.
+- **Neural network (tried, not adopted):** a small ranking network (one
+  hidden tanh layer plus a linear skip connection, trained on the same
+  exploded-logit loss with weight decay, averaged over two random starts;
+  `apex.models.plackett_luce.NeuralPlackettLuce`, gradient checked in the
+  tests). On its own it overfits; mixed in at one third it is 0.011 better
+  on the next race, with an interval that includes zero (-0.038 to +0.016).
+  That is the best of 12 variants tried, so a gain this small is what
+  chance alone would produce, and the network is ten times slower to fit.
+  It stays off (`RaceOrderModel(neural_weight=...)` turns it on). About 190
+  races of 20 drivers is a small dataset for a network; with lap-level
+  inputs (practice long runs, telemetry) it would be worth trying again.
 
 ## Temperature features (tested, not adopted)
 

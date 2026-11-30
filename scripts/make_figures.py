@@ -5,7 +5,8 @@
 
 Writes docs/figures/calibration.png (win and podium reliability from
 runs/race_order_walk_forward/metrics.json) and, when
-runs/strategy_validation/summary.json exists, docs/figures/strategy_validation.png.
+runs/strategy_validation/summary.json exists, docs/figures/strategy_validation.png;
+docs/figures/fit_diagnostics.png from runs/fit_diagnostics/race_model.csv.
 """
 from __future__ import annotations
 
@@ -96,6 +97,54 @@ def strategy(summary: dict, out: Path) -> None:
     plt.close(fig)
 
 
+FIT_ORDER = [
+    ("linear only, l2 30 (simpler)", "Linear, strong regularisation"),
+    ("blend, 40 tree rounds (simpler)", "Blend, 40 tree rounds"),
+    ("linear only, l2 3", "Linear only"),
+    ("linear only, l2 0.3 (less regularised)", "Linear, weak regularisation"),
+    ("published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)", "Published blend"),
+    ("published blend + neural network (one third)", "Blend + neural net (1/3)"),
+    ("trees only", "Trees only"),
+    ("neural network only, 8 hidden units, l2 3", "Neural net, 8 units"),
+    ("blend, last 40 races only", "Blend, last 40 races only"),
+    ("blend, 15-leaf trees, 400 rounds, l2 1 (more complex)", "Blend, large trees"),
+    ("neural network only, 32 hidden units, l2 0.3 (more complex)", "Neural net, 32 units"),
+]
+
+
+def fitting(table, out: Path, limit: float = 1.45) -> None:
+    """In-sample against out-of-sample winner log loss per model variant."""
+    plt = _pyplot()
+    rows = table.set_index("variant")
+    entries = [(label, rows.loc[name]) for name, label in FIT_ORDER if name in rows.index][::-1]
+    fig, ax = plt.subplots(figsize=(6.8, 4.6), dpi=160, facecolor=SURFACE)
+    _style(ax)
+    ax.grid(False, axis="y")
+    published = rows.loc[FIT_ORDER[4][0], "out_of_sample_log_loss"]
+    ax.axvline(published, color=GRID, linewidth=6, zorder=0)
+    for y, (label, row) in enumerate(entries):
+        inside, outside = row["in_sample_log_loss"], row["out_of_sample_log_loss"]
+        ax.plot([min(inside, limit), min(outside, limit)], [y, y], color=GRID, linewidth=2, zorder=1)
+        ax.scatter(min(inside, limit), y, s=46, color=SERIES[0], edgecolor=SURFACE, linewidth=1.5, zorder=2,
+                   label="Races trained on" if y == 0 else None)
+        ax.scatter(min(outside, limit), y, s=46, color=SERIES[1], edgecolor=SURFACE, linewidth=1.5, zorder=3,
+                   label="Next race (unseen)" if y == 0 else None)
+        if outside > limit:
+            ax.annotate(f"{outside:.2f} \u2192", (limit, y), xytext=(-4, 7), textcoords="offset points",
+                        ha="right", color=TEXT_2, fontsize=8)
+    ax.set_yticks(range(len(entries)))
+    ax.set_yticklabels([label for label, _ in entries])
+    ax.tick_params(axis="y", labelcolor=TEXT, labelsize=9, length=0)
+    ax.set_xlim(0, limit + 0.02)
+    ax.set_xlabel("Winner log loss before calibration (lower is better)", color=TEXT, fontsize=9)
+    ax.set_title("Fit check: simpler at top, more complex at bottom", color=TEXT, fontsize=11, loc="left")
+    ax.legend(frameon=False, labelcolor=TEXT, fontsize=8.5, loc="lower left", ncol=2,
+              bbox_to_anchor=(-0.02, -0.25))
+    fig.tight_layout()
+    fig.savefig(out, facecolor=SURFACE)
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", default="docs/figures")
@@ -109,6 +158,12 @@ def main() -> None:
     if summary_path.exists():
         strategy(json.loads(summary_path.read_text(encoding="utf-8")), out / "strategy_validation.png")
         print(f"wrote {out / 'strategy_validation.png'}")
+    fit_path = Path("runs/fit_diagnostics/race_model.csv")
+    if fit_path.exists():
+        import pandas as pd
+
+        fitting(pd.read_csv(fit_path), out / "fit_diagnostics.png")
+        print(f"wrote {out / 'fit_diagnostics.png'}")
 
 
 if __name__ == "__main__":

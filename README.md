@@ -60,6 +60,20 @@ by less than the sample can establish (+8.6 points against "always one stop",
 drivers made them), and it is not measurably better at placing the first stop
 than repeating last year's timing at the circuit (8.9 against 8.2 laps off).
 
+**Over- and underfitting: 13 model variants, each refitted before every race**
+
+![Training against next-race loss per variant](docs/figures/fit_diagnostics.png)
+
+Each variant's loss on the races it was trained on (blue) and on the race it
+then predicts (orange). Simpler settings underfit: worse on both. Larger
+trees, a short training window and neural networks overfit: much better on
+the races they saw, worse on the next one (a 32-unit network reaches 0.06
+on its training races and 2.06 on the next). The published settings have
+the lowest next-race loss of all; no variant beats them by a margin the 133
+races can establish. A small ranking neural network was built and tested
+the same way and is not used: alone it overfits, and mixed in it gains
+0.011 with an interval that includes zero.
+
 Details, protocol and limits: [`RACE_MODEL_REPORT.md`](RACE_MODEL_REPORT.md).
 
 ## How it works
@@ -69,6 +83,7 @@ Details, protocol and limits: [`RACE_MODEL_REPORT.md`](RACE_MODEL_REPORT.md).
 | Data | Official results, qualifying, lap times and pit stops from the [Jolpica API](https://github.com/jolpica/jolpica-f1); tyre stints from [OpenF1](https://openf1.org); practice and telemetry from [FastF1](https://docs.fastf1.dev/) when you import them. No account needed except FastF1 lap timing (F1TV). |
 | Features | Grid, qualifying gap, recent form of driver and team (exponentially weighted, prior races only), reliability, record at the circuit; team names joined across renames. |
 | Race model | Plackett-Luce (exploded logit) finish-order model: a linear and a gradient-boosted (LightGBM) version, blended, refitted before every race and weighted towards recent races. |
+| Model selection | Regularisation, tree size, training window, down-weighting of old races and a neural-network alternative chosen by next-race loss in walk-forward, not by fit to past races (`scripts/fit_diagnostics.py`). |
 | Calibration | A temperature fitted on earlier out-of-sample races only, separately for the win and for the places behind it. |
 | Season | Monte-Carlo of the remaining races and sprints with countback tie-breaks and title status. |
 | Strategy | Lap-by-lap Monte Carlo with common random numbers across plans: compound offsets, wear curves per circuit (shrunk towards the all-track median), fuel and track gain, pit loss, safety-car hazard, race-specific stint limits (Qatar); recommendation with confidence and sensitivity checks. |

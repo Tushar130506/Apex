@@ -1,0 +1,267 @@
+race_id,season,variant,in_sample_log_loss,out_of_sample_log_loss
+2021_1,2021,"neural network only, 8 hidden units, l2 3",0.6397,1.0141
+2021_1,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0478,0.7324
+2021_2,2021,"neural network only, 8 hidden units, l2 3",0.6167,1.7224
+2021_2,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0375,2.2454
+2021_3,2021,"neural network only, 8 hidden units, l2 3",0.6340,0.7436
+2021_3,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0569,0.8469
+2021_4,2021,"neural network only, 8 hidden units, l2 3",0.6538,0.2747
+2021_4,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0490,0.3447
+2021_5,2021,"neural network only, 8 hidden units, l2 3",0.6616,0.5436
+2021_5,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0386,1.1379
+2021_6,2021,"neural network only, 8 hidden units, l2 3",0.6281,3.8164
+2021_6,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0380,3.7261
+2021_7,2021,"neural network only, 8 hidden units, l2 3",0.6438,0.5395
+2021_7,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0725,0.9127
+2021_8,2021,"neural network only, 8 hidden units, l2 3",0.6619,0.5542
+2021_8,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0686,0.8131
+2021_9,2021,"neural network only, 8 hidden units, l2 3",0.6160,0.1912
+2021_9,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0614,0.5640
+2021_10,2021,"neural network only, 8 hidden units, l2 3",0.6199,2.7884
+2021_10,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0562,1.2495
+2021_11,2021,"neural network only, 8 hidden units, l2 3",0.6688,4.3550
+2021_11,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0633,5.8997
+2021_12,2021,"neural network only, 8 hidden units, l2 3",0.7494,0.1902
+2021_12,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1419,0.7091
+2021_13,2021,"neural network only, 8 hidden units, l2 3",0.7189,0.4559
+2021_13,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1311,0.7650
+2021_14,2021,"neural network only, 8 hidden units, l2 3",0.7156,3.4727
+2021_14,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1262,2.5878
+2021_15,2021,"neural network only, 8 hidden units, l2 3",0.7354,1.9321
+2021_15,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1448,1.5614
+2021_16,2021,"neural network only, 8 hidden units, l2 3",0.7287,2.3151
+2021_16,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1495,1.7727
+2021_17,2021,"neural network only, 8 hidden units, l2 3",0.7324,0.2843
+2021_17,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1580,0.8433
+2021_18,2021,"neural network only, 8 hidden units, l2 3",0.7201,2.5558
+2021_18,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1463,1.8235
+2021_19,2021,"neural network only, 8 hidden units, l2 3",0.7006,3.8810
+2021_19,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1549,2.4579
+2021_20,2021,"neural network only, 8 hidden units, l2 3",0.8822,0.4813
+2021_20,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1732,0.4563
+2021_21,2021,"neural network only, 8 hidden units, l2 3",0.8435,0.4340
+2021_21,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1593,0.5647
+2021_22,2021,"neural network only, 8 hidden units, l2 3",0.8360,0.3567
+2021_22,2021,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1398,0.4555
+2022_1,2022,"neural network only, 8 hidden units, l2 3",0.8418,0.9011
+2022_1,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1317,1.5178
+2022_2,2022,"neural network only, 8 hidden units, l2 3",0.8169,2.8347
+2022_2,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1350,2.2766
+2022_3,2022,"neural network only, 8 hidden units, l2 3",0.8144,1.5983
+2022_3,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1447,1.0837
+2022_4,2022,"neural network only, 8 hidden units, l2 3",0.8142,0.9333
+2022_4,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1503,0.5660
+2022_5,2022,"neural network only, 8 hidden units, l2 3",0.8258,1.0244
+2022_5,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1389,1.0298
+2022_6,2022,"neural network only, 8 hidden units, l2 3",0.8396,1.0745
+2022_6,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1323,0.8631
+2022_7,2022,"neural network only, 8 hidden units, l2 3",0.8823,1.7100
+2022_7,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1318,2.2275
+2022_8,2022,"neural network only, 8 hidden units, l2 3",0.8633,0.9208
+2022_8,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1403,0.9795
+2022_9,2022,"neural network only, 8 hidden units, l2 3",0.7996,0.5011
+2022_9,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1343,0.2813
+2022_10,2022,"neural network only, 8 hidden units, l2 3",0.8127,1.1844
+2022_10,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1299,1.8339
+2022_11,2022,"neural network only, 8 hidden units, l2 3",0.7818,2.2015
+2022_11,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1346,2.0288
+2022_12,2022,"neural network only, 8 hidden units, l2 3",0.7657,1.2955
+2022_12,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1436,1.0951
+2022_13,2022,"neural network only, 8 hidden units, l2 3",0.7851,3.3208
+2022_13,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1442,2.4388
+2022_14,2022,"neural network only, 8 hidden units, l2 3",0.8080,1.1044
+2022_14,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1499,1.5869
+2022_15,2022,"neural network only, 8 hidden units, l2 3",0.8287,0.3823
+2022_15,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1524,0.3115
+2022_16,2022,"neural network only, 8 hidden units, l2 3",0.8072,0.5488
+2022_16,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1432,0.9977
+2022_17,2022,"neural network only, 8 hidden units, l2 3",0.8012,1.0595
+2022_17,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1409,2.1856
+2022_18,2022,"neural network only, 8 hidden units, l2 3",0.7883,0.0971
+2022_18,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1461,0.4370
+2022_19,2022,"neural network only, 8 hidden units, l2 3",0.8333,0.2474
+2022_19,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1463,0.4839
+2022_20,2022,"neural network only, 8 hidden units, l2 3",0.8350,0.2075
+2022_20,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1397,0.3701
+2022_21,2022,"neural network only, 8 hidden units, l2 3",0.8635,2.2955
+2022_21,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1344,2.2937
+2022_22,2022,"neural network only, 8 hidden units, l2 3",0.8805,0.8907
+2022_22,2022,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1398,0.4118
+2023_1,2023,"neural network only, 8 hidden units, l2 3",0.8744,0.5626
+2023_1,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1336,0.4075
+2023_2,2023,"neural network only, 8 hidden units, l2 3",0.8336,0.9893
+2023_2,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1230,0.7631
+2023_3,2023,"neural network only, 8 hidden units, l2 3",0.8601,0.3505
+2023_3,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1149,0.2559
+2023_4,2023,"neural network only, 8 hidden units, l2 3",0.8818,2.6054
+2023_4,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1089,1.9300
+2023_5,2023,"neural network only, 8 hidden units, l2 3",0.8722,0.4008
+2023_5,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1192,1.3345
+2023_6,2023,"neural network only, 8 hidden units, l2 3",0.8831,0.1857
+2023_6,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1194,0.1194
+2023_7,2023,"neural network only, 8 hidden units, l2 3",0.8818,0.1084
+2023_7,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1104,0.1246
+2023_8,2023,"neural network only, 8 hidden units, l2 3",0.8559,0.1029
+2023_8,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1003,0.1912
+2023_9,2023,"neural network only, 8 hidden units, l2 3",0.8381,0.0808
+2023_9,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0937,0.1671
+2023_10,2023,"neural network only, 8 hidden units, l2 3",0.8609,0.1201
+2023_10,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0846,0.1387
+2023_11,2023,"neural network only, 8 hidden units, l2 3",0.8724,0.2268
+2023_11,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0739,0.3109
+2023_12,2023,"neural network only, 8 hidden units, l2 3",0.9109,0.4491
+2023_12,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0750,0.5468
+2023_13,2023,"neural network only, 8 hidden units, l2 3",0.9008,0.0322
+2023_13,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0710,0.0645
+2023_14,2023,"neural network only, 8 hidden units, l2 3",0.8277,0.1230
+2023_14,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0628,0.1896
+2023_15,2023,"neural network only, 8 hidden units, l2 3",0.8034,2.0638
+2023_15,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0513,1.6103
+2023_16,2023,"neural network only, 8 hidden units, l2 3",0.8776,0.0838
+2023_16,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0633,0.1019
+2023_17,2023,"neural network only, 8 hidden units, l2 3",0.9546,0.0666
+2023_17,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0514,0.1262
+2023_18,2023,"neural network only, 8 hidden units, l2 3",0.9387,0.6086
+2023_18,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0485,0.6423
+2023_19,2023,"neural network only, 8 hidden units, l2 3",0.8759,0.2413
+2023_19,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0461,0.2270
+2023_20,2023,"neural network only, 8 hidden units, l2 3",0.9259,0.1862
+2023_20,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0364,0.1458
+2023_21,2023,"neural network only, 8 hidden units, l2 3",0.9068,0.0822
+2023_21,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0279,0.2598
+2023_22,2023,"neural network only, 8 hidden units, l2 3",0.8811,0.0168
+2023_22,2023,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0201,0.0812
+2024_1,2024,"neural network only, 8 hidden units, l2 3",0.8800,0.2159
+2024_1,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0210,0.1994
+2024_2,2024,"neural network only, 8 hidden units, l2 3",0.8585,0.1414
+2024_2,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0106,0.1712
+2024_3,2024,"neural network only, 8 hidden units, l2 3",0.9085,3.9765
+2024_3,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0083,3.6562
+2024_4,2024,"neural network only, 8 hidden units, l2 3",0.9916,0.1686
+2024_4,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0258,0.2917
+2024_5,2024,"neural network only, 8 hidden units, l2 3",0.9528,0.9188
+2024_5,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0156,0.4087
+2024_6,2024,"neural network only, 8 hidden units, l2 3",0.9031,4.6077
+2024_6,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0136,4.1878
+2024_7,2024,"neural network only, 8 hidden units, l2 3",0.9555,0.2902
+2024_7,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0380,0.3105
+2024_8,2024,"neural network only, 8 hidden units, l2 3",0.9685,1.0091
+2024_8,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0390,0.9612
+2024_9,2024,"neural network only, 8 hidden units, l2 3",0.9512,0.4224
+2024_9,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0322,0.3423
+2024_10,2024,"neural network only, 8 hidden units, l2 3",0.9492,0.3963
+2024_10,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0269,0.4267
+2024_11,2024,"neural network only, 8 hidden units, l2 3",0.9113,3.6911
+2024_11,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0213,3.3401
+2024_12,2024,"neural network only, 8 hidden units, l2 3",0.8818,2.7863
+2024_12,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0369,2.0965
+2024_13,2024,"neural network only, 8 hidden units, l2 3",0.9245,2.0822
+2024_13,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0442,1.8615
+2024_14,2024,"neural network only, 8 hidden units, l2 3",0.8845,3.1078
+2024_14,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0452,2.0783
+2024_15,2024,"neural network only, 8 hidden units, l2 3",0.9489,1.6883
+2024_15,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0493,1.4368
+2024_16,2024,"neural network only, 8 hidden units, l2 3",1.0065,3.4638
+2024_16,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0537,2.9008
+2024_17,2024,"neural network only, 8 hidden units, l2 3",0.9929,0.7741
+2024_17,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0681,1.3372
+2024_18,2024,"neural network only, 8 hidden units, l2 3",0.9555,0.6008
+2024_18,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0720,0.6625
+2024_19,2024,"neural network only, 8 hidden units, l2 3",0.9200,2.9777
+2024_19,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0715,3.0041
+2024_20,2024,"neural network only, 8 hidden units, l2 3",0.8913,0.7326
+2024_20,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0886,1.2312
+2024_21,2024,"neural network only, 8 hidden units, l2 3",0.8958,4.0206
+2024_21,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0849,3.1082
+2024_22,2024,"neural network only, 8 hidden units, l2 3",1.0256,0.6111
+2024_22,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0955,1.1468
+2024_23,2024,"neural network only, 8 hidden units, l2 3",0.9235,1.2350
+2024_23,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0981,1.1225
+2024_24,2024,"neural network only, 8 hidden units, l2 3",0.9015,1.1555
+2024_24,2024,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0957,0.9381
+2025_1,2025,"neural network only, 8 hidden units, l2 3",0.9117,1.4773
+2025_1,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0941,1.0264
+2025_2,2025,"neural network only, 8 hidden units, l2 3",0.9406,1.4253
+2025_2,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0922,1.5109
+2025_3,2025,"neural network only, 8 hidden units, l2 3",0.9236,0.4411
+2025_3,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0977,0.8579
+2025_4,2025,"neural network only, 8 hidden units, l2 3",0.8656,0.4654
+2025_4,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0933,0.6673
+2025_5,2025,"neural network only, 8 hidden units, l2 3",0.9229,1.1177
+2025_5,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0933,1.3115
+2025_6,2025,"neural network only, 8 hidden units, l2 3",0.9159,1.0320
+2025_6,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0936,1.6831
+2025_7,2025,"neural network only, 8 hidden units, l2 3",0.9012,1.1607
+2025_7,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0966,1.8950
+2025_8,2025,"neural network only, 8 hidden units, l2 3",0.8963,0.3298
+2025_8,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1027,0.6138
+2025_9,2025,"neural network only, 8 hidden units, l2 3",0.9302,0.9807
+2025_9,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.1010,0.7624
+2025_10,2025,"neural network only, 8 hidden units, l2 3",0.9267,1.1960
+2025_10,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0919,1.4482
+2025_11,2025,"neural network only, 8 hidden units, l2 3",0.9501,0.7346
+2025_11,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0912,0.5729
+2025_12,2025,"neural network only, 8 hidden units, l2 3",0.9426,2.6655
+2025_12,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0904,1.7135
+2025_13,2025,"neural network only, 8 hidden units, l2 3",0.9753,1.2055
+2025_13,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0944,0.8773
+2025_14,2025,"neural network only, 8 hidden units, l2 3",0.9295,0.8896
+2025_14,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0945,0.8691
+2025_15,2025,"neural network only, 8 hidden units, l2 3",0.9226,0.3511
+2025_15,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0925,0.7593
+2025_16,2025,"neural network only, 8 hidden units, l2 3",0.9567,1.3058
+2025_16,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0882,1.1048
+2025_17,2025,"neural network only, 8 hidden units, l2 3",0.9193,1.2655
+2025_17,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0887,0.8841
+2025_18,2025,"neural network only, 8 hidden units, l2 3",0.8976,0.4387
+2025_18,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0871,1.1427
+2025_19,2025,"neural network only, 8 hidden units, l2 3",0.8967,1.1622
+2025_19,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0868,0.8693
+2025_20,2025,"neural network only, 8 hidden units, l2 3",0.9200,0.3937
+2025_20,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0870,0.4367
+2025_21,2025,"neural network only, 8 hidden units, l2 3",0.9013,0.2260
+2025_21,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0786,0.2954
+2025_22,2025,"neural network only, 8 hidden units, l2 3",0.9277,0.8244
+2025_22,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0744,1.4286
+2025_23,2025,"neural network only, 8 hidden units, l2 3",0.8897,2.1673
+2025_23,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0750,1.5926
+2025_24,2025,"neural network only, 8 hidden units, l2 3",0.9031,0.1400
+2025_24,2025,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0804,0.2738
+2026_1,2026,"neural network only, 8 hidden units, l2 3",0.9038,0.8825
+2026_1,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0712,0.6669
+2026_2,2026,"neural network only, 8 hidden units, l2 3",0.9205,1.4350
+2026_2,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0719,1.5394
+2026_3,2026,"neural network only, 8 hidden units, l2 3",0.9041,0.4424
+2026_3,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0734,0.6358
+2026_4,2026,"neural network only, 8 hidden units, l2 3",0.9159,0.9431
+2026_4,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0743,0.6049
+2026_5,2026,"neural network only, 8 hidden units, l2 3",0.9141,1.8208
+2026_5,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0706,1.5615
+2026_6,2026,"neural network only, 8 hidden units, l2 3",0.9358,0.4071
+2026_6,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0815,0.6023
+2026_7,2026,"neural network only, 8 hidden units, l2 3",0.9171,1.5680
+2026_7,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0780,1.8238
+2026_8,2026,"neural network only, 8 hidden units, l2 3",0.9258,0.4178
+2026_8,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0821,0.7909
+2026_9,2026,"neural network only, 8 hidden units, l2 3",0.9199,3.1835
+2026_9,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0823,2.2457
+2026_10,2026,"neural network only, 8 hidden units, l2 3",0.9175,0.7730
+2026_10,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0924,0.6883
+2026_11,2026,"neural network only, 8 hidden units, l2 3",0.9215,1.1425
+2026_11,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0906,0.9746
+2026_12,2026,"neural network only, 8 hidden units, l2 3",0.9264,1.6434
+2026_12,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0894,0.8689
+2026_13,2026,"neural network only, 8 hidden units, l2 3",0.9255,3.4362
+2026_13,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0839,2.4193
+2026_14,2026,"neural network only, 8 hidden units, l2 3",0.9524,0.6693
+2026_14,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0851,0.8807
+2026_15,2026,"neural network only, 8 hidden units, l2 3",0.9390,0.4326
+2026_15,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0819,0.6919
+2026_16,2026,"neural network only, 8 hidden units, l2 3",0.9584,0.5365
+2026_16,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0836,0.6350
+2026_17,2026,"neural network only, 8 hidden units, l2 3",0.9166,0.5796
+2026_17,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0811,0.5343
+2026_18,2026,"neural network only, 8 hidden units, l2 3",0.9204,0.3788
+2026_18,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0746,0.5010
+2026_19,2026,"neural network only, 8 hidden units, l2 3",0.9135,2.5289
+2026_19,2026,"published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",1.0680,1.9287

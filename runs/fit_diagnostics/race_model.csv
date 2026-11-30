@@ -9,3 +9,6 @@ trees only,133,1.0199,1.1567,0.1368,0.0144,-0.0156,0.0443
 "blend, half-life 20 races",133,1.1440,1.1443,0.0003,0.0021,-0.0254,0.0302
 "blend, no forgetting",133,1.0751,1.1667,0.0917,0.0245,0.0065,0.0423
 "blend, last 40 races only",133,0.8315,1.1573,0.3258,0.0150,-0.0297,0.0612
+"neural network only, 8 hidden units, l2 3",133,0.8632,1.1775,0.3143,0.0353,-0.0459,0.1152
+"neural network only, 32 hidden units, l2 0.3 (more complex)",133,0.0634,2.0571,1.9937,0.9148,0.5318,1.3163
+published blend + neural network (one third),133,0.9938,1.1313,0.1374,-0.0110,-0.0384,0.0160
