@@ -1,5 +1,8 @@
 {
   "protocol": "Each race simulated from earlier races only. Wear scale and per-stop cost tuned on [2024], scored on the other seasons.",
+  "calibration_seasons": [
+    2024
+  ],
   "tuned_wear_scale": 0.7,
   "tuned_stop_cost_s": 3.0,
   "test": {
@@ -7,16 +10,16 @@
     "races": 35,
     "stop_count_accuracy": {
       "simulator_tuned": {
-        "mean": 0.6755952380952381,
-        "ci95_low": 0.5430397173920742,
-        "ci95_high": 0.7966831436070007,
+        "mean": 0.7142857142857143,
+        "ci95_low": 0.5917020824479389,
+        "ci95_high": 0.8272480815123298,
         "drivers": 336,
         "races": 27
       },
       "simulator_untuned": {
-        "mean": 0.5654761904761905,
-        "ci95_low": 0.41925874830110205,
-        "ci95_high": 0.7169944568809294,
+        "mean": 0.6041666666666666,
+        "ci95_low": 0.46081253985300535,
+        "ci95_high": 0.7517217225873398,
         "drivers": 336,
         "races": 27
       },
@@ -37,16 +40,16 @@
     },
     "tuned_minus_baseline_stop_accuracy": {
       "always_one_stop": {
-        "mean": 0.08630952380952381,
-        "ci95_low": -0.011536812131192533,
-        "ci95_high": 0.19387825767426084,
+        "mean": 0.125,
+        "ci95_low": 0.008954557569296376,
+        "ci95_high": 0.2507231694259121,
         "drivers": 336,
         "races": 27
       },
       "last_year_same_circuit": {
-        "mean": 0.09821428571428571,
-        "ci95_low": -0.013130396233982817,
-        "ci95_high": 0.22397648721794142,
+        "mean": 0.13690476190476192,
+        "ci95_low": 0.01592335569109125,
+        "ci95_high": 0.2881619331195601,
         "drivers": 336,
         "races": 27
       },
@@ -60,11 +63,11 @@
     },
     "race_level_stop_count": {
       "simulator_tuned": {
-        "matched": 22,
+        "matched": 23,
         "races": 27
       },
       "simulator_untuned": {
-        "matched": 17,
+        "matched": 18,
         "races": 27
       },
       "last_year_same_circuit": {
@@ -78,16 +81,16 @@
     },
     "first_stop_abs_error_laps": {
       "simulator_tuned": {
-        "mean": 8.913690476190476,
-        "ci95_low": 7.564116834657879,
-        "ci95_high": 10.336324786324786,
+        "mean": 8.717261904761905,
+        "ci95_low": 7.407857471264368,
+        "ci95_high": 10.161836441893831,
         "drivers": 336,
         "races": 27
       },
       "simulator_untuned": {
-        "mean": 7.7648809523809526,
-        "ci95_low": 6.4854542368750865,
-        "ci95_high": 9.14087823275862,
+        "mean": 7.4851190476190474,
+        "ci95_low": 6.268267755790766,
+        "ci95_high": 8.800125348189415,
         "drivers": 336,
         "races": 27
       },
@@ -106,8 +109,8 @@
       "4": 3
     },
     "tuned_stop_counts": {
-      "1": 303,
-      "2": 129
+      "1": 290,
+      "2": 142
     }
   },
   "all_seasons": {
@@ -115,16 +118,16 @@
     "races": 54,
     "stop_count_accuracy": {
       "simulator_tuned": {
-        "mean": 0.677734375,
-        "ci95_low": 0.5783070945492005,
-        "ci95_high": 0.7780404945553538,
+        "mean": 0.703125,
+        "ci95_low": 0.6061732598317964,
+        "ci95_high": 0.7962578934074261,
         "drivers": 512,
         "races": 41
       },
       "simulator_untuned": {
-        "mean": 0.572265625,
-        "ci95_low": 0.4589579065251957,
-        "ci95_high": 0.6900434279096698,
+        "mean": 0.59765625,
+        "ci95_low": 0.4828111471861472,
+        "ci95_high": 0.7154456986996305,
         "drivers": 512,
         "races": 41
       },
@@ -145,16 +148,16 @@
     },
     "tuned_minus_baseline_stop_accuracy": {
       "always_one_stop": {
-        "mean": 0.130859375,
-        "ci95_low": 0.037543874294322745,
-        "ci95_high": 0.2332689916901132,
+        "mean": 0.15625,
+        "ci95_low": 0.05679034788931838,
+        "ci95_high": 0.2693176784783741,
         "drivers": 512,
         "races": 41
       },
       "last_year_same_circuit": {
-        "mean": 0.06640625,
-        "ci95_low": -0.04690998600559776,
-        "ci95_high": 0.18290896724913672,
+        "mean": 0.091796875,
+        "ci95_low": -0.028429741802677183,
+        "ci95_high": 0.22479868589086663,
         "drivers": 512,
         "races": 41
       },
@@ -168,11 +171,11 @@
     },
     "race_level_stop_count": {
       "simulator_tuned": {
-        "matched": 33,
+        "matched": 34,
         "races": 41
       },
       "simulator_untuned": {
-        "matched": 26,
+        "matched": 27,
         "races": 41
       },
       "last_year_same_circuit": {
@@ -186,16 +189,16 @@
     },
     "first_stop_abs_error_laps": {
       "simulator_tuned": {
-        "mean": 9.130859375,
-        "ci95_low": 8.00188953488372,
-        "ci95_high": 10.245035187795736,
+        "mean": 9.001953125,
+        "ci95_low": 7.8890461365724205,
+        "ci95_high": 10.16254106122389,
         "drivers": 512,
         "races": 41
       },
       "simulator_untuned": {
-        "mean": 8.130859375,
-        "ci95_low": 6.984813975715954,
-        "ci95_high": 9.153235669069808,
+        "mean": 7.947265625,
+        "ci95_low": 6.828691756636091,
+        "ci95_high": 8.971972644841252,
         "drivers": 512,
         "races": 41
       },
@@ -214,8 +217,8 @@
       "4": 4
     },
     "tuned_stop_counts": {
-      "1": 484,
-      "2": 174
+      "1": 471,
+      "2": 187
     }
   },
   "skipped": {

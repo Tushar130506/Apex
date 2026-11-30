@@ -1,0 +1,164 @@
+{
+  "race_model": [
+    {
+      "variant": "linear only, l2 30 (simpler)",
+      "races": 133,
+      "in_sample_log_loss": 1.243505263157895,
+      "out_of_sample_log_loss": 1.1835428571428572,
+      "gap": -0.05996240601503766,
+      "minus_published": 0.041296240601503754,
+      "minus_published_ci95_low": 0.010767800751879691,
+      "minus_published_ci95_high": 0.07258768796992479
+    },
+    {
+      "variant": "linear only, l2 3",
+      "races": 133,
+      "in_sample_log_loss": 1.193403007518797,
+      "out_of_sample_log_loss": 1.16560977443609,
+      "gap": -0.02779323308270687,
+      "minus_published": 0.023363157894736846,
+      "minus_published_ci95_low": -0.006125845864661662,
+      "minus_published_ci95_high": 0.053242218045112796
+    },
+    {
+      "variant": "linear only, l2 0.3 (less regularised)",
+      "races": 133,
+      "in_sample_log_loss": 1.157869172932331,
+      "out_of_sample_log_loss": 1.1748180451127819,
+      "gap": 0.016948872180450936,
+      "minus_published": 0.03257142857142856,
+      "minus_published_ci95_low": -0.009827481203007535,
+      "minus_published_ci95_high": 0.07693827067669172
+    },
+    {
+      "variant": "trees only",
+      "races": 133,
+      "in_sample_log_loss": 1.0198812030075188,
+      "out_of_sample_log_loss": 1.1566924812030075,
+      "gap": 0.13681127819548866,
+      "minus_published": 0.014445864661654125,
+      "minus_published_ci95_low": -0.015621973684210536,
+      "minus_published_ci95_high": 0.044341654135338325
+    },
+    {
+      "variant": "blend, 40 tree rounds (simpler)",
+      "races": 133,
+      "in_sample_log_loss": 1.1960413533834586,
+      "out_of_sample_log_loss": 1.185118796992481,
+      "gap": -0.010922556390977611,
+      "minus_published": 0.04287218045112779,
+      "minus_published_ci95_low": 0.018595056390977405,
+      "minus_published_ci95_high": 0.06543609022556389
+    },
+    {
+      "variant": "published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",
+      "races": 133,
+      "in_sample_log_loss": 1.0892654135338347,
+      "out_of_sample_log_loss": 1.1422466165413536,
+      "gap": 0.05298120300751896,
+      "minus_published": 0.0,
+      "minus_published_ci95_low": 0.0,
+      "minus_published_ci95_high": 0.0
+    },
+    {
+      "variant": "blend, 15-leaf trees, 400 rounds, l2 1 (more complex)",
+      "races": 133,
+      "in_sample_log_loss": 0.40755112781954883,
+      "out_of_sample_log_loss": 1.1980631578947367,
+      "gap": 0.7905120300751879,
+      "minus_published": 0.05581654135338344,
+      "minus_published_ci95_low": -0.0249032142857143,
+      "minus_published_ci95_high": 0.14319535714285705
+    },
+    {
+      "variant": "blend, half-life 20 races",
+      "races": 133,
+      "in_sample_log_loss": 1.1439977443609024,
+      "out_of_sample_log_loss": 1.144333834586466,
+      "gap": 0.0003360902255635789,
+      "minus_published": 0.0020872180451127725,
+      "minus_published_ci95_low": -0.025400996240601516,
+      "minus_published_ci95_high": 0.030222067669172927
+    },
+    {
+      "variant": "blend, no forgetting",
+      "races": 133,
+      "in_sample_log_loss": 1.0750669172932332,
+      "out_of_sample_log_loss": 1.1667203007518794,
+      "gap": 0.09165338345864615,
+      "minus_published": 0.024473684210526307,
+      "minus_published_ci95_low": 0.006524154135338329,
+      "minus_published_ci95_high": 0.042330902255639076
+    },
+    {
+      "variant": "blend, last 40 races only",
+      "races": 133,
+      "in_sample_log_loss": 0.8314609022556391,
+      "out_of_sample_log_loss": 1.1572661654135334,
+      "gap": 0.3258052631578944,
+      "minus_published": 0.015019548872180447,
+      "minus_published_ci95_low": -0.02972308270676692,
+      "minus_published_ci95_high": 0.06120832706766916
+    },
+    {
+      "variant": "neural network only, 8 hidden units, l2 3",
+      "races": 133,
+      "in_sample_log_loss": 0.8632428571428573,
+      "out_of_sample_log_loss": 1.1775443609022558,
+      "gap": 0.31430150375939847,
+      "minus_published": 0.03529774436090227,
+      "minus_published_ci95_low": -0.04592973684210526,
+      "minus_published_ci95_high": 0.11518738721804511
+    },
+    {
+      "variant": "neural network only, 32 hidden units, l2 0.3 (more complex)",
+      "races": 133,
+      "in_sample_log_loss": 0.06336015037593985,
+      "out_of_sample_log_loss": 2.05706992481203,
+      "gap": 1.99370977443609,
+      "minus_published": 0.9148233082706767,
+      "minus_published_ci95_low": 0.5318300187969925,
+      "minus_published_ci95_high": 1.3163154699248116
+    },
+    {
+      "variant": "published blend + neural network (one third)",
+      "races": 133,
+      "in_sample_log_loss": 0.9938142857142858,
+      "out_of_sample_log_loss": 1.1312624060150376,
+      "gap": 0.13744812030075182,
+      "minus_published": -0.010984210526315794,
+      "minus_published_ci95_low": -0.038402030075187985,
+      "minus_published_ci95_high": 0.016023947368421058
+    }
+  ],
+  "strategy_tuning": [
+    {
+      "tuning_season": 2024,
+      "wear_scale": 0.7,
+      "stop_cost_s": 3.0,
+      "tuning_accuracy": 0.6460176991150443,
+      "held_out_accuracy": 0.6597222222222222,
+      "held_out_untuned_accuracy": 0.5555555555555556,
+      "held_out_drivers": 432
+    },
+    {
+      "tuning_season": 2025,
+      "wear_scale": 1.0,
+      "stop_cost_s": 6.0,
+      "tuning_accuracy": 0.6762589928057554,
+      "held_out_accuracy": 0.6552631578947369,
+      "held_out_untuned_accuracy": 0.5447368421052632,
+      "held_out_drivers": 380
+    },
+    {
+      "tuning_season": 2026,
+      "wear_scale": 0.7,
+      "stop_cost_s": 3.0,
+      "tuning_accuracy": 0.7337662337662337,
+      "held_out_accuracy": 0.6309523809523809,
+      "held_out_untuned_accuracy": 0.5654761904761905,
+      "held_out_drivers": 504
+    }
+  ],
+  "notes": "Race-model losses are raw softmax winner log loss before calibration; minus_published < 0 means the variant beat the published settings out of sample."
+}

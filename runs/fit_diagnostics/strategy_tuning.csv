@@ -1,0 +1,4 @@
+tuning_season,wear_scale,stop_cost_s,tuning_accuracy,held_out_accuracy,held_out_untuned_accuracy,held_out_drivers
+2024,0.7000,3.0000,0.6460,0.6597,0.5556,432
+2025,1.0000,6.0000,0.6763,0.6553,0.5447,380
+2026,0.7000,3.0000,0.7338,0.6310,0.5655,504

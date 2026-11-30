@@ -43,10 +43,10 @@ line mean the probabilities can be taken at face value.
 
 | | Stop count right (336 drivers) | Races matched |
 |---|---:|---:|
-| Simulator, tuned on 2024 | **67.6%** | **22 of 27** |
+| Simulator, tuned on 2024 | **71.4%** | **23 of 27** |
 | Always one stop | 58.9% | 18 of 27 |
 | Repeat last year at this circuit | 57.7% | 17 of 27 |
-| Simulator, untuned | 56.5% | 17 of 27 |
+| Simulator, untuned | 60.4% | 18 of 27 |
 
 ![Pit-stop count against baselines](docs/figures/strategy_validation.png)
 
@@ -54,11 +54,14 @@ Each race is simulated from earlier races only (tyre wear, fuel-and-track
 gain and pit-lane time at that circuit before it), starting each driver on
 the tyre they really started on. Two settings the simulator cannot know (a
 scale on tyre wear and a time cost per stop for rejoining in traffic) were
-tuned on 2024 and then frozen. The tuned simulator leads every baseline, but
-by less than the sample can establish (+8.6 points against "always one stop",
-95% interval -1.2 to +19.4). It never predicts three or more stops (33 test
-drivers made them), and it is not measurably better at placing the first stop
-than repeating last year's timing at the circuit (8.9 against 8.2 laps off).
+tuned on 2024 and then frozen; Pirelli's stint limits (Qatar) are enforced.
+The tuned simulator leads both rules of thumb (+12.5 points against "always
+one stop", 95% interval +0.9 to +25.1), but that margin rests on Qatar 2025,
+where it knows the 25-lap limit and the rules of thumb do not; without that
+race the lead is +9.0 (-1.8 to +20.9), not established. It never predicts
+three or more stops (33 test drivers made them), and it is not measurably
+better at placing the first stop than repeating last year's timing at the
+circuit (8.7 against 8.2 laps off).
 
 **Over- and underfitting: 13 model variants, each refitted before every race**
 
