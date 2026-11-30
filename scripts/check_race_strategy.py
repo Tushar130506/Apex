@@ -7,7 +7,8 @@ For races after the race-pace table (so not in the season validation), with
 the same set-up as scripts/validate_strategy.py: circuit wear and race
 progress from ``runs/race_pace/races.csv`` rows before the race, pit loss
 from earlier races at the circuit, the settings tuned in
-``runs/strategy_validation/summary.json``, each lead-lap finisher started on
+``runs/strategy_validation/summary.json``, compound pace measured in earlier
+races (``runs/compound_pace``), each lead-lap finisher started on
 their real tyre. Each plan is simulated twice: with the race's Pirelli stint
 limit (``apex.strategy.regulations``) and without one. Writes
 runs/strategy_validation/race_checks/<race_id>.csv.
@@ -24,6 +25,7 @@ import pandas as pd
 
 sys.path.insert(0, "src")
 sys.path.insert(0, "scripts")
+from apex.features.compound_pace import compound_table
 from apex.features.form_features import race_order
 from apex.features.race_pace import circuit_table
 from apex.ingestion.jolpica import race_laps, races
@@ -44,6 +46,8 @@ def main() -> None:
     parser.add_argument("--circuit", required=True, help="circuit key in runs/race_pace/races.csv, e.g. losail")
     parser.add_argument("--race-pace", default="runs/race_pace/races.csv")
     parser.add_argument("--summary", default="runs/strategy_validation/summary.json")
+    parser.add_argument("--compound-pace", default="runs/compound_pace/races.csv",
+                        help="measured compound figures; races before this one are used (empty to skip)")
     parser.add_argument("--samples", type=int, default=300)
     parser.add_argument("--out", default="runs/strategy_validation/race_checks")
     args = parser.parse_args()
@@ -67,6 +71,16 @@ def main() -> None:
         )
     else:
         pace = ParametricPace()
+    if args.compound_pace and Path(args.compound_pace).exists():
+        compounds = pd.read_csv(args.compound_pace)
+        compounds = compounds[race_order(compounds["race_id"]).lt(target_order)]
+        if not compounds.empty:
+            found = compound_table(compounds, args.circuit)
+            pace = pace.with_compounds(
+                {"SOFT": found["offset_SOFT"], "HARD": found["offset_HARD"]},
+                {"SOFT": found["deg_diff_SOFT"], "HARD": found["deg_diff_HARD"]},
+                provenance=f"{pace.fit_provenance}+compounds:{found['races']}races_before",
+            )
     same = earlier[earlier["circuit"].eq(args.circuit)]["race_id"]
     frames = []
     for race_id in same:

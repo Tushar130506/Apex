@@ -95,9 +95,11 @@ def main() -> None:
                         help="seasons used to tune wear scale and stop cost; the rest are the test")
     parser.add_argument("--wear-scales", type=float, nargs="+", default=[0.7, 1.0, 1.4, 2.0])
     parser.add_argument("--stop-costs", type=float, nargs="+", default=[0.0, 3.0, 6.0, 10.0, 15.0])
-    parser.add_argument("--compound-pace", default=None,
-                        help="runs/compound_pace/races.csv: measured compound pace and wear from earlier "
-                             "races replace the default compound assumptions")
+    parser.add_argument("--compound-pace", default="runs/compound_pace/races.csv",
+                        help="measured compound pace and wear (scripts/compound_pace_study.py); the figures "
+                             "from races before each target replace the generic compound assumptions")
+    parser.add_argument("--generic-compounds", action="store_true",
+                        help="ignore --compound-pace and use the generic compound assumptions")
     parser.add_argument("--from-results", action="store_true",
                         help="re-score the stored configurations.csv and drivers.csv in --out without simulating")
     args = parser.parse_args()
@@ -117,7 +119,7 @@ def main() -> None:
     measured = pd.read_csv(args.race_pace)
     measured["_order"] = race_order(measured["race_id"])
     compounds = None
-    if args.compound_pace:
+    if args.compound_pace and not args.generic_compounds:
         compounds = pd.read_csv(args.compound_pace)
         compounds["_order"] = race_order(compounds["race_id"])
     seasons = sorted(set(args.seasons) | {min(args.seasons) - 1})

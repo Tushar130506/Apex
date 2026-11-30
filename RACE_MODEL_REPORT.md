@@ -22,7 +22,8 @@ the earlier winner classifier and is kept only for history.
 | Forecast after qualifying filled missing practice and qualifying times with training medians | Fixed | Inputs the whole field lacks are left out of that forecast; winner log loss 1.134 vs 1.421 in a masked backtest (see Forecasts). |
 | Strategy simulator never checked against real races | Done | 54 dry races 2024-2026 against the real strategies; tuned on 2024, tested on 2025-2026 (see Strategy simulator). |
 | No check for over- or underfitting | Done | 12 alternatives to the published settings (simpler and more complex, two neural networks and a neural blend), each refitted before every race: none is measurably better out of sample (see Over- and underfitting). |
-| Strategy simulator ignored stint limits (Qatar) | Fixed | Pirelli's maximum laps per set are enforced; Qatar 2026 goes from a wrong one-stop to the two stops every team made, and the 2025-2026 stop-count score from 67.6% to 71.4%. |
+| Strategy simulator ignored stint limits (Qatar) | Fixed | Pirelli's maximum laps per set are enforced; Qatar 2026 goes from a wrong one-stop to the two stops every team made, and the 2025-2026 stop-count score from 67.6% to 71.4% (with the generic compound figures). |
+| Strategy simulator used guessed compound differences (soft 0.7 s/lap faster) | Fixed | Compound pace and wear measured in 75 dry races (soft 0.06 s/lap faster in races); compound choice 25% to 52%, first-stop timing 8.7 to 6.3 laps off, now measurably better than repeating last year. |
 | Evaluation on 10 races | Fixed | 133 races (2021-2026), every one predicted from earlier races only, with bootstrap intervals. |
 
 Not fixable from this repository: fuel load is estimated, there is no archive
@@ -201,23 +202,24 @@ gap largely because it barely fits the older races in that average.
 on one season (most stop counts right, ties broken by first-stop error, as
 in the main run) and scored on the other two. These columns count every
 simulated driver in those seasons, not only the 336 with a last-year
-baseline in the main table, so they are lower than its 71.4% and 60.4%.
+baseline in the main table.
 
 | Tuned on | Settings chosen | Accuracy on the tuning season | On the other seasons | Untuned, other seasons |
 |---|---|---:|---:|---:|
-| 2024 | wear x0.7, 3 s per stop | 64.6% | 66.0% | 55.6% |
-| 2025 | wear x1.4, 10 s per stop | 67.6% | 62.1% | 54.5% |
-| 2026 | wear x0.7, 3 s per stop | 73.4% | 63.1% | 56.5% |
+| 2024 | wear x2.0, 15 s per stop | 64.2% | 62.3% | 60.0% |
+| 2025 | wear x2.0, 15 s per stop | 62.2% | 63.4% | 62.1% |
+| 2026 | wear x1.4, 15 s per stop | 64.3% | 52.4% | 60.5% |
 
-Two of three seasons pick the same settings; 2025 picks heavier wear and a
-costlier stop (several pairs tie on 2025 stop counts). Every choice scores
-7 to 10 points above the untuned simulator on seasons it did not see. Tuned
-on 2026 the score drops from 73.4% to 63.1% out of season and tuned on 2025
-from 67.6% to 62.1% (some fit to the tuning season); tuned on 2024 it holds
-up.
-With only two settings fitted, the strategy tuning is not where overfitting
-risk lies; the simulator's limits (no traffic, no compound-specific wear)
-are underfitting, listed above.
+With measured compound pace the untuned simulator is already at 60-62%,
+and the tuning adds little: +2.3 and +1.3 points out of season when tuned
+on 2024 or 2025, and tuned on 2026 it is 8.1 points worse than not tuning.
+The grid is flat (on 2024 three pairs tie at 64.2%, separated only by
+first-stop error) and the chosen values sit at its edge. That is a tuning
+step fitting noise, mildly overfit; the main table keeps the protocol
+declared in advance (tune on 2024), and its tuned-minus-untuned gain on
+stop count is +3.0 points (-0.6 to +9.7), not established. (With the
+generic compound figures the same check gave 7 to 10 points: the tuning
+was then compensating for wrong compound figures.)
 
 ## Temperature features (tested, not adopted)
 
@@ -356,14 +358,19 @@ Protocol:
 
 - Each race uses earlier races only: the circuit's tyre wear and fuel-and-track
   gain from `runs/race_pace/races.csv` rows before it (shrunk towards the
-  all-track median), and the median pit-lane time at that circuit before it.
+  all-track median), the median pit-lane time at that circuit before it,
+  and each compound's pace and wear from `runs/compound_pace/races.csv`
+  rows before it (below).
 - Each driver starts on the tyre they really started on; the simulator
   searches one, two and three-stop plans (about 5,600 per start) and picks
   the lowest expected race time.
 - The simulator has no notion of track position, so two settings were tuned
   on the 19 dry races of 2024 only: a scale on tyre wear and a time cost per
-  stop beyond the pit lane (rejoining in traffic). Of 20 combinations, wear
-  x0.7 and 3 s per stop matched the most 2024 stop counts (64.6%).
+  stop beyond the pit lane (rejoining in traffic). Three of 20 pairs tie on
+  2024 stop counts (64.2%); the tie is broken by first-stop error, which
+  picks wear x2.0 and 15 s per stop (x1.4 with 0 or 3 s score 64.0% and
+  68.2% on the test, 6.8 and 6.4 laps off: the results below do not hinge
+  on the pick).
 - 2025 and 2026 are the test: 35 dry races simulated, 432 drivers. Methods
   are compared on the same 336 drivers in the 27 of those races held at a
   circuit raced the year before (the "repeat last year" baseline needs one);
@@ -375,71 +382,82 @@ Protocol:
   spread its lap times enough for the wet check to catch it. Pit-lane passes
   on the same tyres (Canada 2025) and drive-throughs are not stops.
 - Pirelli's maximum stint length is enforced where one applied (Qatar: 25
-  laps in 2025, 27 in 2026; `apex.strategy.regulations`). This was added
-  after the Qatar 2026 race exposed it (below), so it is a fix prompted by
-  a result, though it adds a published rule, not a fitted setting.
+  laps in 2025, 27 in 2026; `apex.strategy.regulations`).
 - Candidate plans are the simulator's own (a lap grid for one, two and three
   stops); rivals' real plans are not offered, so the answer cannot be copied
   from the race being scored.
-- Caveat on the order of work: the tuning step (two settings, fitted on 2024)
-  was added after a first, untuned run had already been scored on 2025-2026.
-  The test seasons were not used to pick the settings, but they did prompt
-  the decision to tune, so the held-out result is less clean than a protocol
-  fixed in advance.
+- Caveat on the order of work: three changes were made after earlier runs
+  had been scored on 2025-2026: the tuning step, the stint limits (prompted
+  by Qatar 2026) and the measured compound figures (prompted by the
+  simulator picking softs). None uses a test race's outcome to set a number
+  (the compound figures come only from races before each target), but the
+  test seasons prompted them, so the held-out result is less clean than a
+  protocol fixed in advance.
 
-| Method (test races) | Stop count right | 95% interval | Races matched | First-stop error (laps) |
-|---|---:|---|---:|---:|
-| Simulator, tuned on 2024 | 71.4% | 59.2 to 82.7 | 23 of 27 | 8.7 |
-| Always one stop | 58.9% | 42.7 to 74.3 | 18 of 27 | - |
-| Repeat last year at this circuit | 57.7% | 43.1 to 72.6 | 17 of 27 | 8.2 |
-| Simulator, untuned | 60.4% | 46.1 to 75.2 | 18 of 27 | 7.5 |
+**Compound pace measured from race laps** (`python scripts/compound_pace_study.py`,
+`apex.features.compound_pace`). OpenF1 stints give each lap its compound and
+the real age of its set; per race, lap time = driver + progress x lap +
+offset[compound] + wear[compound] x age, with MEDIUM as reference. Over 75
+dry races (2023-2026), medians:
+
+| | Pace vs MEDIUM | Wear (s per lap of age) | Races | Generic figures used before |
+|---|---:|---:|---:|---|
+| Soft | -0.06 s (10th-90th percentile -0.46 to +0.26) | 0.053 | 36 | -0.7 s, 0.054 |
+| Medium | 0 | 0.053 | 75 | 0, 0.033 |
+| Hard | +0.10 s (-0.26 to +0.57) | 0.045 | 69 | +0.5 s, 0.019 |
+
+In races the soft is barely faster than the medium and wears about as fast;
+the generic figures made it 0.7 s a lap faster, so the simulator picked it
+almost every time. Teams choose compounds, so these medians still carry
+selection (a soft run only in clean air looks better); the driver terms
+remove car pace, not those choices.
+
+| Method (test races) | Stop count right | 95% interval | Races matched | First stop, laps off | Compound at first stop right |
+|---|---:|---|---:|---:|---:|
+| Simulator, tuned on 2024 | 68.8% | 54.3 to 82.0 | 22 of 27 | 6.3 (5.2 to 7.5) | 52.4% (34.8 to 70.2) |
+| Simulator, untuned | 65.8% | 51.0 to 80.1 | 21 of 27 | 7.2 (5.9 to 8.6) | 45.2% (28.2 to 62.2) |
+| Repeat last year at this circuit | 57.7% | 43.1 to 72.6 | 17 of 27 | 8.2 (6.2 to 10.6) | 58.0% (43.5 to 71.3) |
+| Always one stop / always hard | 58.9% | 42.7 to 74.3 | 18 of 27 | - | 55.1% (38.8 to 70.2) |
+| *Before: tuned, generic compounds* | *71.4%* | *59.2 to 82.7* | *23 of 27* | *8.7* | *25.0%* |
 
 "Races matched" compares the most common stop count among each race's
-lead-lap finishers.
+lead-lap finishers. The last row is the same simulator with the generic
+compound figures (`runs/strategy_validation_generic_compounds/`).
 
-- The tuned simulator is ahead of both rules of thumb: +12.5 points against
-  "always one stop" (95% interval +0.9 to +25.1), +13.7 against "repeat
-  last year" (+1.6 to +28.8). The margin depends on one race: at Qatar 2025
-  the simulator knows the 25-lap stint limit and gets all 13 drivers' two
-  stops right, which the rules of thumb cannot. Without Qatar 2025 it is
-  +9.0 (-1.8 to +20.9) and +10.2 (-1.1 to +24.1), not established. Against
-  the untuned simulator the tuning adds +11.0 (-1.0 to +25.3).
-- It is not just a one-stop rule: it chose two stops for 142 of 432 test
-  drivers, and teams really did two stops or more for 188. It never chose
-  three or more, which 33 test drivers made.
-- Neither version is measurably better at placing the first stop than last
-  year's timing at the circuit (7.5 to 8.7 laps off, overlapping intervals),
-  and the tuning makes it slightly worse (8.7 tuned, 7.5 untuned): with a
-  cost per stop it stops later (median 3 laps after the real first stop,
-  against 2 untuned). Stop timing in a
-  real race follows safety cars, traffic and rivals' stops, none of which
-  this single-car simulator models.
-- Untuned, the simulator is no better than the rules of thumb (60.4%).
-- Both versions sometimes plan a stop at the end of lap 1 (5 races untuned,
-  6 tuned, out of 54), using it to meet the two-compound rule. Real teams do
-  not, because dropping to the back costs far more than the 3 s per stop the
-  tuning allows; a stop cost that depends on running position would be the
-  next improvement.
-
-- **Compounds:** the simulator prefers softs where teams ran mediums and
-  hards (Qatar 2025 and 2026 below). The circuit wear curves are measured
-  from lap times without compounds, so the compound differences come from
-  generic assumptions; per-compound wear from OpenF1 stints is the next
-  thing to fit.
+- **Stop timing is the established gain:** the tuned simulator's first stop
+  is 1.9 laps closer to the real one than repeating last year (95% interval
+  0.2 to 3.7) and 2.4 laps closer than with the generic compound figures
+  (0.9 to 3.9). Untuned it is 1.0 lap closer than last year (-0.5 to +2.6).
+- **Stop count:** ahead of the rules of thumb (+9.8 points against "always
+  one stop", -8.1 to +28.6; +11.0 against "repeat last year", -6.1 to
+  +28.8) but not established; against the generic-compound version -2.7
+  (-14.3 to +6.0), no measurable change. It chose two stops for 170 of 432
+  test drivers, teams did two or more for 188; it never chose three or
+  more, which 33 test drivers made.
+- **Compound choice:** measured figures took it from 25% to 52%, level with
+  "always hard" (-2.7 points, -18.2 to +11.2) and last year's most common
+  choice; not better than either.
+- **Stops at the end of lap 1** (planned to meet the two-compound rule,
+  which real teams avoid): 2 of 54 races in each version, down from 5 and 6.
+- **Qatar 2025:** the 25-lap limit forces two stops, which all 13 drivers
+  made and the simulator predicts; the rules of thumb miss it.
+- What is still missing: traffic and track position, rivals' stops, the
+  timing of safety cars (stops under one are cheap), and three-stop races.
 
 **Qatar 2026 (29 November, not in the table: the race-pace table ends
-before it).** All eight lead-lap finishers stopped twice, six of them
-under the lap-11 safety car, because of the 27-lap limit. Without the limit
-the simulator chose one stop for every driver (wrong); with it, two stops
-for every driver (right), first stop on lap 7 tuned and 13 untuned against
-a real lap 11, but on softs rather than the mediums and hards teams used
-(`python scripts/check_race_strategy.py --race-id 2026_22 --circuit losail`,
-stored in `runs/strategy_validation/race_checks/2026_22.csv`).
+before it).** All eight lead-lap finishers stopped twice, six of them under
+the lap-11 safety car, because of the 27-lap limit; six ran medium, hard,
+hard. With the limit and measured compounds the simulator chose medium,
+hard, hard for every driver, stopping on laps 21 and 39 (tuned; untuned 19
+and 39) against a real lap 11 driven by the safety car; without the limit
+it chose one stop (wrong). With the generic compounds it had chosen two
+stops on softs. (`python scripts/check_race_strategy.py --race-id 2026_22
+--circuit losail`, `runs/strategy_validation/race_checks/2026_22.csv`.)
 
 Files: `runs/strategy_validation/` (`drivers.csv` has every driver's real
 and simulated plan; `calibration_grid.csv` the 2024 tuning; `summary.json`
 the figures above). `--from-results` re-scores the stored results without
-simulating.
+simulating; `--generic-compounds` reproduces the earlier version.
 
 ## Forecasts
 

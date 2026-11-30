@@ -67,31 +67,41 @@ def calibration(metrics: dict, out: Path) -> None:
 
 
 def strategy(summary: dict, out: Path) -> None:
+    """Stop count (higher is better) and first-stop timing (lower is better) against baselines."""
     plt = _pyplot()
     test = summary["test"]
-    stops = test["stop_count_accuracy"]
-    rows = [
-        ("Simulator, tuned on 2024", stops["simulator_tuned"], SERIES[0]),
-        ("Always one stop", stops["always_one_stop"], TEXT_2),
-        ("Repeat last year at this circuit", stops["last_year_same_circuit"], TEXT_2),
-        ("Simulator, untuned", stops["simulator_untuned"], TEXT_2),
-    ][::-1]
-    fig, ax = plt.subplots(figsize=(6.4, 3.0), dpi=160, facecolor=SURFACE)
-    _style(ax)
-    ax.grid(False, axis="y")
-    labels = [name for name, _, _ in rows]
-    values = [100 * item["mean"] for _, item, _ in rows]
-    lows = [100 * (item["mean"] - item["ci95_low"]) for _, item, _ in rows]
-    highs = [100 * (item["ci95_high"] - item["mean"]) for _, item, _ in rows]
-    ax.barh(labels, values, color=[color for _, _, color in rows], height=0.55)
-    ax.errorbar(values, labels, xerr=[lows, highs], fmt="none", ecolor=TEXT, elinewidth=1, capsize=3)
-    for value, label in zip(values, labels):
-        ax.text(2, label, f"{value:.0f}%", va="center", ha="left", color=SURFACE, fontsize=9, fontweight="bold")
-    ax.set_xlim(0, 100)
-    ax.set_xlabel("Drivers whose number of pit stops was predicted (95% interval)", color=TEXT, fontsize=9)
-    ax.tick_params(axis="y", labelcolor=TEXT, labelsize=9, length=0)
-    ax.set_title(f"Pit-stop count, {stops['simulator_tuned']['races']} dry races 2025-2026 (held out)", color=TEXT,
-                 fontsize=11, loc="left")
+    stops, first = test["stop_count_accuracy"], test["first_stop_abs_error_laps"]
+    names = [("simulator_tuned", "Simulator, tuned on 2024"), ("simulator_untuned", "Simulator, untuned"),
+             ("last_year_same_circuit", "Repeat last year at this circuit"),
+             ("always_one_stop", "Always one stop")][::-1]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(8.4, 3.2), dpi=160, facecolor=SURFACE,
+                                       gridspec_kw={"width_ratios": [1.15, 1]}, sharey=True)
+    labels = [label for _, label in names]
+    for ax, data, scale, title, limit, unit in (
+        (left, stops, 100, "Stop count right (%)", 100, "%"),
+        (right, first, 1, "First stop, laps off (lower is better)", 12, ""),
+    ):
+        _style(ax)
+        ax.grid(False, axis="y")
+        for y, (key, _) in enumerate(names):
+            item = data.get(key)
+            if item is None:
+                continue
+            value = scale * item["mean"]
+            color = SERIES[0] if key == "simulator_tuned" else TEXT_2
+            ax.barh(y, value, color=color, height=0.55)
+            ax.errorbar(value, y, xerr=[[value - scale * item["ci95_low"]], [scale * item["ci95_high"] - value]],
+                        fmt="none", ecolor=TEXT, elinewidth=1, capsize=3)
+            ax.text(limit * 0.02, y, f"{value:.0f}{unit}" if unit else f"{value:.1f}", va="center", ha="left",
+                    color=SURFACE, fontsize=9, fontweight="bold")
+        ax.set_xlim(0, limit)
+        ax.set_title(title, color=TEXT, fontsize=9.5, loc="left")
+    left.set_yticks(range(len(labels)))
+    left.set_yticklabels(labels)
+    left.tick_params(axis="y", labelcolor=TEXT, labelsize=9, length=0)
+    right.tick_params(axis="y", length=0)
+    fig.suptitle(f"Pit strategy, {stops['simulator_tuned']['races']} dry races 2025-2026 (held out), "
+                 "95% intervals", color=TEXT, fontsize=11, x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(out, facecolor=SURFACE)
     plt.close(fig)

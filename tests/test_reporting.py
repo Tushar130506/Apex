@@ -69,5 +69,6 @@ def test_strategy_validation_reads_the_test_seasons():
     validation = reporting.strategy_validation()
     assert validation is not None and validation.races > 0 and validation.drivers > 0
     assert list(validation.methods["method"])[0] == "Simulator (tuned on 2024)"
-    assert validation.methods["stop_accuracy_pct"].between(0, 100).all()
+    assert validation.methods["stop_accuracy_pct"].dropna().between(0, 100).all()
+    assert validation.methods["compound_accuracy_pct"].dropna().between(0, 100).all()
     assert {"actual_plan", "tuned_plan"} <= set(validation.examples.columns)

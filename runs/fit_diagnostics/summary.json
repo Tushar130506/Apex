@@ -134,29 +134,29 @@
   "strategy_tuning": [
     {
       "tuning_season": 2024,
-      "wear_scale": 0.7,
-      "stop_cost_s": 3.0,
-      "tuning_accuracy": 0.6460176991150443,
-      "held_out_accuracy": 0.6597222222222222,
-      "held_out_untuned_accuracy": 0.5555555555555556,
+      "wear_scale": 2.0,
+      "stop_cost_s": 15.0,
+      "tuning_accuracy": 0.6415929203539823,
+      "held_out_accuracy": 0.6226851851851852,
+      "held_out_untuned_accuracy": 0.5995370370370371,
       "held_out_drivers": 432
     },
     {
       "tuning_season": 2025,
-      "wear_scale": 1.4,
-      "stop_cost_s": 10.0,
-      "tuning_accuracy": 0.6762589928057554,
-      "held_out_accuracy": 0.6210526315789474,
-      "held_out_untuned_accuracy": 0.5447368421052632,
+      "wear_scale": 2.0,
+      "stop_cost_s": 15.0,
+      "tuning_accuracy": 0.6223021582733813,
+      "held_out_accuracy": 0.6342105263157894,
+      "held_out_untuned_accuracy": 0.6210526315789474,
       "held_out_drivers": 380
     },
     {
       "tuning_season": 2026,
-      "wear_scale": 0.7,
-      "stop_cost_s": 3.0,
-      "tuning_accuracy": 0.7337662337662337,
-      "held_out_accuracy": 0.6309523809523809,
-      "held_out_untuned_accuracy": 0.5654761904761905,
+      "wear_scale": 1.4,
+      "stop_cost_s": 15.0,
+      "tuning_accuracy": 0.6428571428571429,
+      "held_out_accuracy": 0.5238095238095238,
+      "held_out_untuned_accuracy": 0.6051587301587301,
       "held_out_drivers": 504
     }
   ],

@@ -185,6 +185,7 @@ STRATEGY_METHODS = {
     "simulator_untuned": "Simulator (untuned)",
     "last_year_same_circuit": "Repeat last year at this circuit",
     "always_one_stop": "Always one stop",
+    "always_hard": "Always hard at the first stop",
 }
 
 
@@ -200,14 +201,17 @@ def strategy_validation(runs: Path = RUNS) -> StrategyValidation | None:
         return None
     rows = []
     for key, label in STRATEGY_METHODS.items():
-        stops = test["stop_count_accuracy"].get(key)
+        stops = test["stop_count_accuracy"].get(key, {})
         first = test["first_stop_abs_error_laps"].get(key, {})
-        if stops is None:
+        compound = test.get("first_stop_compound_accuracy", {}).get(key, {})
+        if not stops and not compound:
             continue
         rows.append({
             "method": label,
-            "stop_accuracy_pct": 100 * stops["mean"],
-            "stop_accuracy_range": f"{100 * stops['ci95_low']:.0f} to {100 * stops['ci95_high']:.0f}",
+            "stop_accuracy_pct": 100 * stops["mean"] if stops else None,
+            "stop_accuracy_range": (f"{100 * stops['ci95_low']:.0f} to {100 * stops['ci95_high']:.0f}"
+                                    if stops else ""),
+            "compound_accuracy_pct": 100 * compound["mean"] if compound else None,
             "first_stop_error_laps": first.get("mean"),
             "first_stop_error_range": (f"{first['ci95_low']:.1f} to {first['ci95_high']:.1f}" if first else ""),
         })

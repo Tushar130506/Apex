@@ -1,9 +1,9 @@
 race_id,driver,start_compound,actual_stops,actual_first_stop,actual_plan,stint_limit,pit_loss_s,pace_model,tuned_limit_stops,tuned_limit_plan,untuned_limit_stops,untuned_limit_plan,tuned_no_limit_stops,tuned_no_limit_plan,untuned_no_limit_stops,untuned_no_limit_plan
-2026_22,ANT,MEDIUM,2,11,L11 HARD / L35 HARD,27,28.54,race_pace:losail:4races_before,2,L7 SOFT / L33 SOFT,2,L13 SOFT / L35 SOFT,1,L23 SOFT,1,L27 SOFT
-2026_22,HAD,MEDIUM,2,11,L11 HARD / L31 HARD,27,28.54,race_pace:losail:4races_before,2,L7 SOFT / L33 SOFT,2,L13 SOFT / L35 SOFT,1,L23 SOFT,1,L27 SOFT
-2026_22,HAM,MEDIUM,2,16,L16 HARD / L37 HARD,27,28.54,race_pace:losail:4races_before,2,L7 SOFT / L33 SOFT,2,L13 SOFT / L35 SOFT,1,L23 SOFT,1,L27 SOFT
-2026_22,LEC,MEDIUM,2,15,L15 HARD / L30 HARD,27,28.54,race_pace:losail:4races_before,2,L7 SOFT / L33 SOFT,2,L13 SOFT / L35 SOFT,1,L23 SOFT,1,L27 SOFT
-2026_22,NOR,MEDIUM,2,11,L11 HARD / L38 MEDIUM,27,28.54,race_pace:losail:4races_before,2,L7 SOFT / L33 SOFT,2,L13 SOFT / L35 SOFT,1,L23 SOFT,1,L27 SOFT
-2026_22,PIA,MEDIUM,2,11,L11 HARD / L33 MEDIUM,27,28.54,race_pace:losail:4races_before,2,L7 SOFT / L33 SOFT,2,L13 SOFT / L35 SOFT,1,L23 SOFT,1,L27 SOFT
-2026_22,RUS,MEDIUM,2,11,L11 HARD / L34 HARD,27,28.54,race_pace:losail:4races_before,2,L7 SOFT / L33 SOFT,2,L13 SOFT / L35 SOFT,1,L23 SOFT,1,L27 SOFT
-2026_22,VER,MEDIUM,2,11,L11 HARD / L31 HARD,27,28.54,race_pace:losail:4races_before,2,L7 SOFT / L33 SOFT,2,L13 SOFT / L35 SOFT,1,L23 SOFT,1,L27 SOFT
+2026_22,ANT,MEDIUM,2,11,L11 HARD / L35 HARD,27,28.54,race_pace:losail:4races_before+compounds:75races_before,2,L21 HARD / L39 HARD,2,L19 HARD / L39 HARD,1,L29 SOFT,1,L29 HARD
+2026_22,HAD,MEDIUM,2,11,L11 HARD / L31 HARD,27,28.54,race_pace:losail:4races_before+compounds:75races_before,2,L21 HARD / L39 HARD,2,L19 HARD / L39 HARD,1,L29 SOFT,1,L29 HARD
+2026_22,HAM,MEDIUM,2,16,L16 HARD / L37 HARD,27,28.54,race_pace:losail:4races_before+compounds:75races_before,2,L21 HARD / L39 HARD,2,L19 HARD / L39 HARD,1,L29 SOFT,1,L29 HARD
+2026_22,LEC,MEDIUM,2,15,L15 HARD / L30 HARD,27,28.54,race_pace:losail:4races_before+compounds:75races_before,2,L21 HARD / L39 HARD,2,L19 HARD / L39 HARD,1,L29 SOFT,1,L29 HARD
+2026_22,NOR,MEDIUM,2,11,L11 HARD / L38 MEDIUM,27,28.54,race_pace:losail:4races_before+compounds:75races_before,2,L21 HARD / L39 HARD,2,L19 HARD / L39 HARD,1,L29 SOFT,1,L29 HARD
+2026_22,PIA,MEDIUM,2,11,L11 HARD / L33 MEDIUM,27,28.54,race_pace:losail:4races_before+compounds:75races_before,2,L21 HARD / L39 HARD,2,L19 HARD / L39 HARD,1,L29 SOFT,1,L29 HARD
+2026_22,RUS,MEDIUM,2,11,L11 HARD / L34 HARD,27,28.54,race_pace:losail:4races_before+compounds:75races_before,2,L21 HARD / L39 HARD,2,L19 HARD / L39 HARD,1,L29 SOFT,1,L29 HARD
+2026_22,VER,MEDIUM,2,11,L11 HARD / L31 HARD,27,28.54,race_pace:losail:4races_before+compounds:75races_before,2,L21 HARD / L39 HARD,2,L19 HARD / L39 HARD,1,L29 SOFT,1,L29 HARD

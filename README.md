@@ -39,29 +39,30 @@ Each point groups forecasts by predicted probability and shows how often
 those drivers actually won (or finished on the podium); points on the dashed
 line mean the probabilities can be taken at face value.
 
-**Pit strategy: the simulator against the stops teams really made, 27 dry races 2025-2026 (tuned on 2024 only)**
+**Pit strategy: the simulator against what teams really did, 27 dry races 2025-2026 (tuned on 2024 only)**
 
-| | Stop count right (336 drivers) | Races matched |
-|---|---:|---:|
-| Simulator, tuned on 2024 | **71.4%** | **23 of 27** |
-| Always one stop | 58.9% | 18 of 27 |
-| Repeat last year at this circuit | 57.7% | 17 of 27 |
-| Simulator, untuned | 60.4% | 18 of 27 |
+| | Stop count right | First stop, laps off | Compound at first stop right |
+|---|---:|---:|---:|
+| Simulator, tuned on 2024 | **68.8%** | **6.3** | 52.4% |
+| Simulator, untuned | 65.8% | 7.2 | 45.2% |
+| Repeat last year at this circuit | 57.7% | 8.2 | 58.0% |
+| Always one stop / always hard | 58.9% | - | 55.1% |
 
-![Pit-stop count against baselines](docs/figures/strategy_validation.png)
+![Pit-stop count and timing against baselines](docs/figures/strategy_validation.png)
 
-Each race is simulated from earlier races only (tyre wear, fuel-and-track
-gain and pit-lane time at that circuit before it), starting each driver on
-the tyre they really started on. Two settings the simulator cannot know (a
-scale on tyre wear and a time cost per stop for rejoining in traffic) were
-tuned on 2024 and then frozen; Pirelli's stint limits (Qatar) are enforced.
-The tuned simulator leads both rules of thumb (+12.5 points against "always
-one stop", 95% interval +0.9 to +25.1), but that margin rests on Qatar 2025,
-where it knows the 25-lap limit and the rules of thumb do not; without that
-race the lead is +9.0 (-1.8 to +20.9), not established. It never predicts
-three or more stops (33 test drivers made them), and it is not measurably
-better at placing the first stop than repeating last year's timing at the
-circuit (8.7 against 8.2 laps off).
+Each race is simulated from earlier races only: tyre wear, fuel-and-track
+gain and pit-lane time at that circuit, and each compound's pace and wear
+measured from earlier races' laps (OpenF1 stints joined to official lap
+times); each driver starts on the tyre they really started on, and
+Pirelli's stint limits (Qatar) are enforced. Two settings the simulator
+cannot know (a scale on tyre wear and a time cost per stop for rejoining in
+traffic) were tuned on 2024 and frozen. The one established gain is stop
+timing: 1.9 laps closer to the real first stop than repeating last year
+(95% interval 0.2 to 3.7). The lead on stop count (+9.8 points over "always
+one stop", -8.1 to +28.6) is not established, and on compound choice it
+only matches "always hard". Measuring compound pace (soft is 0.06 s a lap
+faster than medium in races, not the 0.7 s assumed before) took compound
+choice from 25% to 52% and timing from 8.7 to 6.3 laps off.
 
 **Over- and underfitting: 13 model variants, each refitted before every race**
 
@@ -76,7 +77,11 @@ network, which reaches 0.06 on its training races and 2.06 on the next). No
 variant is measurably better than the published settings; the best, the
 published blend with a small neural network mixed in at one third, is 0.011
 lower with an interval that includes zero, so the network is not used. This
-check was run after the settings were fixed, as a test of them.
+check was run after the settings were fixed, as a test of them. The same
+check on the strategy simulator's two tuned settings, holding out one season
+at a time, shows they add little once compound pace is measured (+1 to +2
+points out of season, -8 when tuned on 2026): that tuning step is fitting
+noise, and the report says so.
 
 Details, protocol and limits: [`RACE_MODEL_REPORT.md`](RACE_MODEL_REPORT.md).
 
@@ -90,7 +95,7 @@ Details, protocol and limits: [`RACE_MODEL_REPORT.md`](RACE_MODEL_REPORT.md).
 | Model checks | Regularisation, tree size, training window, down-weighting of old races and a neural-network alternative checked against the published settings by next-race loss in walk-forward, not by fit to past races (`scripts/fit_diagnostics.py`); none is measurably better. |
 | Calibration | A temperature fitted on earlier out-of-sample races only, separately for the win and for the places behind it. |
 | Season | Monte-Carlo of the remaining races and sprints with countback tie-breaks and title status. |
-| Strategy | Lap-by-lap Monte Carlo with common random numbers across plans: compound offsets, wear curves per circuit (shrunk towards the all-track median), fuel and track gain, pit loss, safety-car hazard, race-specific stint limits (Qatar); recommendation with confidence and sensitivity checks. |
+| Strategy | Lap-by-lap Monte Carlo with common random numbers across plans: compound pace and wear measured from earlier races, wear curves per circuit (shrunk towards the all-track median), fuel and track gain, pit loss, safety-car hazard, race-specific stint limits (Qatar); recommendation with confidence and sensitivity checks. |
 
 Rejected ideas are recorded too: track temperature, team race pace and
 circuit-layout features were tested the same way and did not improve the
@@ -120,10 +125,10 @@ repository with `streamlit_dashboard.py` as the main file; it installs
 - The top pick only matches the pole-sitter; the gain is in probabilities.
 - No practice pace for races after the committed feature table (it needs an
   F1TV account), no pre-race weather forecasts, no live timing feed.
-- The strategy simulator models one car: no traffic, rivals' stops or
-  position-dependent stop cost, so it predicts how many stops better than
-  when, never predicts three or more, and sometimes plans an unrealistic stop
-  at the end of lap 1.
+- The strategy simulator models one car: no traffic, rivals' stops,
+  safety-car timing or position-dependent stop cost. It never predicts three
+  or more stops, its stop-count lead over simple rules is not established,
+  and its compound choice is no better than "always hard".
 - Fuel mass is estimated, not measured.
 - The aero module (CFD run sheets and a drag/downforce surrogate) is
   experimental: it has no CFD results yet and its lap-time estimate uses a
@@ -397,6 +402,7 @@ The optional strategy API uses the pace model fitted by that run.
 | `apex.strategy` | Parametric pace model and pit-strategy simulator |
 | `apex.strategy.validation`, `apex.ingestion.openf1` | Real strategies from OpenF1 tyre stints; the simulator checked against them |
 | `apex.strategy.regulations` | Pirelli stint limits per race (Qatar 2025: 25 laps, 2026: 27) |
+| `apex.features.compound_pace` | Each compound's race pace and wear from OpenF1 stints and official lap times |
 | `apex.models.race_monte_carlo`, `apex.models.safety_hazard` | Lap-level race simulation and safety-car hazard |
 | `apex.models.replay` | Leakage-safe lap-by-lap replay of a finished race |
 | `apex.ingestion.live_timing` | Live event contract; no feed is connected |
