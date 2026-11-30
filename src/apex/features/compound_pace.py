@@ -34,7 +34,10 @@ def add_compounds(cleaned: pd.DataFrame, stint_table: pd.DataFrame) -> pd.DataFr
     """Compound and real tyre age for each lap of ``clean_race_laps`` output.
 
     Laps outside every OpenF1 stint of their driver get no compound and are
-    marked invalid. ``tyre_age`` is replaced by the set's real age.
+    marked invalid, and so are all laps of a driver whose pit stops in the
+    timing data do not each have an OpenF1 stint starting within a lap (the
+    two sources disagree on when the tyres changed; Miami 2025 has several).
+    ``tyre_age`` is replaced by the set's real age.
     """
     frame = cleaned.copy()
     frame["compound"] = pd.NA
@@ -52,7 +55,16 @@ def add_compounds(cleaned: pd.DataFrame, stint_table: pd.DataFrame) -> pd.DataFr
             frame.loc[index, "compound"] = str(stint.compound)
             frame.loc[index, "set_age"] = start_age + lap_no[inside] - stint.lap_start
     frame["tyre_age"] = frame["set_age"]
-    frame["valid"] = frame["valid"] & frame["compound"].isin(DRY) & frame["set_age"].notna()
+    frame["stints_agree"] = True
+    for driver, rows in frame.groupby("driver").groups.items():
+        out_laps = sorted(frame.loc[rows].groupby("stint_id")["lap_no"].min())[1:]
+        own = stint_table[stint_table["driver"].eq(driver)].dropna(subset=["lap_start"])
+        starts = sorted(int(start) for start in own["lap_start"])[1:]
+        # Every pit stop in the timing data needs an OpenF1 stint starting within a lap of it.
+        if any(min((abs(start - lap) for start in starts), default=99) > 1 for lap in out_laps):
+            frame.loc[rows, "stints_agree"] = False
+    frame["valid"] = (frame["valid"] & frame["compound"].isin(DRY) & frame["set_age"].notna()
+                      & frame["stints_agree"])
     return frame
 
 
@@ -83,7 +95,14 @@ def fit_compound_pace(laps: pd.DataFrame) -> dict:
         names.append(f"deg_{compound}")
     beta = _solve(np.column_stack(columns), clean["lap_time_s"].to_numpy(float))
     coef = dict(zip(names, beta))
-    result = {"clean_laps": int(len(clean)), "progress_s_per_lap": float(coef["progress"])}
+    first_stops = laps[laps["stint_id"].eq(1)].groupby("driver")["lap_no"].min() if "stint_id" in laps else pd.Series()
+    result = {"clean_laps": int(len(clean)), "progress_s_per_lap": float(coef["progress"]),
+              # Spread of first-stop laps: small when the field stops together (e.g. under a safety
+              # car), which leaves progress and wear poorly separated in that race.
+              "first_stop_iqr_laps": float(first_stops.quantile(0.75) - first_stops.quantile(0.25))
+              if len(first_stops) >= 4 else float("nan"),
+              "drivers_dropped_stint_mismatch": int((~laps.drop_duplicates("driver")["stints_agree"]).sum())
+              if "stints_agree" in laps else 0}
     for compound in DRY:
         result[f"laps_{compound}"] = int(counts.loc[compound, "laps"]) if compound in counts.index else 0
         result[f"offset_{compound}"] = 0.0 if compound == "MEDIUM" else coef.get(f"offset_{compound}", np.nan)

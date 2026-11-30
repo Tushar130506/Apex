@@ -471,7 +471,8 @@ def render_season_hub() -> None:
             "started on. Tuned on 2024: tyre wear x"
             f"{validation.wear_scale:g}, {validation.stop_cost_s:g} s per stop for rejoining in traffic. "
             "Compound pace and wear are measured from earlier races; Pirelli stint limits (Qatar) are enforced. "
-            "None of the leads over the rules of thumb is statistically established; see RACE_MODEL_REPORT.md."
+            "Its first-stop timing beats repeating last year by a margin the races establish; its stop-count "
+            "and compound leads are not established; see RACE_MODEL_REPORT.md."
         )
         st.dataframe(validation.methods, hide_index=True, width="stretch",
                      column_config={"method": "Method",

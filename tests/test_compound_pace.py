@@ -74,3 +74,16 @@ def test_with_compounds_replaces_offsets_and_floors_wear():
     assert pace.deg["SOFT"] == pytest.approx(ParametricPace().deg["MEDIUM"] + 0.01)
     assert pace.deg["HARD"] == 0.0
     assert "compounds" in pace.fit_provenance
+
+
+def test_driver_whose_sources_disagree_on_the_stop_is_left_out():
+    laps, pits, stints = _race()
+    # OpenF1 says D03 changed tyres 6 laps after the timing data's pit stop.
+    row = stints.index[(stints["driver"] == "D03") & (stints["stint"] == 2)][0]
+    stints.loc[row, "lap_start"] += 6
+    stints.loc[stints.index[(stints["driver"] == "D03") & (stints["stint"] == 1)][0], "lap_end"] += 6
+    tagged = add_compounds(clean_race_laps(laps, pits), stints)
+    assert not tagged.loc[tagged["driver"] == "D03", "valid"].any()
+    assert tagged.loc[tagged["driver"] == "D04", "valid"].any()
+    result = fit_compound_pace(tagged)
+    assert result["drivers_dropped_stint_mismatch"] == 1 and result["first_stop_iqr_laps"] > 0

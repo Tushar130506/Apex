@@ -391,8 +391,19 @@ Protocol:
   by Qatar 2026) and the measured compound figures (prompted by the
   simulator picking softs). None uses a test race's outcome to set a number
   (the compound figures come only from races before each target), but the
-  test seasons prompted them, so the held-out result is less clean than a
-  protocol fixed in advance.
+  test seasons prompted them. The measured compounds were made the default
+  after both versions had been scored on 2025-2026, although the new default
+  is slightly worse on the earlier headline (stop count, not significantly);
+  the compound-choice metric was added in the same change it improves; and
+  the first-stop timing gain is the best of four variants compared on the
+  test seasons, with the tuned pair behind it picked by a tie-break. The
+  hand-set constants of the compound measurement (40 laps and 3 drivers per
+  compound, shrinkage weight n/(n+2), medians, wear as a difference to
+  medium) were fixed when the module was written, before any run with it,
+  and not changed after. The case for the default rests on prior grounds:
+  a measurement from earlier races replaces an unsupported 0.7 s guess, and
+  the test results are consistent with it. Read the held-out figures as
+  suggestive, not settled.
 
 **Compound pace measured from race laps** (`python scripts/compound_pace_study.py`,
 `apex.features.compound_pace`). OpenF1 stints give each lap its compound and
@@ -408,7 +419,15 @@ dry races (2023-2026), medians:
 
 In races the soft is barely faster than the medium and wears about as fast;
 the generic figures made it 0.7 s a lap faster, so the simulator picked it
-almost every time. Teams choose compounds, so these medians still carry
+almost every time. The simulator uses only the soft and hard figures
+relative to medium (pace, and wear as a difference); the medium wear level
+still comes from each circuit's race-pace curve, which averages over the
+compounds used. Laps of a driver whose pit stops in the official timing do
+not each match an OpenF1 tyre change within a lap are left out (23 drivers
+in 8 races, 14 of them at Miami 2025). Races where the field stopped
+together (for example under a safety car) separate progress and wear
+poorly; their spread of first-stop laps is in `first_stop_iqr_laps`, and
+the medians damp them. Teams choose compounds, so these medians still carry
 selection (a soft run only in clean air looks better); the driver terms
 remove car pace, not those choices.
 
