@@ -43,7 +43,7 @@ line mean the probabilities can be taken at face value.
 
 | | Stop count right | First stop, laps off | Compound at first stop right |
 |---|---:|---:|---:|
-| Simulator, tuned on 2024 | **68.8%** | **6.3** | 52.4% |
+| Simulator, tuned on 2024 | **68.8%** | **6.3** | 53.6% |
 | Simulator, untuned | 65.8% | 7.2 | 45.2% |
 | Repeat last year at this circuit | 57.7% | 8.2 | 58.0% |
 | Always one stop / always hard | 58.9% | - | 55.1% |
@@ -60,9 +60,12 @@ traffic) were tuned on 2024 and frozen. The one established gain is stop
 timing: 1.9 laps closer to the real first stop than repeating last year
 (95% interval 0.2 to 3.7). The lead on stop count (+9.8 points over "always
 one stop", -8.1 to +28.6) is not established, and on compound choice it
-only matches "always hard". Measuring compound pace (soft is 0.06 s a lap
-faster than medium in races, not the 0.7 s assumed before) took compound
-choice from 25% to 52% and timing from 8.7 to 6.3 laps off.
+is no better than "always hard". Measuring compound pace (soft is 0.09 s a
+lap faster than medium in races, not the 0.7 s assumed before) brought the
+first stop 2.4 laps closer to the real one (95% interval 0.9 to 3.9) and
+compound choice from 25% to 54% (+28.6 points, -2.0 to +55.6: not
+established). These changes were made after earlier versions had been
+scored on the test seasons; the report sets out that caveat.
 
 **Over- and underfitting: 13 model variants, each refitted before every race**
 
