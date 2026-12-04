@@ -17,7 +17,9 @@ time cost per stop beyond the pit lane (rejoining in traffic). The other
 seasons are the test. Compared with two baselines on the same drivers:
 always one stop, and repeat what lead-lap finishers did at the same circuit
 the year before. Writes runs/strategy_validation/{drivers.csv,
-configurations.csv,calibration_grid.csv,races.csv,summary.json}.
+configurations.csv,calibration_grid.csv,races.csv,plan_times.csv,summary.json};
+plan_times.csv holds each driver's best expected time at one, two and three
+stops for every wear scale (scripts/strategy_choice.py uses it).
 """
 from __future__ import annotations
 
@@ -40,6 +42,7 @@ from apex.ingestion.openf1 import race_sessions, stints
 from apex.strategy.pace_model import ParametricPace
 from apex.strategy.race_simulator import Assumptions
 from apex.strategy.regulations import max_stint_laps
+from apex.strategy.choice_model import STOP_COUNTS
 from apex.strategy.validation import (
     actual_plans,
     best_plan,
@@ -141,7 +144,7 @@ def main() -> None:
         except ValueError:
             return None
 
-    driver_rows, race_rows, config_rows, skipped = [], [], [], {}
+    driver_rows, race_rows, config_rows, time_rows, skipped = [], [], [], [], {}
     targets = measured[measured["season"].isin(args.seasons)].sort_values("_order")
     for _, target in targets.iterrows():
         race_id, circuit = target["race_id"], target["circuit"]
@@ -189,8 +192,11 @@ def main() -> None:
         # Baseline: what lead-lap finishers did at this circuit last time.
         previous = load(same_circuit["race_id"].iloc[-1]) if not same_circuit.empty else None
         previous_stops = previous_first_fraction = previous_compound = None
+        previous_shares = {count: None for count in STOP_COUNTS}
         if previous is not None and not previous["wet"] and previous["plans"]:
             previous_stops = Counter(plan.n_stops for plan in previous["plans"]).most_common(1)[0][0]
+            counted = Counter(min(plan.n_stops, STOP_COUNTS[-1]) for plan in previous["plans"])
+            previous_shares = {count: counted[count] for count in STOP_COUNTS}
             fitted = [plan.stops[0][1] for plan in previous["plans"] if plan.stops]
             previous_compound = Counter(fitted).most_common(1)[0][0] if fitted else None
             firsts = [plan.first_stop / previous["total_laps"] for plan in previous["plans"] if plan.first_stop]
@@ -223,6 +229,7 @@ def main() -> None:
                 "last_year_first_compound": previous_compound,
                 "pit_loss_s": pit_loss,
                 "pace_model": pace.fit_provenance,
+                **{f"last_year_drivers_{count}_stops": previous_shares[count] for count in STOP_COUNTS},
             }
             for scale in args.wear_scales:
                 means = means_by[(key, scale)]
@@ -236,6 +243,12 @@ def main() -> None:
                         "sim_first_stop": best.stops[0][0] if best.stops else None,
                         "sim_plan": " / ".join(f"L{lap} {compound}" for lap, compound in best.stops),
                     })
+                # Best expected time at each stop count, for the stop-count choice model.
+                time_row = {"race_id": race_id, "season": row["season"], "driver": plan.driver, "wear_scale": scale}
+                for count in STOP_COUNTS:
+                    times = [value for option, value in means.items() if len(option.stops) == count]
+                    time_row[f"time_{count}_stops"] = min(times) if times else None
+                time_rows.append(time_row)
             driver_rows.append(row)
         race_rows.append({
             "race_id": race_id, "circuit": circuit, "total_laps": total, "drivers": len(data["plans"]),
@@ -247,6 +260,7 @@ def main() -> None:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(race_rows).to_csv(out / "races.csv", index=False)
+    pd.DataFrame(time_rows).to_csv(out / "plan_times.csv", index=False, float_format="%.3f")
     finish(pd.DataFrame(driver_rows), pd.DataFrame(config_rows), skipped, args.calibration_seasons, out)
 
 
