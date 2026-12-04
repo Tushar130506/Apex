@@ -128,10 +128,14 @@ did not help, so it was not added.
 ### Championship checkpoints
 
 `python scripts/walk_forward_championship.py` forecasts the title before every
-race of 2023-2026 (89 checkpoints) using only earlier races. The eventual
-champion was the favourite at 82% of checkpoints, with a mean probability of
-79% (70% with 19+ races left, 91% with six or fewer). Four seasons is a small
-sample, three of them with a dominant champion.
+race of 2023-2026 (89 checkpoints) using only earlier races; rounds on the
+calendar that the feature table does not reach yet (2026 rounds 20-23) are
+simulated too. Only finished seasons are scored: 2023-2025, 70 checkpoints.
+The eventual champion was the favourite at 83% of them, with a mean
+probability of 80% (74% with 19+ races left, 88% with six or fewer). Three
+seasons is a small sample, and 2023 had a dominant champion. (An earlier
+version also scored 2026 against the points leader after round 19, as if
+the season had ended there: 82% and 79% over 89 checkpoints.)
 
 ## Over- and underfitting
 
