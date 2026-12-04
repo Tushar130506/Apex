@@ -513,9 +513,12 @@ forecasting one.
   more times). Every method fitted on 2024 over-predicts two stops.
 - Expanding window (each season fitted on all earlier ones): the full logit
   is best in 2025 (log loss 0.843 against 0.855 for the single answer) and
-  second in 2026 (0.686 against 0.658 for the last-year logit). Fitted on
-  2026 alone it scores 0.934 on the other seasons, worse than the single
-  answer (0.806): with 107 drivers the fit is unstable.
+  third in 2026 (0.686 against 0.658 for the last-year logit and 0.683 for
+  last year's shares). Leaving one season out (2024, where the simulator's
+  settings were tuned, is never scored): fitted on 2025 alone it scores
+  0.699 on 2026 against 0.807 for the single answer; fitted on 2026 alone
+  it scores 0.971 on 2025, worse than the single answer (0.852): with 107
+  drivers the fit is unstable.
 - Not adopted as the published recommendation; the published simulator
   still returns one plan. Files: `runs/strategy_choice/` (`predictions.csv`
   per driver, `summary.json`), `python scripts/strategy_choice.py`.

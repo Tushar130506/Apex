@@ -24,8 +24,9 @@ For the logits the simulator's wear scale is chosen by calibration
 likelihood. Scores: log loss, ranked probability score (RPS) and accuracy of
 the most likely count, each with a 95% interval from resampling races.
 Also: an expanding window (each test season fitted on all seasons before it)
-and leave-one-season-out fits. Writes runs/strategy_choice/{predictions.csv,
-summary.json}.
+and leave-one-season-out fits (never scored on the seasons the simulator's
+settings were tuned on, where its single answer is in-sample). Writes
+runs/strategy_choice/{predictions.csv,summary.json}.
 """
 from __future__ import annotations
 
@@ -65,6 +66,16 @@ def load(strategy_dir: Path) -> tuple[pd.DataFrame, dict[float, np.ndarray]]:
             raise ValueError(f"drivers without plan times at wear scale {scale}")
         gaps[float(scale)] = time_gaps(joined[columns].to_numpy(float))
     return drivers, gaps
+
+
+def tuning_seasons(strategy_dir: Path, default: list[int]) -> list[int]:
+    """Seasons the simulator's wear scale and stop cost were tuned on (its summary.json)."""
+    path = strategy_dir / "summary.json"
+    if path.exists():
+        found = json.loads(path.read_text(encoding="utf-8")).get("calibration_seasons")
+        if found:
+            return [int(season) for season in found]
+    return list(default)
 
 
 def base_rate(outcome: np.ndarray) -> np.ndarray:
@@ -177,6 +188,27 @@ def paired(a: np.ndarray, b: np.ndarray, y: np.ndarray, groups: np.ndarray) -> d
     return out
 
 
+def leave_one_season_out(methods: list[Method], y: np.ndarray, seasons: np.ndarray,
+                         tuned_seasons: list[int]) -> dict:
+    """Fit on one season, score the others: log loss per method.
+
+    The seasons the simulator's settings were tuned on are never scored: the
+    tuned single answer is in-sample there.
+    """
+    loso = {}
+    for season in sorted(set(seasons)):
+        fit_rows = np.flatnonzero(seasons == season)
+        score_rows = np.flatnonzero((seasons != season) & ~np.isin(seasons, tuned_seasons))
+        if not len(score_rows):
+            continue
+        loso[str(season)] = {method.name: float(log_loss(method.fit(fit_rows).predict(score_rows),
+                                                         y[score_rows]).mean())
+                             for method in methods}
+        loso[str(season)]["scored_seasons"] = sorted(int(value) for value in set(seasons[score_rows]))
+        loso[str(season)]["drivers"] = int(len(score_rows))
+    return loso
+
+
 def describe_state(method: Method) -> dict:
     state = method.state
     if method.name.startswith("logit"):
@@ -197,6 +229,7 @@ def main() -> None:
     args = parser.parse_args()
 
     drivers, gaps = load(Path(args.strategy))
+    tuned_seasons = tuning_seasons(Path(args.strategy), args.calibration_seasons)
     data = {
         "y": outcome_index(drivers["actual_stops"]),
         "counts": drivers[[f"last_year_drivers_{count}_stops" for count in STOP_COUNTS]].to_numpy(float),
@@ -235,13 +268,8 @@ def main() -> None:
             expanding[str(season)][method.name] = float(log_loss(probs, y[score_rows]).mean())
         expanding[str(season)]["drivers"] = int(len(score_rows))
 
-    # Leave one season out: fit on one season, score the others.
-    loso = {}
-    for season in sorted(set(seasons)):
-        fit_rows, score_rows = np.flatnonzero(seasons == season), np.flatnonzero(seasons != season)
-        loso[str(season)] = {method.name: float(log_loss(method.fit(fit_rows).predict(score_rows),
-                                                         y[score_rows]).mean())
-                             for method in methods if method.name in (full, best_baseline, "base rate")}
+    loso = leave_one_season_out([method for method in methods if method.name in (full, best_baseline, "base rate")],
+                                y, seasons, tuned_seasons)
 
     observed = np.bincount(y[test], minlength=K) / len(test)
     reliability = {name: {"predicted_share": [float(v) for v in probs_by[name].mean(axis=0)],

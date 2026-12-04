@@ -231,17 +231,30 @@
     "2024": {
       "base rate": 0.9448415510174051,
       "simulator, tuned single answer": 0.8457820030182274,
-      "logit, simulator times + last year": 0.807977829526469
+      "logit, simulator times + last year": 0.807977829526469,
+      "scored_seasons": [
+        2025,
+        2026
+      ],
+      "drivers": 336
     },
     "2025": {
-      "base rate": 0.8419692093583445,
-      "simulator, tuned single answer": 0.7586002481659735,
-      "logit, simulator times + last year": 0.7563907329007991
+      "base rate": 0.8259461221596663,
+      "simulator, tuned single answer": 0.8067414449673793,
+      "logit, simulator times + last year": 0.6987163138231937,
+      "scored_seasons": [
+        2026
+      ],
+      "drivers": 107
     },
     "2026": {
-      "base rate": 0.9692904338151451,
-      "simulator, tuned single answer": 0.8062937888903923,
-      "logit, simulator times + last year": 0.9339257760201584
+      "base rate": 0.9640437328011301,
+      "simulator, tuned single answer": 0.8524177408072998,
+      "logit, simulator times + last year": 0.9709784624441825,
+      "scored_seasons": [
+        2025
+      ],
+      "drivers": 229
     }
   },
   "reliability_test": {
