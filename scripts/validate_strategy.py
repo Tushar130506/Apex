@@ -103,6 +103,9 @@ def main() -> None:
                              "from races before each target replace the generic compound assumptions")
     parser.add_argument("--generic-compounds", action="store_true",
                         help="ignore --compound-pace and use the generic compound assumptions")
+    parser.add_argument("--context-seasons", type=int, nargs="+", default=None,
+                        help="also load these seasons' OpenF1 sessions (for last year's race); lets one "
+                             "season be run on its own with the same baselines as a multi-season run")
     parser.add_argument("--from-results", action="store_true",
                         help="re-score the stored configurations.csv and drivers.csv in --out without simulating")
     args = parser.parse_args()
@@ -125,7 +128,7 @@ def main() -> None:
     if args.compound_pace and not args.generic_compounds:
         compounds = pd.read_csv(args.compound_pace)
         compounds["_order"] = race_order(compounds["race_id"])
-    seasons = sorted(set(args.seasons) | {min(args.seasons) - 1})
+    seasons = sorted(set(args.seasons) | {min(args.seasons) - 1} | set(args.context_seasons or []))
     sessions: dict[str, int] = {}
     for season in seasons:
         sessions.update(match_sessions(races(f"{season}"), race_sessions(season)))
