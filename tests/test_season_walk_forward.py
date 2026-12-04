@@ -50,3 +50,46 @@ def test_checkpoint_ignores_results_of_simulated_races():
     _, first = expanding_season_predictions(base, **kwargs)
     _, second = expanding_season_predictions(flipped, **kwargs)
     pd.testing.assert_frame_equal(first, second)
+
+
+def _load_championship_script():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "walk_forward_championship.py"
+    spec = importlib.util.spec_from_file_location("walk_forward_championship", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_checkpoints_simulate_calendar_rounds_missing_from_the_table():
+    # The table stops after 2025_3, but the calendar has five rounds: every
+    # checkpoint must simulate the rounds still to come, not just the table's.
+    calendar = pd.DataFrame({"race_id": [f"2025_{race}" for race in range(1, 6)]})
+    _, checkpoints = expanding_season_predictions(
+        _fixture(),
+        seed_seasons=[2018],
+        forecast_seasons=[2025],
+        championship_simulations=200,
+        calendar=calendar,
+    )
+    assert checkpoints.groupby("before_race_id", sort=False)["remaining_races"].first().tolist() == [5, 4, 3]
+    assert checkpoints.groupby("before_race_id")["win_probability"].sum().tolist() == pytest.approx([1.0] * 3)
+    # Before 2025_3 A leads 50-36 with three rounds left: not yet decided.
+    last = checkpoints[checkpoints["before_race_id"].eq("2025_3")].set_index("driver")
+    assert last.loc["A", "title_status"] == "contender"
+    assert last.loc["B", "title_status"] == "contender"
+
+
+def test_checkpoint_scores_skip_a_season_the_table_has_not_finished():
+    module = _load_championship_script()
+    data = _fixture()
+    _, checkpoints = expanding_season_predictions(
+        data, seed_seasons=[2018], forecast_seasons=[2025], championship_simulations=200
+    )
+    finished = pd.DataFrame({"race_id": [f"2025_{race}" for race in range(1, 4)]})
+    assert module.checkpoint_scores(checkpoints, data, finished)["checkpoints"] == 3
+    # Two more rounds on the calendar: the table's points leader is not yet the champion.
+    unfinished = pd.DataFrame({"race_id": [f"2025_{race}" for race in range(1, 6)]})
+    assert module.checkpoint_scores(checkpoints, data, unfinished) == {"checkpoints": 0}

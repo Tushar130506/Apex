@@ -18,6 +18,7 @@ def expanding_season_predictions(
     championship_simulations: int = 2000,
     calibration_races: int = 40,
     seed: int = 0,
+    calendar: pd.DataFrame | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Predict each race after the seed seasons and the title race before it.
 
@@ -26,6 +27,11 @@ def expanding_season_predictions(
     that race and every later round of the season. The checkpoint never sees
     the pace, grid or result of any race it simulates; only the calendar
     (race ids and circuits) and the entry list of the upcoming round are used.
+
+    ``calendar`` (``race_id`` and optionally ``track``) lists every scheduled
+    round. Rounds of a season that the table does not reach yet are still
+    simulated, so a checkpoint in an unfinished season covers the whole
+    season, not just the rounds that have been run.
     """
     required = {"race_id", "driver", "team", "finish_position"}
     missing = required - set(data.columns)
@@ -55,6 +61,13 @@ def expanding_season_predictions(
     predictions = scored[scored["_order"].isin(targets)].copy()
     predictions["prediction_order"] = predictions["_order"].rank(method="dense").astype(int)
 
+    scheduled = pd.DataFrame(columns=["race_id", "track"])
+    if calendar is not None and not calendar.empty:
+        scheduled = calendar.assign(_order=race_order(calendar["race_id"]))
+        scheduled = scheduled[~scheduled["race_id"].isin(set(table["race_id"]))]
+        if "track" not in scheduled:
+            scheduled["track"] = None
+
     history = form_history(features, warmup, seed=seed) if warmup else []
     checkpoints: list[pd.DataFrame] = []
     for number, target_order in enumerate(targets, start=1):
@@ -64,6 +77,11 @@ def expanding_season_predictions(
         remaining = later[["race_id", "track"]].drop_duplicates("race_id") if "track" in later else (
             later[["race_id"]].drop_duplicates()
         )
+        if len(scheduled):
+            unrun = scheduled[scheduled["_order"].gt(target_order) & scheduled["_order"].floordiv(100).eq(season)]
+            remaining = pd.concat(
+                [remaining, unrun.sort_values("_order")[["race_id", "track"]]], ignore_index=True
+            )
         roster = later[later["_order"].eq(target_order)][["driver", "team"]]
         outlook = season_outlook(
             known,
