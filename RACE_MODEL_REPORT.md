@@ -23,7 +23,7 @@ the earlier winner classifier and is kept only for history.
 | Strategy simulator never checked against real races | Done | 54 dry races 2024-2026 against the real strategies; tuned on 2024, tested on 2025-2026 (see Strategy simulator). |
 | No check for over- or underfitting | Done | 12 alternatives to the published settings (simpler and more complex, two neural networks and a neural blend), each refitted before every race: none is measurably better out of sample (see Over- and underfitting). |
 | Strategy simulator ignored stint limits (Qatar) | Fixed | Pirelli's maximum laps per set are enforced; Qatar 2026 goes from a wrong one-stop to the two stops every team made, and the 2025-2026 stop-count score from 67.6% to 71.4% (with the generic compound figures). |
-| Strategy simulator used guessed compound differences (soft 0.7 s/lap faster) | Fixed | Compound pace and wear measured in 75 dry races (soft 0.09 s/lap faster in races); first stop 2.4 laps closer to the real one (0.9 to 3.9) and measurably closer than repeating last year; compound choice 25% to 54%, not established; stop count no measurable change. |
+| Strategy simulator used guessed compound differences (soft 0.7 s/lap faster) | Fixed | Compound pace and wear measured in 76 dry races (soft 0.09 s/lap faster in races); first stop 2.4 laps closer to the real one (0.9 to 3.9) and measurably closer than repeating last year; compound choice 25% to 54%, not established; stop count no measurable change. |
 | Evaluation on 10 races | Fixed | 133 races (2021-2026), every one predicted from earlier races only, with bootstrap intervals. |
 
 Not fixable from this repository: fuel load is estimated, there is no archive
@@ -250,7 +250,7 @@ with `python scripts/compare_features.py --set temperature`.
 
 ## Fuel, track and tyre wear from race lap times
 
-Measured for 134 races (2021 to 2026 round 21; Belgium 2021 had no racing
+Measured for 135 races (2021 to 2026 round 22; Belgium 2021 had no racing
 laps) from official lap times and pit stops (`scripts/race_pace_study.py`,
 Jolpica API, no account). Per race, clean laps are fitted with one pace per
 driver, a term for each lap run (fuel burn and the track gaining grip, which
@@ -259,7 +259,7 @@ while the lap count keeps rising, which separates the two. Pit, first,
 safety-car and traffic laps are dropped. Output: `runs/race_pace/races.csv`,
 `circuits.csv` and `teams.csv`.
 
-- **Fuel and track:** laps get 0.057 s faster per lap (median of the 126 dry
+- **Fuel and track:** laps get 0.057 s faster per lap (median of the 127 dry
   races; 10th-90th percentile 0.036 to 0.084). The strategy model's built-in
   assumption, 0.032 s/kg at 1.6 kg/lap = 0.051 s/lap, is consistent.
 - **Tyre wear:** a 20-lap-old tyre is 0.9 s slower than a new one (median),
@@ -271,12 +271,12 @@ safety-car and traffic laps are dropped. Output: `runs/race_pace/races.csv`,
   2021, Monaco 2022, Singapore 2022, Canada 2024, Australia 2025, Silverstone
   2025 and Brazil 2026, plus Monaco 2024 (dry; its red-flag restart and slow
   tyre-saving laps spread the times).
-- **Wear that looks negative** (14 of 126 dry races, among them Canada and
+- **Wear that looks negative** (14 of 127 dry races, among them Canada and
   Las Vegas 2026) means laps got faster with tyre age beyond the lap-count
   term: graining clearing or the track rubbering in, not wear. The strategy
   model turns such a curve into no wear rather than tyres improving.
-- **Qatar** varies too much to rely on: four races range from -1.2 s (2024,
-  many stops and safety cars) to +0.7 s, and 2025 had a 25-lap stint limit.
+- **Qatar** varies too much to rely on: five races range from -1.2 s (2024,
+  many stops and safety cars) to +1.5 s (2026), and 2025 had a 25-lap stint limit.
 
 **Out-of-sample check** (`python scripts/benchmark_race_pace.py`, 95 dry
 races at circuits measured before, each predicted from earlier races only):
@@ -314,8 +314,8 @@ scripts/track_layout_study.py`, `runs/track_layout/study.json`).
 | Does layout predict... | Layout error | Other circuits' median | Verdict |
 |---|---:|---:|---|
 | Fuel-and-track gain (s/lap) | 0.012 | 0.016 | helps (interval -0.008 to -0.002) |
-| Tyre wear at 20 laps (s) | 0.79 | 0.72 | no; worse |
-| Pit stops per driver (red-flag pit-lane waits excluded) | 0.54 | 0.56 | no measurable gain |
+| Tyre wear at 20 laps (s) | 0.78 | 0.72 | no; not better (interval -0.002 to +0.115) |
+| Pit stops per driver (red-flag pit-lane waits excluded) | 0.53 | 0.56 | no measurable gain |
 | Safety-car laps per race | 3.5 | 3.0 | no; worse |
 | How closely the finish follows the grid | 0.172 | 0.166 | no measurable gain |
 
@@ -412,14 +412,14 @@ Protocol:
 **Compound pace measured from race laps** (`python scripts/compound_pace_study.py`,
 `apex.features.compound_pace`). OpenF1 stints give each lap its compound and
 the real age of its set; per race, lap time = driver + progress x lap +
-offset[compound] + wear[compound] x age, with MEDIUM as reference. Over 75
+offset[compound] + wear[compound] x age, with MEDIUM as reference. Over 76
 dry races (2023-2026), medians:
 
 | | Pace vs MEDIUM | Wear (s per lap of age) | Races | Generic figures used before |
 |---|---:|---:|---:|---|
 | Soft | -0.09 s (10th-90th percentile -0.47 to +0.24) | 0.057 | 36 | -0.7 s, 0.054 |
-| Medium | 0 | 0.056 | 75 | 0, 0.033 |
-| Hard | +0.09 s (-0.22 to +0.53) | 0.045 | 69 | +0.5 s, 0.019 |
+| Medium | 0 | 0.056 | 76 | 0, 0.033 |
+| Hard | +0.09 s (-0.21 to +0.52) | 0.045 | 70 | +0.5 s, 0.019 |
 
 In races the soft is barely faster than the medium and wears about as fast;
 the generic figures made it 0.7 s a lap faster, so the simulator picked it
@@ -468,8 +468,9 @@ compound figures (`runs/strategy_validation_generic_compounds/`).
 - What is still missing: traffic and track position, rivals' stops, the
   timing of safety cars (stops under one are cheap), and three-stop races.
 
-**Qatar 2026 (29 November, not in the table: the race-pace table ends
-before it).** All eight lead-lap finishers stopped twice, six of them under
+**Qatar 2026 (29 November, not among the validated races: the validation
+was run before it was in the race-pace table, and each target sees only
+earlier races, so adding it changes none of those results).** All eight lead-lap finishers stopped twice, six of them under
 the lap-11 safety car, because of the 27-lap limit; six ran medium, hard,
 hard. With the limit and measured compounds the simulator chose two stops
 for every driver (right), on laps 19 and 39 against a real lap 11 driven

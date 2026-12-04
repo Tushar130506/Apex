@@ -1,46 +1,46 @@
 {
   "tyre_wear_20_laps_s": {
-    "races": 126,
+    "races": 127,
     "circuits": 30,
-    "layout_mae": 0.7884775506983522,
-    "median_mae": 0.7189730158730159,
-    "difference_per_circuit": 0.06129329050149748,
+    "layout_mae": 0.7842947244332,
+    "median_mae": 0.7182661417322834,
+    "difference_per_circuit": 0.05609764181823615,
     "ci95": [
-      0.0023989541572977174,
-      0.12123185938131165
+      -0.0016789551737364603,
+      0.11516682671044864
     ],
     "share_of_circuits_better": 0.4,
     "verdict": "no measurable gain",
     "spearman_with_circuit_mean": {
-      "length_km": 0.10234731401634442,
-      "corners": -0.09553939262475829,
-      "slow_corners": -0.08282470569725082,
-      "corners_per_km": -0.13483146150848854,
-      "turning_deg_per_km": 0.07497219132369298,
-      "cornering_share": 0.07897664071190211,
-      "straight_share": -0.0033370411568409346,
-      "longest_straight_m": 0.2387096774193548
+      "length_km": 0.08899766436203861,
+      "corners": -0.08673079614162454,
+      "slow_corners": -0.06364187195265594,
+      "corners_per_km": -0.11925687024513176,
+      "turning_deg_per_km": 0.08876529477196884,
+      "cornering_share": 0.1003337041156841,
+      "straight_share": -0.005561735261401557,
+      "longest_straight_m": 0.24849833147942155
     },
     "ridge_coefficient_per_sd": {
-      "length_km": 0.147094827149008,
-      "corners": 0.02186225509712651,
-      "slow_corners": -0.15769965764363741,
-      "corners_per_km": -0.07180699457383535,
-      "turning_deg_per_km": 0.1496592235538054,
-      "cornering_share": 0.2594486942520972,
-      "straight_share": 0.16780853159254813,
-      "longest_straight_m": 0.05275665463430186
+      "length_km": 0.14627488864224278,
+      "corners": 0.020314373075078312,
+      "slow_corners": -0.14894446091693928,
+      "corners_per_km": -0.07450449103198434,
+      "turning_deg_per_km": 0.13606269158722004,
+      "cornering_share": 0.27081464345285766,
+      "straight_share": 0.16578264556821112,
+      "longest_straight_m": 0.05384030456511095
     }
   },
   "fuel_track_gain_s_per_lap": {
-    "races": 126,
+    "races": 127,
     "circuits": 30,
-    "layout_mae": 0.011608871917209575,
-    "median_mae": 0.016223015873015875,
-    "difference_per_circuit": -0.00484032821993036,
+    "layout_mae": 0.011555373356878104,
+    "median_mae": 0.016104330708661418,
+    "difference_per_circuit": -0.004753971631468281,
     "ci95": [
-      -0.007674542818040379,
-      -0.002141919436268643
+      -0.007554173305598665,
+      -0.0020851811163210233
     ],
     "share_of_circuits_better": 0.7,
     "verdict": "helps",
@@ -55,80 +55,80 @@
       "longest_straight_m": -0.2489432703003337
     },
     "ridge_coefficient_per_sd": {
-      "length_km": -0.011067878643876261,
-      "corners": -0.003867719721651308,
-      "slow_corners": -0.004144332559578238,
-      "corners_per_km": 0.005081486056938753,
-      "turning_deg_per_km": 0.00388924880879164,
-      "cornering_share": -0.005720928992390942,
-      "straight_share": 0.002476128240735158,
-      "longest_straight_m": 0.0001257137853663544
+      "length_km": -0.011037338187590411,
+      "corners": -0.0038732376627067127,
+      "slow_corners": -0.0040072895803769226,
+      "corners_per_km": 0.005018464502420104,
+      "turning_deg_per_km": 0.0036716626529005943,
+      "cornering_share": -0.005521605953822949,
+      "straight_share": 0.0024379729882616223,
+      "longest_straight_m": 0.00015017296724778787
     }
   },
   "pit_stops_per_driver": {
-    "races": 126,
+    "races": 127,
     "circuits": 30,
-    "layout_mae": 0.5359301178282995,
-    "median_mae": 0.563957870938558,
-    "difference_per_circuit": -0.007959036146685522,
+    "layout_mae": 0.5330198502708602,
+    "median_mae": 0.5644273796622595,
+    "difference_per_circuit": -0.010386945895232296,
     "ci95": [
-      -0.09489015765434655,
-      0.08851578673814196
+      -0.09302025545117523,
+      0.08134083505821857
     ],
     "share_of_circuits_better": 0.5666666666666667,
     "verdict": "no measurable gain",
     "spearman_with_circuit_mean": {
-      "length_km": -0.36466792972345324,
-      "corners": -0.09079630221076321,
-      "slow_corners": -0.009027215879809355,
-      "corners_per_km": 0.15196351189818097,
-      "turning_deg_per_km": 0.2560622914349277,
-      "cornering_share": 0.30634037819799775,
-      "straight_share": -0.06918798665183537,
-      "longest_straight_m": -0.09365962180200223
+      "length_km": -0.3697852954242705,
+      "corners": -0.09712042276275666,
+      "slow_corners": -0.013089463025723563,
+      "corners_per_km": 0.15218600605908605,
+      "turning_deg_per_km": 0.2609566184649611,
+      "cornering_share": 0.3067853170189099,
+      "straight_share": -0.07230255839822024,
+      "longest_straight_m": -0.09988876529477196
     },
     "ridge_coefficient_per_sd": {
-      "length_km": -0.11742987149354292,
-      "corners": -0.1003331680715932,
-      "slow_corners": 0.0018414646496976907,
-      "corners_per_km": -0.08494468250833452,
-      "turning_deg_per_km": -0.06991727261658481,
-      "cornering_share": 0.4508257167174663,
-      "straight_share": 0.21407305707880792,
-      "longest_straight_m": -0.13389776505744366
+      "length_km": -0.11620634149605538,
+      "corners": -0.09750576191815293,
+      "slow_corners": 0.0026483808538061214,
+      "corners_per_km": -0.09022828599069195,
+      "turning_deg_per_km": -0.06731127873141302,
+      "cornering_share": 0.4544551173884458,
+      "straight_share": 0.21917633685665316,
+      "longest_straight_m": -0.13680126911520965
     }
   },
   "safety_car_laps": {
-    "races": 134,
+    "races": 135,
     "circuits": 30,
-    "layout_mae": 3.5285698688466827,
-    "median_mae": 2.9737802600389824,
-    "difference_per_circuit": 0.5683763848713909,
+    "layout_mae": 3.5162834841986403,
+    "median_mae": 2.9684033696176804,
+    "difference_per_circuit": 0.559434069947286,
     "ci95": [
-      0.22071199783168324,
-      0.9560311573683071
+      0.21118905646357372,
+      0.9465279132567301
     ],
     "share_of_circuits_better": 0.26666666666666666,
     "verdict": "no measurable gain",
     "spearman_with_circuit_mean": {
-      "length_km": -0.10056736072910365,
-      "corners": 0.0009034457931419223,
-      "slow_corners": -0.10449002380879327,
-      "corners_per_km": 0.05161864532998241,
-      "turning_deg_per_km": 0.06295884315906564,
-      "cornering_share": 0.11991101223581756,
-      "straight_share": -0.20444938820912126,
-      "longest_straight_m": -0.2525027808676307
+      "length_km": -0.10546223226901578,
+      "corners": 0.002710337379425767,
+      "slow_corners": -0.10200753944184571,
+      "corners_per_km": 0.058738458478945495,
+      "turning_deg_per_km": 0.06785317018909899,
+      "cornering_share": 0.11101223581757509,
+      "straight_share": -0.19243604004449388,
+      "longest_straight_m": -0.260511679644049
     },
     "ridge_coefficient_per_sd": {
-      "length_km": 0.40498278790388637,
-      "corners": -0.5840276546477153,
-      "slow_corners": -0.14224993164826746,
-      "corners_per_km": 0.85224953240468,
-      "turning_deg_per_km": 0.27366965527199527,
-      "cornering_share": 0.06350207390510838,
-      "straight_share": -0.14805946677129564,
-      "longest_straight_m": -0.9953227636592559
+      "length_km": 0.40645422065677284,
+      "corners": -0.5779389442700295,
+      "slow_corners": -0.1761822422379993,
+      "corners_per_km": 0.8629664355321657,
+      "turning_deg_per_km": 0.32381875287889733,
+      "cornering_share": 0.018100169334798837,
+      "straight_share": -0.1388967369188504,
+      "longest_straight_m": -1.0000940240680976
     }
   },
   "grid_finish_spearman": {

@@ -1349,3 +1349,14 @@ race_id,team,pace_gap_pct,deg_rel_s_per_lap,clean_laps,mixed_conditions
 2026_21,Racing Bulls,0.1432,-0.0598,57,False
 2026_21,Red Bull Racing,-0.4132,-0.0139,82,False
 2026_21,Williams,0.0000,0.0185,42,False
+2026_22,Alpine,0.1665,-0.0205,100,False
+2026_22,Aston Martin,1.6750,0.0561,49,False
+2026_22,Audi,0.0000,-0.0122,101,False
+2026_22,Cadillac,2.6045,0.0938,95,False
+2026_22,Ferrari,-1.2550,-0.0021,102,False
+2026_22,Haas F1 Team,0.4791,0.0133,100,False
+2026_22,McLaren,-1.3822,0.0084,104,False
+2026_22,Mercedes,-1.8505,0.0543,104,False
+2026_22,Racing Bulls,-0.0939,-0.0014,50,False
+2026_22,Red Bull Racing,-1.3990,0.0000,104,False
+2026_22,Williams,0.9563,-0.0086,100,False
