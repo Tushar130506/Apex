@@ -215,3 +215,42 @@ def test_api_rejects_an_unmeetable_stint_limit():
     body = dict(lap=1, total_laps=57, compound="MEDIUM", tyre_age=0, fuel_kg=91, base_pace=88, n_samples=200,
                 max_stint_laps=10)
     assert TestClient(app).post("/strategy", json=body).status_code == 422
+
+
+def test_degradation_sensitivity_scales_the_assumed_wear(monkeypatch):
+    # "degradation x1.3" must mean 1.3 times the assumed wear, not wear scale 1.3:
+    # with a wear scale of 2.0 the old code ran the "x1.3" case on milder wear.
+    import apex.strategy.race_simulator as simulator
+    seen = {}
+    original = simulator.evaluate
+
+    def spy(st, pace, a, *args, **kwargs):
+        seen.setdefault(a.deg_mult_scale, 0)
+        seen[a.deg_mult_scale] += 1
+        return original(st, pace, a, *args, **kwargs)
+
+    monkeypatch.setattr(simulator, "evaluate", spy)
+    st = RaceState(30, 57, "MEDIUM", 10, 40.0, 90.0, compounds_used=("HARD",))
+    simulator.recommend(st, ParametricPace(), Assumptions(deg_mult_scale=2.0), n=200)
+    assert sorted(seen) == pytest.approx([1.4, 2.0, 2.6])
+
+
+def test_stops_needed_counts_a_set_already_over_the_limit_as_pitting_now():
+    # A set already past the limit may still come off at the end of this lap
+    # (recovery rule), so it covers one lap, not a share of the limit.
+    from apex.strategy.race_simulator import stops_needed
+    a = Assumptions(max_stint_laps=25)
+    st = RaceState(1, 76, "MEDIUM", 30, 100.0, 90.0)
+    legal = Strategy(((1, "HARD"), (26, "MEDIUM"), (51, "HARD")))
+    assert is_legal(legal, st, a)
+    assert stops_needed(st, a) == 3
+    assert any(len(plan.stops) == 3 for plan in candidates(st, a, step=5))
+    # Within the limit the count is unchanged.
+    assert stops_needed(RaceState(1, 57, "MEDIUM", 0, 90.0, 90.0), a) == 2
+    assert stops_needed(RaceState(1, 50, "MEDIUM", 0, 80.0, 90.0), a) == 1
+    assert stops_needed(RaceState(30, 57, "MEDIUM", 24, 40.0, 90.0), a) == 2
+    assert stops_needed(RaceState(57, 57, "MEDIUM", 10, 2.0, 90.0), a) == 0
+    # At the limit: pit now, then 25 laps on one set.
+    st = RaceState(32, 57, "MEDIUM", 25, 40.0, 90.0)
+    assert is_legal(Strategy(((32, "HARD"),)), st, a)
+    assert stops_needed(st, a) == 1

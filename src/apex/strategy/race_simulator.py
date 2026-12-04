@@ -101,11 +101,19 @@ MAX_SEARCH_STOPS = 3   # largest stop count the full grid search will enumerate
 
 
 def stops_needed(st: RaceState, a: Assumptions) -> int:
-    """Fewest stops that can keep every set within the stint limit (0 without one)."""
+    """Fewest stops that can keep every set within the stint limit (0 without one).
+
+    The set on the car can run until it reaches the limit; one already at or
+    past it covers this lap only (it comes off at the end of it, see
+    :func:`is_legal`).
+    """
     if a.max_stint_laps is None:
         return 0
-    remaining = st.total_laps - st.lap + 1 + st.tyre_age
-    return max(0, -(-remaining // a.max_stint_laps) - 1)
+    laps = st.total_laps - st.lap + 1
+    first = max(a.max_stint_laps - st.tyre_age, 1)
+    if laps <= first:
+        return 0
+    return -(-(laps - first) // a.max_stint_laps)
 
 
 def candidates(st: RaceState, a: Assumptions = Assumptions(), step: int = 3, max_stops: int = 2,
@@ -240,8 +248,8 @@ def recommend(st: RaceState, pace: ParametricPace, a: Assumptions = Assumptions(
     flips = {}
     for name, a2 in {"pit_loss +3s": replace(a, pit_loss_mean=a.pit_loss_mean + 3),
                      "pit_loss -3s": replace(a, pit_loss_mean=a.pit_loss_mean - 3),
-                     "degradation x1.3": replace(a, deg_mult_scale=1.3),
-                     "degradation x0.7": replace(a, deg_mult_scale=0.7),
+                     "degradation x1.3": replace(a, deg_mult_scale=a.deg_mult_scale * 1.3),
+                     "degradation x0.7": replace(a, deg_mult_scale=a.deg_mult_scale * 0.7),
                      "no safety car": replace(a, sc_prob_per_race_remaining=0.0, sc_hazard_by_lap=())}.items():
         t2, _ = evaluate(st, pace, a2, max(500, n // 4), seed)
         flips[name] = t2.iloc[0].strategy
