@@ -172,3 +172,23 @@ def test_old_race_only_manifest_keys_are_read_as_race(tmp_path):
     manifest = module.load_manifest(path)
     assert list(manifest) == ["2025|Monaco Grand Prix|Race"]
     assert manifest["2025|Monaco Grand Prix|Race"]["session"] == "Race"
+
+
+def test_running_at_the_flag_is_not_classified_when_the_classification_says_so():
+    # Stroll, Australia 2026: still running at the end ("Lapped") but too far behind
+    # to be classified; the official classification gives "R", as Jolpica does.
+    results = pd.DataFrame({
+        "Abbreviation": ["RUS", "STR"],
+        "TeamName": ["Mercedes", "Aston Martin"],
+        "Position": [1.0, 17.0],
+        "ClassifiedPosition": ["1", "R"],
+        "GridPosition": [1.0, 22.0],
+        "Status": ["Finished", "Lapped"],
+        "Points": [25.0, 0.0],
+    })
+    rows = pd.DataFrame(result_rows(results, 2026, 1, "Australian Grand Prix"))
+    assert rows["classified"].tolist() == [True, False]
+    assert rows["running_at_finish"].tolist() == [True, True]
+    # Without a classification column, running at the flag is the best evidence there is.
+    rows = pd.DataFrame(result_rows(results.drop(columns="ClassifiedPosition"), 2026, 1, "Australian Grand Prix"))
+    assert rows["classified"].tolist() == [True, True]

@@ -11,6 +11,7 @@ import pandas as pd
 from apex.models.points import points_for_position
 
 SESSION_NAMES = {"race": "Race", "sprint": "Sprint"}
+UNKNOWN_CLASSIFICATION = {"", "nan", "NaN", "None", "<NA>"}
 
 
 def session_has_run(event: pd.Series, session_name: str, now: pd.Timestamp | None = None) -> bool:
@@ -59,11 +60,17 @@ def result_rows(
     rows = []
     for _, row in results.iterrows():
         position = pd.to_numeric(row.get("Position"), errors="coerce")
-        classified_position = pd.to_numeric(row.get("ClassifiedPosition"), errors="coerce")
+        classified_text = str(row.get("ClassifiedPosition", "")).strip()
         status = str(row.get("Status", ""))
         disqualified = "disqual" in status.lower()
         running = status.startswith(("Finished", "Lapped", "+"))
-        classified = running or pd.notna(classified_position)
+        # The official classification decides: a car still running at the flag
+        # but too far behind is not classified ("R", Stroll in Australia 2026).
+        # Only without one is running at the flag taken as classified.
+        if classified_text in UNKNOWN_CLASSIFICATION:
+            classified = running
+        else:
+            classified = bool(pd.notna(pd.to_numeric(classified_text, errors="coerce")))
         points = points_for_position(
             position, event_type=event_type, classified=classified, disqualified=disqualified,
             season=year,
