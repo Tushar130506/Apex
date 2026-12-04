@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from apex.models.plackett_luce import sample_orders
-from apex.models.points import GRAND_PRIX_POINTS, derive_points, sprint_scale
+from apex.models.points import GRAND_PRIX_POINTS, derive_points, fastest_lap_point, sprint_scale
 
 RACE_POINTS = GRAND_PRIX_POINTS
 MISSING_TEAM_LABELS = {"", "None", "nan"}
@@ -340,9 +340,14 @@ def forecast_championship(
         int(str(race_id)[:4]) for race_id in completed["race_id"]
     }
     best_sprint = max((sprint_scale(season) for season in seasons), key=lambda scale: scale[0], default=sprint_scale(None))
-    driver_gain = projected_races * RACE_POINTS[0] + bound_sprints * best_sprint[0]
+    # Seasons that paid a fastest-lap point let one entrant add it to each race.
+    fastest_laps = sum(
+        fastest_lap_point(int(str(race_id)[:4])) for race_id in future["race_id"].unique()
+    )
+    driver_gain = projected_races * RACE_POINTS[0] + fastest_laps + bound_sprints * best_sprint[0]
     team_gain = (
         projected_races * (RACE_POINTS[0] + RACE_POINTS[1])
+        + fastest_laps
         + bound_sprints * (best_sprint[0] + best_sprint[1])
     )
     driver_ranks = countback_ranks(driver_points, driver_counts)

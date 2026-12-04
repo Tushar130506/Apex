@@ -41,6 +41,16 @@ def _shortened_race_points(fraction: float | None, season: int | None) -> list[f
     raise AssertionError("unreachable")
 
 
+# Seasons whose Grand Prix paid one point for the fastest lap (to a top-ten
+# finisher). Official points include it; positions alone cannot.
+FASTEST_LAP_POINT_SEASONS = range(2019, 2025)
+
+
+def fastest_lap_point(season: int | None) -> int:
+    """The most a fastest lap could add to one Grand Prix result."""
+    return 1 if season in FASTEST_LAP_POINT_SEASONS else 0
+
+
 def sprint_scale(season: int | None) -> tuple[int, ...]:
     """Sprint points for a season: 3-2-1 in 2021, 8 down to 1 since."""
     return SPRINT_POINTS_2021 if season == 2021 else SPRINT_POINTS

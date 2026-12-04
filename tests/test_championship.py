@@ -153,4 +153,27 @@ def test_2021_sprints_are_simulated_and_bounded_on_the_3_2_1_scale():
     extra = with_sprint.driver["expected_final_points"].sum() - without.driver["expected_final_points"].sum()
     assert extra == pytest.approx(6.0)
     gain = with_sprint.driver.set_index("driver")
-    assert (gain["max_possible_points"] - gain["current_points"]).eq(25 + 3).all()
+    # Win (25), fastest lap (1, paid 2019-2024) and a 2021 sprint win (3).
+    assert (gain["max_possible_points"] - gain["current_points"]).eq(25 + 1 + 3).all()
+
+
+def test_fastest_lap_point_keeps_a_title_open_in_seasons_that_paid_it():
+    # 2024 paid one point for the fastest lap (top ten finishers): B, 26
+    # behind with one round left, can still draw level by winning with the
+    # fastest lap, so B is not eliminated. 2025 dropped the point.
+    def forecast(season):
+        completed = pd.DataFrame([
+            {"race_id": f"{season}_23", "driver": "A", "team": "X", "points": 100.0},
+            {"race_id": f"{season}_23", "driver": "B", "team": "Y", "points": 74.0},
+        ])
+        future = pd.DataFrame([{"race_id": f"{season}_24", "driver": d, "team": t, "strength": 0.0}
+                               for d, t in (("A", "X"), ("B", "Y"))])
+        return forecast_championship(completed, future, simulations=50, seed=0, sprint_race_ids=[])
+
+    paid = forecast(2024)
+    assert paid.driver.set_index("driver").loc["B", "title_status"] == "contender"
+    assert paid.driver.set_index("driver").loc["B", "max_possible_points"] == 74 + 26
+    assert paid.constructor.set_index("team").loc["Y", "max_possible_points"] == 74 + 25 + 18 + 1
+    dropped = forecast(2025)
+    assert dropped.driver.set_index("driver").loc["B", "title_status"] == "eliminated"
+    assert dropped.driver.set_index("driver").loc["B", "max_possible_points"] == 74 + 25
