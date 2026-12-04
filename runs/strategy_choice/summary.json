@@ -1,0 +1,321 @@
+{
+  "protocol": "Fitted on [2024], scored on the other seasons; drivers whose circuit was raced the year before. Three stops means three or more.",
+  "stop_counts": [
+    1,
+    2,
+    3
+  ],
+  "test_drivers": 336,
+  "test_races": 27,
+  "calibration_drivers": 176,
+  "methods": {
+    "base rate": {
+      "fitted": {
+        "shares": [
+          0.46368715083798884,
+          0.5027932960893855,
+          0.0335195530726257
+        ]
+      },
+      "log_loss": {
+        "mean": 0.9448415510174051,
+        "ci95_low": 0.7894800870856721,
+        "ci95_high": 1.176097426247716
+      },
+      "rps": {
+        "mean": 0.1655600116517379,
+        "ci95_low": 0.14015032576039382,
+        "ci95_high": 0.20435864778660462
+      },
+      "accuracy": {
+        "mean": 0.3333333333333333,
+        "ci95_low": 0.20974974266598043,
+        "ci95_high": 0.4700415097859638
+      }
+    },
+    "last year (shrunk to base rate)": {
+      "fitted": {
+        "pseudo_count": 25.572402893367062
+      },
+      "log_loss": {
+        "mean": 0.8490835713909443,
+        "ci95_low": 0.6720442654185886,
+        "ci95_high": 1.062325071427484
+      },
+      "rps": {
+        "mean": 0.14305535991322996,
+        "ci95_low": 0.11056225728195265,
+        "ci95_high": 0.17973720484070452
+      },
+      "accuracy": {
+        "mean": 0.5922619047619048,
+        "ci95_low": 0.4503806232629068,
+        "ci95_high": 0.7401832306666144
+      }
+    },
+    "simulator, tuned single answer": {
+      "fitted": {
+        "chance_single_answer_right": 0.6900000000000001
+      },
+      "log_loss": {
+        "mean": 0.8457820030182274,
+        "ci95_low": 0.6130835065164834,
+        "ci95_high": 1.1484538948749674
+      },
+      "rps": {
+        "mean": 0.13043277311674628,
+        "ci95_low": 0.09296631581806697,
+        "ci95_high": 0.17456510124785551
+      },
+      "accuracy": {
+        "mean": 0.6875,
+        "ci95_low": 0.5429222029203249,
+        "ci95_high": 0.8198935878699305
+      }
+    },
+    "logit, last year only": {
+      "fitted": {
+        "wear_scale": null,
+        "prefer_2_stops": -0.0028702143968045084,
+        "prefer_3_stops": -1.9491827429976014,
+        "history_weight": 0.4796563064527059
+      },
+      "log_loss": {
+        "mean": 0.8230432668780351,
+        "ci95_low": 0.6196999390461122,
+        "ci95_high": 1.0591642588495545
+      },
+      "rps": {
+        "mean": 0.1365071638782727,
+        "ci95_low": 0.09920540147821914,
+        "ci95_high": 0.177521133218854
+      },
+      "accuracy": {
+        "mean": 0.5803571428571429,
+        "ci95_low": 0.4319350961538461,
+        "ci95_high": 0.7283992537313431
+      }
+    },
+    "logit, simulator times": {
+      "fitted": {
+        "wear_scale": 1.0,
+        "prefer_2_stops": 0.9587447699305279,
+        "prefer_3_stops": -0.4442260127145267,
+        "time_weight": 0.9465098176696589
+      },
+      "log_loss": {
+        "mean": 0.8813615955403975,
+        "ci95_low": 0.6884838506184604,
+        "ci95_high": 1.0857534188813562
+      },
+      "rps": {
+        "mean": 0.15386515795434624,
+        "ci95_low": 0.11604396549276642,
+        "ci95_high": 0.1934736252911484
+      },
+      "accuracy": {
+        "mean": 0.6041666666666666,
+        "ci95_low": 0.45875978473581214,
+        "ci95_high": 0.7551074685193225
+      }
+    },
+    "logit, simulator times + last year": {
+      "fitted": {
+        "wear_scale": 1.0,
+        "prefer_2_stops": 0.6591270999455416,
+        "prefer_3_stops": -0.6949235920123988,
+        "time_weight": 0.6675261918241848,
+        "history_weight": 0.2589490851909137
+      },
+      "log_loss": {
+        "mean": 0.807977829526469,
+        "ci95_low": 0.6260509745181445,
+        "ci95_high": 1.0146068981409142
+      },
+      "rps": {
+        "mean": 0.13695255741450843,
+        "ci95_low": 0.10178751580286295,
+        "ci95_high": 0.17389066077029502
+      },
+      "accuracy": {
+        "mean": 0.6428571428571429,
+        "ci95_low": 0.5032021604938272,
+        "ci95_high": 0.7881740322533093
+      }
+    }
+  },
+  "best_baseline": "simulator, tuned single answer",
+  "full_logit_minus": {
+    "base rate": {
+      "log_loss": {
+        "mean": -0.13686372149093629,
+        "ci95_low": -0.26114290851967553,
+        "ci95_high": 0.0024268144752250097
+      },
+      "rps": {
+        "mean": -0.028607454237229442,
+        "ci95_low": -0.054383268696257245,
+        "ci95_high": 0.0015606451752568618
+      }
+    },
+    "last year (shrunk to base rate)": {
+      "log_loss": {
+        "mean": -0.04110574186447532,
+        "ci95_low": -0.14461714531817574,
+        "ci95_high": 0.06355033306843035
+      },
+      "rps": {
+        "mean": -0.006102802498721529,
+        "ci95_low": -0.027770919640065044,
+        "ci95_high": 0.016557112270499753
+      }
+    },
+    "simulator, tuned single answer": {
+      "log_loss": {
+        "mean": -0.037804173491758276,
+        "ci95_low": -0.16782797766292998,
+        "ci95_high": 0.07937540334779213
+      },
+      "rps": {
+        "mean": 0.0065197842977621516,
+        "ci95_low": -0.01073750221337358,
+        "ci95_high": 0.02514962991735146
+      }
+    },
+    "logit, last year only": {
+      "log_loss": {
+        "mean": -0.015065437351566095,
+        "ci95_low": -0.12511249426379123,
+        "ci95_high": 0.09362947730834348
+      },
+      "rps": {
+        "mean": 0.0004453935362357555,
+        "ci95_low": -0.021979069504043772,
+        "ci95_high": 0.023282064924653748
+      }
+    },
+    "logit, simulator times": {
+      "log_loss": {
+        "mean": -0.07338376601392865,
+        "ci95_low": -0.16778313827766683,
+        "ci95_high": 0.0016157772749043077
+      },
+      "rps": {
+        "mean": -0.016912600539837785,
+        "ci95_low": -0.03660527220617083,
+        "ci95_high": -0.0006270340504242612
+      }
+    }
+  },
+  "expanding_window_log_loss": {
+    "2025": {
+      "base rate": 0.9557514565261361,
+      "last year (shrunk to base rate)": 0.906818090812771,
+      "simulator, tuned single answer": 0.8545859109713332,
+      "logit, last year only": 0.8979730060589767,
+      "logit, simulator times": 0.8624868306880967,
+      "logit, simulator times + last year": 0.8434875590279753,
+      "drivers": 229
+    },
+    "2026": {
+      "base rate": 0.8568130926505011,
+      "last year (shrunk to base rate)": 0.682564673471996,
+      "simulator, tuned single answer": 0.8100307143445503,
+      "logit, last year only": 0.6579352558035644,
+      "logit, simulator times": 0.7929584620792044,
+      "logit, simulator times + last year": 0.6864147415712976,
+      "drivers": 107
+    }
+  },
+  "leave_one_season_out_log_loss": {
+    "2024": {
+      "base rate": 0.9448415510174051,
+      "simulator, tuned single answer": 0.8457820030182274,
+      "logit, simulator times + last year": 0.807977829526469
+    },
+    "2025": {
+      "base rate": 0.8419692093583445,
+      "simulator, tuned single answer": 0.7586002481659735,
+      "logit, simulator times + last year": 0.7563907329007991
+    },
+    "2026": {
+      "base rate": 0.9692904338151451,
+      "simulator, tuned single answer": 0.8062937888903923,
+      "logit, simulator times + last year": 0.9339257760201584
+    }
+  },
+  "reliability_test": {
+    "base rate": {
+      "predicted_share": [
+        0.46368715083798645,
+        0.502793296089382,
+        0.03351955307262587
+      ],
+      "observed_share": [
+        0.5892857142857143,
+        0.3333333333333333,
+        0.07738095238095238
+      ]
+    },
+    "last year (shrunk to base rate)": {
+      "predicted_share": [
+        0.5152632127026101,
+        0.4501157917587203,
+        0.034620995538669166
+      ],
+      "observed_share": [
+        0.5892857142857143,
+        0.3333333333333333,
+        0.07738095238095238
+      ]
+    },
+    "simulator, tuned single answer": {
+      "predicted_share": [
+        0.5301177100053499,
+        0.4498995535714306,
+        0.019982736423221063
+      ],
+      "observed_share": [
+        0.5892857142857143,
+        0.3333333333333333,
+        0.07738095238095238
+      ]
+    },
+    "logit, last year only": {
+      "predicted_share": [
+        0.5462318523570376,
+        0.4190473860805447,
+        0.03472076156241738
+      ],
+      "observed_share": [
+        0.5892857142857143,
+        0.3333333333333333,
+        0.07738095238095238
+      ]
+    },
+    "logit, simulator times": {
+      "predicted_share": [
+        0.3925702860324396,
+        0.5686239486207157,
+        0.038805765346846474
+      ],
+      "observed_share": [
+        0.5892857142857143,
+        0.3333333333333333,
+        0.07738095238095238
+      ]
+    },
+    "logit, simulator times + last year": {
+      "predicted_share": [
+        0.45392544860295464,
+        0.507208439689066,
+        0.03886611170797775
+      ],
+      "observed_share": [
+        0.5892857142857143,
+        0.3333333333333333,
+        0.07738095238095238
+      ]
+    }
+  }
+}

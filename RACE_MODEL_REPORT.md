@@ -474,8 +474,54 @@ tuned (wear x2.0, 15 s per stop) it chose softs for both stints. Without
 the limit it chose one stop (wrong). (`python scripts/check_race_strategy.py --race-id 2026_22
 --circuit losail`, `runs/strategy_validation/race_checks/2026_22.csv`.)
 
+### Stop count as a probability (experiment, not adopted)
+
+Drivers in the same race split between one and two stops (track position,
+traffic, tyre sets left), so a single answer per race has a low ceiling. A
+conditional logit (McFadden's discrete-choice model,
+`apex.strategy.choice_model`) turns the simulator's expected-time gaps
+between the best one-, two- and three-stop plans, and last year's share of
+each stop count at the circuit, into probabilities:
+`utility[k] = a[k] - beta * gap[k] / 10 s + gamma * log share[k]`. The
+constants `a[k]` replace the hand-tuned per-stop cost and `beta`, `gamma`
+are fitted, so how far the simulator and last year are trusted is learned.
+Every method was fitted on 2024 (176 drivers) and scored on the same 336
+test drivers as above (27 races). Ranked probability score (RPS) suits
+ordered outcomes: forecasting two stops when it was three costs less than
+forecasting one.
+
+| Method (fitted on 2024) | Log loss | RPS | Most likely count right |
+|---|---:|---:|---:|
+| Base rate (2024 shares) | 0.945 | 0.166 | 33.3% |
+| Last year's shares, shrunk to the base rate | 0.849 | 0.143 | 59.2% |
+| Tuned simulator's single answer, chance of being right fitted (69%) | 0.846 | **0.130** | **68.8%** |
+| Logit, last year only | 0.823 | 0.137 | 58.0% |
+| Logit, simulator times only | 0.881 | 0.154 | 60.4% |
+| Logit, simulator times + last year | **0.808** | 0.137 | 64.3% |
+
+- The full logit has the lowest log loss, but no gain is established:
+  against the tuned single answer -0.038 (95% interval -0.168 to +0.079),
+  against last year's shares -0.041 (-0.145 to +0.064), and its RPS is
+  slightly worse than the single answer's (+0.007, -0.011 to +0.025).
+  Against the base rate it is -0.137 (-0.261 to +0.002). Adding last year
+  to the simulator times is the clearest effect (-0.073, -0.168 to +0.002;
+  RPS -0.017, -0.037 to -0.001).
+- The fitted logit chose the untuned wear (scale 1.0, by 2024 likelihood),
+  not the hand-tuned x2.0.
+- The main problem is a shift between seasons: 50% of 2024 calibration
+  drivers stopped twice, 33% of test drivers did (59% once, 8% three or
+  more times). Every method fitted on 2024 over-predicts two stops.
+- Expanding window (each season fitted on all earlier ones): the full logit
+  is best in 2025 (log loss 0.843 against 0.855 for the single answer) and
+  second in 2026 (0.686 against 0.658 for the last-year logit). Fitted on
+  2026 alone it scores 0.934 on the other seasons, worse than the single
+  answer (0.806): with 107 drivers the fit is unstable.
+- Not adopted as the published recommendation; the published simulator
+  still returns one plan. Files: `runs/strategy_choice/` (`predictions.csv`
+  per driver, `summary.json`), `python scripts/strategy_choice.py`.
+
 Files: `runs/strategy_validation/` (`drivers.csv` has every driver's real
-and simulated plan; `calibration_grid.csv` the 2024 tuning; `summary.json`
+and simulated plan; `plan_times.csv` the best expected time at each stop count; `calibration_grid.csv` the 2024 tuning; `summary.json`
 the figures above). `--from-results` re-scores the stored results without
 simulating; `--generic-compounds` reproduces the earlier version.
 

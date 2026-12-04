@@ -277,6 +277,13 @@ rest. Takes about an hour; `--from-results` re-scores the stored results.
 `python scripts/make_figures.py` (needs `pip install -e ".[figures]"`)
 redraws the charts in `docs/figures/`.
 
+`python scripts/strategy_choice.py` fits a conditional logit that gives a
+probability for one, two and three stops from the simulator's time gaps and
+last year's stop counts (`runs/strategy_choice/`). On the test seasons it
+has the lowest log loss of the methods tried (0.808 against 0.846 for the
+tuned single answer), but the gain is not established and it is not used
+for recommendations.
+
 ### Rebuilding the data
 
 This needs network access to the FastF1 data servers. Lap timing also needs an
