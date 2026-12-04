@@ -33,6 +33,7 @@ MIN_CLEAN_LAPS = 150       # per race, across all drivers
 MIN_DRIVERS = 8
 MIXED_SPREAD = 1.06        # field_spread above this -> wet or drying race (dry races: 1.015-1.05)
 RED_FLAG_PIT_S = 60.0      # pit-lane time above this: waiting in the pit lane under a red flag
+RED_FLAG_MIN_CARS = 5      # long pit-lane times within a lap of each other that make a stoppage
 
 
 def clean_race_laps(laps: pd.DataFrame, pit_stops: pd.DataFrame) -> pd.DataFrame:
@@ -80,11 +81,20 @@ def count_pit_stops(pit_stops: pd.DataFrame) -> tuple[int, int]:
 
     Jolpica lists the cars that wait in the pit lane during a red flag as
     stops lasting minutes. They still reset tyre age (tyres may be changed
-    then), but they are not strategy stops. A stop without a recorded time
-    counts as a stop.
+    then), but they are not strategy stops. A long pit-lane time is a
+    red-flag wait only when at least ``RED_FLAG_MIN_CARS`` long times fall
+    within a lap of it; one on its own is a repair or a slow stop (Bottas,
+    Bahrain 2024, 75 s) and counts as a stop, as does a stop without a
+    recorded time.
     """
     duration = pd.to_numeric(pit_stops.get("pit_lane_s", pd.Series(dtype=float)), errors="coerce")
-    red_flag = int(duration.gt(RED_FLAG_PIT_S).sum())
+    long = duration.gt(RED_FLAG_PIT_S).to_numpy()
+    if "lap_no" in pit_stops:
+        laps = pd.to_numeric(pit_stops["lap_no"], errors="coerce").to_numpy(float)
+    else:
+        laps = np.zeros(len(pit_stops))
+    long_laps = laps[long]
+    red_flag = int(sum(np.sum(np.abs(long_laps - lap) <= 1) >= RED_FLAG_MIN_CARS for lap in long_laps))
     return int(len(pit_stops)) - red_flag, red_flag
 
 

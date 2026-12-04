@@ -137,9 +137,26 @@ def test_race_without_published_laps_is_a_value_error(monkeypatch):
 
 def test_red_flag_pit_lane_waits_are_not_counted_as_stops():
     from apex.features.race_pace import count_pit_stops
-    stops = pd.DataFrame({"pit_lane_s": [22.1, 24.0, 1500.0, float("nan")]})
-    assert count_pit_stops(stops) == (3, 1)
+    # Five cars wait in the pit lane on laps 32-33 (a stoppage); a lapped car enters again a lap later.
+    stops = pd.DataFrame({
+        "driver": ["A", "B", "C", "D", "E", "E", "F", "G"],
+        "lap_no": [32, 32, 33, 33, 32, 33, 20, 40],
+        "pit_lane_s": [1500.0, 1501.0, 1620.0, 1622.0, 1499.0, 65.0, 22.1, float("nan")],
+    })
+    assert count_pit_stops(stops) == (2, 6)
     assert count_pit_stops(pd.DataFrame(columns=["driver", "lap_no", "pit_lane_s"])) == (0, 0)
+
+
+def test_one_long_pit_stop_is_a_repair_not_a_red_flag():
+    from apex.features.race_pace import count_pit_stops
+    # Bahrain 2024: Bottas lost about 50 s with a stuck wheel on lap 30 (74.8 s in the
+    # pit lane). The race was never stopped, so that is a pit stop like the others.
+    stops = pd.DataFrame({
+        "driver": ["VER", "BOT", "BOT", "HAM"],
+        "lap_no": [17, 13, 30, 15],
+        "pit_lane_s": [23.6, 24.1, 74.773, 23.9],
+    })
+    assert count_pit_stops(stops) == (4, 0)
 
 
 def test_empty_pit_stops_are_cached_only_for_a_race_of_a_few_laps(monkeypatch):
