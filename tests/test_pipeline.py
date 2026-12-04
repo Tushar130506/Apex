@@ -207,3 +207,27 @@ def test_load_processed_roundtrip(laps, tmp_path):
     assert set(load_processed(tmp_path).season) == {2022, 2023, 2024, 2025}
     assert set(load_processed(tmp_path, [2024]).season) == {2024}
     assert set(load_processed_season(tmp_path, 2024).season) == {2024}
+
+
+def test_circuit_history_follows_the_circuit_not_the_event_name():
+    from apex.features.winner_features import attach_historical_features
+    results = pd.DataFrame({
+        "race_id": ["2019_20", "2025_9"],
+        "season": [2019, 2025],
+        "track": ["Brazilian Grand Prix", "Spanish Grand Prix"],   # Interlagos; Barcelona
+        "driver": ["AAA", "AAA"],
+        "finish_position": [3, 5],
+        "classified": [True, True],
+        "team": ["TEAM_A", "TEAM_A"],
+    })
+    targets = pd.DataFrame({
+        "race_id": ["2021_19", "2026_14"],
+        "season": [2021, 2026],
+        "track": ["São Paulo Grand Prix", "Spanish Grand Prix"],    # Interlagos again; Madrid
+        "driver": ["AAA", "AAA"],
+    })
+    joined = attach_historical_features(targets, results).set_index("race_id")
+    assert joined.loc["2021_19", "driver_track_start_count"] == 1
+    assert joined.loc["2021_19", "driver_track_mean_finish"] == 3
+    assert joined.loc["2026_14", "driver_track_start_count"] == 0
+    assert pd.isna(joined.loc["2026_14", "team_track_mean_finish"])

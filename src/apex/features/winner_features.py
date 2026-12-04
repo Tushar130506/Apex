@@ -286,7 +286,15 @@ def attach_race_results(features: pd.DataFrame, results: pd.DataFrame) -> pd.Dat
 
 
 def attach_historical_features(data: pd.DataFrame, results: pd.DataFrame) -> pd.DataFrame:
-    """Attach only prior-race driver, team, and circuit history."""
+    """Attach only prior-race driver, team, and circuit history.
+
+    Circuit history is matched by circuit (``form_features.circuit_key``), not
+    by event name: São Paulo keeps the Brazilian Grand Prix's Interlagos
+    history, and the 2026 Spanish Grand Prix in Madrid does not inherit
+    Barcelona's.
+    """
+    from apex.features.form_features import circuit_key
+
     frame = data.copy()
     history = results.copy()
     if "season" not in history:
@@ -300,6 +308,7 @@ def attach_historical_features(data: pd.DataFrame, results: pd.DataFrame) -> pd.
     if "team" not in history:
         history["team"] = "UNKNOWN"
     history["team"] = history["team"].fillna("UNKNOWN").astype(str)
+    history["_circuit"] = circuit_key(history)
     history["race_order"] = (
         history["race_id"].astype(str).str.extract(r"_(\d+)$")[0].astype(int)
         + history["season"].astype(int) * 100
@@ -318,6 +327,7 @@ def attach_historical_features(data: pd.DataFrame, results: pd.DataFrame) -> pd.
     if "team_result" in current:
         current["team"] = current["team"].fillna(current["team_result"])
     current["team"] = current["team"].fillna("UNKNOWN")
+    current["_circuit"] = circuit_key(current)
     current["race_order"] = (
         current["race_id"].astype(str).str.extract(r"^(\d{4})_")[0].astype(int) * 100
         + current["race_id"].astype(str).str.extract(r"_(\d+)$")[0].astype(int)
@@ -332,6 +342,7 @@ def attach_historical_features(data: pd.DataFrame, results: pd.DataFrame) -> pd.
             ].sort_values("race_order")
             recent_orders = prior["race_order"].drop_duplicates().tail(5)
             recent = prior[prior["race_order"].isin(recent_orders)]
+            same_circuit = prior[prior["_circuit"].eq(row["_circuit"])]
             values.append({
                 f"{entity}_recent_mean_finish": recent["finish_value"].mean(),
                 f"{entity}_form_score": recent["form_value"].mean(),
@@ -339,18 +350,14 @@ def attach_historical_features(data: pd.DataFrame, results: pd.DataFrame) -> pd.
                 / (len(prior) + 2.0),
                 f"{entity}_dnf_rate": (prior["dnf"].sum() + 1.0)
                 / (len(prior) + 2.0),
-                f"{entity}_track_mean_finish": (
-                    prior[prior["track"].eq(row["track"])]["finish_value"].mean()
-                ),
-                f"{entity}_track_start_count": float(
-                    prior[prior["track"].eq(row["track"])]["finish_value"].count()
-                ),
+                f"{entity}_track_mean_finish": same_circuit["finish_value"].mean(),
+                f"{entity}_track_start_count": float(same_circuit["finish_value"].count()),
             })
         current = pd.concat(
             [current.reset_index(drop=True), pd.DataFrame(values)],
             axis=1,
         )
-    return current.drop(columns=["team_result", "race_order"], errors="ignore")
+    return current.drop(columns=["team_result", "race_order", "_circuit"], errors="ignore")
 
 
 def attach_grid_features(features: pd.DataFrame, results: pd.DataFrame) -> pd.DataFrame:
