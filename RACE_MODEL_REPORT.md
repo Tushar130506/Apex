@@ -186,6 +186,16 @@ Both conditions hold, so the map is published. Every season moves the same
 way; 2024 carries the largest share. The fitted `a` stayed between 0.85 and
 1.00 and `b` between 0.30 and 1.13 (latest: a = 0.98, b = 1.13), which
 lowers the favourite's chance of second and third more than the midfield's.
+The later-place strength `a log p + b log(1 - p)` (p is the raw win
+softmax) is highest at p = a / (a + b), 0.46 with the latest fit, so above
+that point a higher win probability gives a *lower* strength for places 2-3.
+In the 133 races a driver was above that point 58 times (once in each of 58
+races), yet the podium order never flipped: the three drivers with the
+highest win probability are always the predicted top three in the same
+order, and the favourite always has the highest podium probability except
+in 2021 round 6, a tie (Verstappen 32.3% win, 75.18% podium; Hamilton 32.2%,
+75.22%, inside the simulation noise). This fits the data: a favourite who
+does not win has often retired or hit trouble rather than finished second.
 Per race in `runs/race_order_walk_forward/later_calibration_comparison.json`
 (`python scripts/compare_later_calibration.py`); the temperature version is
 kept in `runs/race_order_walk_forward_temperature/`
