@@ -92,11 +92,11 @@ def test_beta_option_leaves_the_win_untouched(synthetic_runs):
     )
 
 
-def test_default_stays_the_temperature(synthetic_runs):
-    features, targets, kwargs, temperature, _ = synthetic_runs
+def test_default_is_the_adopted_beta_map(synthetic_runs):
+    features, targets, kwargs, _, beta = synthetic_runs
     default = walk_forward_order(features, targets[:14], **kwargs)
-    assert "beta_a" not in default and "later_calibration" not in default
-    explicit = temperature[temperature["race_id"].isin(default["race_id"])].reset_index(drop=True)
+    assert default["later_calibration"].eq("beta").all()
+    explicit = beta[beta["race_id"].isin(default["race_id"])].reset_index(drop=True)
     pd.testing.assert_frame_equal(default, explicit)
 
 
@@ -125,8 +125,14 @@ def test_published_forecast_path_can_use_the_beta_map():
 
     table = add_upcoming_race(_table(40), "2024_1", "Track 1")
     beta = predict_race(table, "2024_1", calibration_races=14, later_calibration="beta", simulations=4000)
-    plain = predict_race(table, "2024_1", calibration_races=14, simulations=4000)
+    plain = predict_race(
+        table, "2024_1", calibration_races=14, later_calibration="temperature", simulations=4000
+    )
     assert beta["later_calibration"].eq("beta").all() and beta["beta_a"].ne(1.0).all()
+    assert "beta_a" not in plain
+    # The default forecast is the adopted beta map.
+    default = predict_race(table, "2024_1", calibration_races=14, simulations=4000)
+    pd.testing.assert_frame_equal(default, beta)
     np.testing.assert_allclose(
         beta.set_index("driver")["race_probability"],
         plain.set_index("driver").loc[beta["driver"], "race_probability"],

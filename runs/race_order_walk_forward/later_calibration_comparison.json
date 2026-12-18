@@ -1,0 +1,225 @@
+{
+  "races": 133,
+  "first_race": "2021_1",
+  "last_race": "2026_19",
+  "podium_log_loss": {
+    "temperature": 0.21387616772495718,
+    "beta": 0.20985803615135684,
+    "difference": {
+      "mean_difference": -0.004018131573600296,
+      "ci95_low": -0.006575826011411527,
+      "ci95_high": -0.0019570491582189212,
+      "probability_model_better": 1.0
+    }
+  },
+  "podium_brier": {
+    "temperature": 0.06551891009587053,
+    "beta": 0.06502993505051434,
+    "difference": {
+      "mean_difference": -0.0004889750453561986,
+      "ci95_low": -0.0007580659162741776,
+      "ci95_high": -0.00023782120478717342,
+      "probability_model_better": 0.9999
+    }
+  },
+  "winner_log_loss": {
+    "temperature": 1.1297923962469691,
+    "beta": 1.1297923962469691,
+    "difference": {
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "probability_model_better": 0.0
+    }
+  },
+  "winner_accuracy": {
+    "temperature": 0.6240601503759399,
+    "beta": 0.6240601503759399,
+    "difference": {
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "probability_model_better": 0.0
+    }
+  },
+  "by_season_podium_log_loss": {
+    "2021": {
+      "races": 22,
+      "temperature": 0.2322366054340071,
+      "beta": 0.23109309121414642,
+      "difference": {
+        "mean_difference": -0.0011435142198606197,
+        "ci95_low": -0.0030318395382082286,
+        "ci95_high": 0.00036217255427782136,
+        "probability_model_better": 0.922
+      }
+    },
+    "2022": {
+      "races": 22,
+      "temperature": 0.21612992327363206,
+      "beta": 0.2125597065649404,
+      "difference": {
+        "mean_difference": -0.0035702167086917296,
+        "ci95_low": -0.00679884107077617,
+        "ci95_high": -0.0011335208738768574,
+        "probability_model_better": 1.0
+      }
+    },
+    "2023": {
+      "races": 22,
+      "temperature": 0.20367025127835872,
+      "beta": 0.2031665040803289,
+      "difference": {
+        "mean_difference": -0.0005037471980298622,
+        "ci95_low": -0.0016524761232853422,
+        "ci95_high": 0.0007403257280125595,
+        "probability_model_better": 0.8053
+      }
+    },
+    "2024": {
+      "races": 24,
+      "temperature": 0.24370600300378195,
+      "beta": 0.23201409196976827,
+      "difference": {
+        "mean_difference": -0.011691911034013713,
+        "ci95_low": -0.024032629013034188,
+        "ci95_high": -0.002465791663167232,
+        "probability_model_better": 0.9997
+      }
+    },
+    "2025": {
+      "races": 24,
+      "temperature": 0.19665370609684518,
+      "beta": 0.19445124998674515,
+      "difference": {
+        "mean_difference": -0.00220245611010004,
+        "ci95_low": -0.006088445638566335,
+        "ci95_high": 0.0010834885080962748,
+        "probability_model_better": 0.8905
+      }
+    },
+    "2026": {
+      "races": 19,
+      "temperature": 0.1858993752269631,
+      "beta": 0.1813645242245789,
+      "difference": {
+        "mean_difference": -0.004534851002384242,
+        "ci95_low": -0.009636791543123168,
+        "ci95_high": -0.0006728785212241388,
+        "probability_model_better": 0.9958
+      }
+    }
+  },
+  "podium_reliability": {
+    "temperature": [
+      {
+        "band": "-0.00-0.05",
+        "rows": 1675,
+        "predicted": 0.014389934154926164,
+        "observed": 0.005970149253731343
+      },
+      {
+        "band": "0.05-0.15",
+        "rows": 341,
+        "predicted": 0.0912885062418882,
+        "observed": 0.07624633431085044
+      },
+      {
+        "band": "0.15-0.30",
+        "rows": 216,
+        "predicted": 0.2146968691590103,
+        "observed": 0.2777777777777778
+      },
+      {
+        "band": "0.30-0.50",
+        "rows": 163,
+        "predicted": 0.39618746980150527,
+        "observed": 0.49693251533742333
+      },
+      {
+        "band": "0.50-0.70",
+        "rows": 105,
+        "predicted": 0.5954154215413756,
+        "observed": 0.6190476190476191
+      },
+      {
+        "band": "0.70-0.85",
+        "rows": 88,
+        "predicted": 0.7798719220915015,
+        "observed": 0.75
+      },
+      {
+        "band": "0.85-1.00",
+        "rows": 108,
+        "predicted": 0.9413939837772813,
+        "observed": 0.8425925925925926
+      }
+    ],
+    "beta": [
+      {
+        "band": "-0.00-0.05",
+        "rows": 1689,
+        "predicted": 0.01302399417881114,
+        "observed": 0.005920663114268798
+      },
+      {
+        "band": "0.05-0.15",
+        "rows": 317,
+        "predicted": 0.09039635884810836,
+        "observed": 0.07255520504731862
+      },
+      {
+        "band": "0.15-0.30",
+        "rows": 214,
+        "predicted": 0.21351926636959107,
+        "observed": 0.27102803738317754
+      },
+      {
+        "band": "0.30-0.50",
+        "rows": 156,
+        "predicted": 0.39302769261447484,
+        "observed": 0.47435897435897434
+      },
+      {
+        "band": "0.50-0.70",
+        "rows": 122,
+        "predicted": 0.5930099733816063,
+        "observed": 0.6229508196721312
+      },
+      {
+        "band": "0.70-0.85",
+        "rows": 99,
+        "predicted": 0.7786685796261497,
+        "observed": 0.7676767676767676
+      },
+      {
+        "band": "0.85-1.00",
+        "rows": 99,
+        "predicted": 0.9284042284358521,
+        "observed": 0.8282828282828283
+      }
+    ]
+  },
+  "beta_map": {
+    "a_range": [
+      0.8536610376478324,
+      0.9993793288173647
+    ],
+    "b_range": [
+      0.30043206841690484,
+      1.1334373183871238
+    ],
+    "last": {
+      "race_id": "2026_19",
+      "a": 0.98311640429969,
+      "b": 1.1334373183871238
+    }
+  },
+  "decision": {
+    "a_podium_interval_below_zero": true,
+    "b_winner_unchanged": true,
+    "adopt_beta": true
+  },
+  "baseline": "runs/race_order_walk_forward_temperature/race_predictions.parquet",
+  "candidate": "runs/race_order_walk_forward/race_predictions.parquet"
+}

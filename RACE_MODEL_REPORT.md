@@ -12,6 +12,7 @@ the earlier winner classifier and is kept only for history.
 | Predicted positions among tied drivers depended on row order | Fixed | Strict order; level strengths are separated by grid slot, then recent form. |
 | Calibration was unstable (log loss 2.27 calibrated vs 0.86 raw) | Fixed | Continuous temperature fit on earlier out-of-sample races, shrunk towards 1. |
 | P2/P3 were ranks, not probabilities | Fixed | Full finishing-position distribution per driver: podium, points, expected position. |
+| Podium probabilities too confident for favourites | Improved, not eliminated | Places behind the winner now use a beta-calibration map instead of one temperature: podium log loss 0.2139 to 0.2099 (95% interval of the difference -0.0066 to -0.0020), win unchanged. Drivers given 85-100% still reach the podium less often than predicted (see Calibration). |
 | Reliability features were constant | Fixed | The cached `classified` flag is true on every row, retirements included. DNF history is now read from the status text. |
 | Team history broke at every rename | Fixed | Toro Rosso/AlphaTauri/RB/Racing Bulls and similar lineages share one history; unlabeled rows are filled from the driver's nearest race. |
 | No way to predict a race without its result row | Fixed | `scripts/predict_race.py` forecasts a race that has not been run, before or after qualifying. |
@@ -56,7 +57,11 @@ driver.
 - The model design was chosen on 2021-2025 only. 2026 was scored once, after
   the design was frozen. One later change was made after seeing 2021-2026: a
   separate temperature for places behind the winner. It does not affect any
-  winner metric below.
+  winner metric below. A second followed in December 2026: that temperature
+  was replaced by a beta-calibration map (see Calibration). The map was chosen
+  on these same seasons by an earlier experiment, after a first variant had
+  failed, and was then adopted under a decision rule fixed before the full
+  walk-forward was run. It does not affect any winner metric either.
 - On 28 November 2026 a code review found three data bugs, fixed for every
   season alike: circuit history was keyed on the event name (renamed events
   lost their history; Madrid 2026 inherited Barcelona's), a missing
@@ -66,7 +71,8 @@ driver.
   accuracy from 61.7% to 62.4% and log loss from 1.135 to 1.130.
 - Before every race the model is refitted on all earlier races. Races are
   weighted with a 60-race half-life.
-- Temperatures are fitted only on earlier out-of-sample forecasts.
+- Temperatures and the beta map are fitted only on earlier out-of-sample
+  forecasts.
 - Tests assert that changing a race's result changes none of its features.
 
 Reproduce: `python scripts/evaluate_race_model.py`
@@ -120,10 +126,71 @@ Win probability:
 | 50-70% | 44 | 60.7% | 56.8% |
 | 70-100% | 32 | 83.9% | 90.6% |
 
-Podium probability is less well calibrated: drivers given 85-100% reached
-the podium 84.3% of the time (108 rows, 94.1% predicted), and those given
-15-50% did so more often than predicted. An explicit retirement component
-was tested on 2021-2025 and did not help, so it was not added.
+Podium probability, before and after the beta map for the places behind the
+winner (same 133 races, same strengths, same win probabilities):
+
+| Predicted band | Rows | Mean predicted | Observed | Rows (before) | Mean predicted (before) | Observed (before) |
+|---|---:|---:|---:|---:|---:|---:|
+| 0-5% | 1689 | 1.3% | 0.6% | 1675 | 1.4% | 0.6% |
+| 5-15% | 317 | 9.0% | 7.3% | 341 | 9.1% | 7.6% |
+| 15-30% | 214 | 21.4% | 27.1% | 216 | 21.5% | 27.8% |
+| 30-50% | 156 | 39.3% | 47.4% | 163 | 39.6% | 49.7% |
+| 50-70% | 122 | 59.3% | 62.3% | 105 | 59.5% | 61.9% |
+| 70-85% | 99 | 77.9% | 76.8% | 88 | 78.0% | 75.0% |
+| 85-100% | 99 | 92.8% | 82.8% | 108 | 94.1% | 84.3% |
+
+Podium probability is still less well calibrated than the win: drivers given
+85-100% reached the podium 82.8% of the time (99 rows, 92.8% predicted), and
+those given 15-50% did so more often than predicted. The beta map narrows
+these gaps only a little; its gain is real but small (below). An explicit
+retirement component was tested on 2021-2025 and did not help, so it was not
+added.
+
+#### Places behind the winner: beta calibration (adopted December 2026)
+
+The win keeps its own temperature. Places 2 and 3 onward were calibrated with
+a second temperature; they now use log-strengths `a * log p + b * log(1 - p)`,
+where `p` is the uncalibrated win softmax. This is the diagonal case of
+Dirichlet calibration (Kull et al. 2019); `b = 0` is a temperature, and `b`
+lets the favourite's later places move differently from the midfield's.
+`a` and `b` are fitted on the exploded-logit loss over places 2-3 of earlier
+out-of-sample races only (from the 13th such race, as for the temperatures)
+and shrunk towards the identity with a penalty worth 10 races.
+
+This variant was chosen on these same seasons: an earlier experiment on
+stored predictions tried it after a first variant had failed. To guard
+against that search, the rule was fixed before the full walk-forward was run:
+adopt only if the paired race-bootstrap 95% interval of the podium log-loss
+difference lies entirely below zero and winner log loss and accuracy are
+unchanged, with no other variant, prior strength or stage weights tried.
+Full walk-forward of the published model, 133 races (2021-2026), identical
+except for this step:
+
+| | Temperature | Beta map | Difference (95% interval) |
+|---|---:|---:|---:|
+| Podium log loss (per driver, mean per race) | 0.2139 | 0.2099 | -0.0040 (-0.0066 to -0.0020) |
+| Podium Brier score (mean per race) | 0.0655 | 0.0650 | -0.0005 (-0.0008 to -0.0002) |
+| Winner log loss | 1.1298 | 1.1298 | 0 |
+| Winner accuracy | 62.4% | 62.4% | 0 |
+
+| Season | Races | Podium log loss, temperature | Beta map | Difference (95% interval) |
+|---|---:|---:|---:|---:|
+| 2021 | 22 | 0.2322 | 0.2311 | -0.0011 (-0.0030 to +0.0004) |
+| 2022 | 22 | 0.2161 | 0.2126 | -0.0036 (-0.0068 to -0.0011) |
+| 2023 | 22 | 0.2037 | 0.2032 | -0.0005 (-0.0017 to +0.0007) |
+| 2024 | 24 | 0.2437 | 0.2320 | -0.0117 (-0.0240 to -0.0025) |
+| 2025 | 24 | 0.1967 | 0.1945 | -0.0022 (-0.0061 to +0.0011) |
+| 2026 | 19 | 0.1859 | 0.1814 | -0.0045 (-0.0096 to -0.0007) |
+
+Both conditions hold, so the map is published. Every season moves the same
+way; 2024 carries the largest share. The fitted `a` stayed between 0.85 and
+1.00 and `b` between 0.30 and 1.13 (latest: a = 0.98, b = 1.13), which
+lowers the favourite's chance of second and third more than the midfield's.
+Per race in `runs/race_order_walk_forward/later_calibration_comparison.json`
+(`python scripts/compare_later_calibration.py`); the temperature version is
+kept in `runs/race_order_walk_forward_temperature/`
+(`python scripts/evaluate_race_model.py --later-calibration temperature
+--out runs/race_order_walk_forward_temperature`).
 
 ### Championship checkpoints
 
@@ -648,6 +715,12 @@ positions, so check them against the official standings before quoting them.
 Files: `runs/forecast_2026_22/`, `runs/forecast_2026_22_post_qualifying/`,
 `runs/season_forecast_2026/`. The stored `runs/forecast_2026_20/` and
 `runs/forecast_2026_21/` are the pre-race forecasts for those rounds.
+All four stored race forecasts, and the tables above, were made before the
+beta map was adopted (18 December 2026) and are kept as published: their win
+probabilities are what the current code gives, but their podium, points and
+expected-finish figures used the earlier temperature for the places behind
+the winner. The championship forecasts use win strengths only and are
+unaffected.
 
 To refresh after a race, or after qualifying:
 

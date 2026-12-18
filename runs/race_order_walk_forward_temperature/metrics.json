@@ -1,0 +1,234 @@
+{
+  "protocol": {
+    "first_scored_season": 2021,
+    "warmup_races_for_calibration": 39,
+    "refit": "before every race, on all earlier races",
+    "seed": 0
+  },
+  "overall": {
+    "races": 133,
+    "winner_accuracy": 0.6240601503759399,
+    "winner_mean_reciprocal_rank": 0.7650674304809643,
+    "winner_in_top_three": 0.9172932330827067,
+    "top_three_overlap": 0.6867167919799498,
+    "race_log_loss": 1.1297923962469691,
+    "race_brier_score": 0.5397327968020371,
+    "podium_brier_score": 0.06541663752376584,
+    "finish_order_spearman": 0.6782764438809585,
+    "pole_sitter_accuracy": 0.5639097744360902,
+    "grid_only_log_loss": 1.483332247894451,
+    "grid_only_accuracy": 0.5639097744360902
+  },
+  "by_season": {
+    "2021": {
+      "races": 22,
+      "winner_accuracy": 0.5454545454545454,
+      "winner_mean_reciprocal_rank": 0.7085137085137085,
+      "winner_in_top_three": 0.9090909090909091,
+      "top_three_overlap": 0.6969696969696969,
+      "race_log_loss": 1.4873124517301053,
+      "race_brier_score": 0.6389899592054898,
+      "podium_brier_score": 0.06990137328709367,
+      "finish_order_spearman": 0.676600592390066,
+      "pole_sitter_accuracy": 0.5,
+      "grid_only_log_loss": 1.6587497174445602,
+      "grid_only_accuracy": 0.5
+    },
+    "2022": {
+      "races": 22,
+      "winner_accuracy": 0.5454545454545454,
+      "winner_mean_reciprocal_rank": 0.7174242424242423,
+      "winner_in_top_three": 0.8181818181818182,
+      "top_three_overlap": 0.6666666666666666,
+      "race_log_loss": 1.2319867745800337,
+      "race_brier_score": 0.611345588489995,
+      "podium_brier_score": 0.06919505415549011,
+      "finish_order_spearman": 0.6054910002278423,
+      "pole_sitter_accuracy": 0.45454545454545453,
+      "grid_only_log_loss": 1.8051474388683197,
+      "grid_only_accuracy": 0.45454545454545453
+    },
+    "2023": {
+      "races": 22,
+      "winner_accuracy": 0.8636363636363636,
+      "winner_mean_reciprocal_rank": 0.9242424242424242,
+      "winner_in_top_three": 1.0,
+      "top_three_overlap": 0.712121212121212,
+      "race_log_loss": 0.39775039533372086,
+      "race_brier_score": 0.18107920066640235,
+      "podium_brier_score": 0.06268245497666113,
+      "finish_order_spearman": 0.6677261335156071,
+      "pole_sitter_accuracy": 0.6363636363636364,
+      "grid_only_log_loss": 1.3985539544509742,
+      "grid_only_accuracy": 0.6363636363636364
+    },
+    "2024": {
+      "races": 24,
+      "winner_accuracy": 0.5,
+      "winner_mean_reciprocal_rank": 0.6652777777777777,
+      "winner_in_top_three": 0.8333333333333334,
+      "top_three_overlap": 0.6527777777777778,
+      "race_log_loss": 1.5909698411629254,
+      "race_brier_score": 0.7226244465563978,
+      "podium_brier_score": 0.07211474662332777,
+      "finish_order_spearman": 0.7516708437761069,
+      "pole_sitter_accuracy": 0.4583333333333333,
+      "grid_only_log_loss": 1.6441482807263268,
+      "grid_only_accuracy": 0.4583333333333333
+    },
+    "2025": {
+      "races": 24,
+      "winner_accuracy": 0.625,
+      "winner_mean_reciprocal_rank": 0.7847222222222222,
+      "winner_in_top_three": 1.0,
+      "top_three_overlap": 0.7361111111111112,
+      "race_log_loss": 0.9916020142647092,
+      "race_brier_score": 0.5427818333340496,
+      "podium_brier_score": 0.05810080678605756,
+      "finish_order_spearman": 0.6704887218045114,
+      "pole_sitter_accuracy": 0.6666666666666666,
+      "grid_only_log_loss": 1.1224712869639561,
+      "grid_only_accuracy": 0.6666666666666666
+    },
+    "2026": {
+      "races": 19,
+      "winner_accuracy": 0.6842105263157895,
+      "winner_mean_reciprocal_rank": 0.8026315789473685,
+      "winner_in_top_three": 0.9473684210526315,
+      "top_three_overlap": 0.6491228070175439,
+      "race_log_loss": 1.037135394443091,
+      "race_brier_score": 0.5222940417546674,
+      "podium_brier_score": 0.06030453688160132,
+      "finish_order_spearman": 0.6938393414365954,
+      "pole_sitter_accuracy": 0.6842105263157895,
+      "grid_only_log_loss": 1.258441837294232,
+      "grid_only_accuracy": 0.6842105263157895
+    }
+  },
+  "model_vs_grid_only_log_loss": {
+    "mean_difference": -0.3535398516474821,
+    "ci95_low": -0.5287366078135132,
+    "ci95_high": -0.18281568456952976,
+    "probability_model_better": 1.0
+  },
+  "model_vs_pole_sitter_accuracy": {
+    "mean_difference": -0.06015037593984962,
+    "ci95_low": -0.14285714285714285,
+    "ci95_high": 0.015037593984962405,
+    "probability_model_better": 0.9195
+  },
+  "model_minus_pole_sitter_accuracy": 0.06015037593984962,
+  "win_reliability": [
+    {
+      "band": "-0.00-0.02",
+      "rows": 2043,
+      "predicted": 0.0026900749851191405,
+      "observed": 0.0014684287812041115
+    },
+    {
+      "band": "0.02-0.05",
+      "rows": 229,
+      "predicted": 0.0324744911266884,
+      "observed": 0.021834061135371178
+    },
+    {
+      "band": "0.05-0.10",
+      "rows": 108,
+      "predicted": 0.071890307703473,
+      "observed": 0.05555555555555555
+    },
+    {
+      "band": "0.10-0.20",
+      "rows": 103,
+      "predicted": 0.13582154917616565,
+      "observed": 0.1650485436893204
+    },
+    {
+      "band": "0.20-0.35",
+      "rows": 89,
+      "predicted": 0.2715704970316964,
+      "observed": 0.25842696629213485
+    },
+    {
+      "band": "0.35-0.50",
+      "rows": 48,
+      "predicted": 0.42870663273079,
+      "observed": 0.5208333333333334
+    },
+    {
+      "band": "0.50-0.70",
+      "rows": 44,
+      "predicted": 0.6072523491221639,
+      "observed": 0.5681818181818182
+    },
+    {
+      "band": "0.70-1.00",
+      "rows": 32,
+      "predicted": 0.8389671741248655,
+      "observed": 0.90625
+    }
+  ],
+  "podium_reliability": [
+    {
+      "band": "-0.00-0.05",
+      "rows": 1675,
+      "predicted": 0.014389934154926164,
+      "observed": 0.005970149253731343
+    },
+    {
+      "band": "0.05-0.15",
+      "rows": 341,
+      "predicted": 0.0912885062418882,
+      "observed": 0.07624633431085044
+    },
+    {
+      "band": "0.15-0.30",
+      "rows": 216,
+      "predicted": 0.2146968691590103,
+      "observed": 0.2777777777777778
+    },
+    {
+      "band": "0.30-0.50",
+      "rows": 163,
+      "predicted": 0.39618746980150527,
+      "observed": 0.49693251533742333
+    },
+    {
+      "band": "0.50-0.70",
+      "rows": 105,
+      "predicted": 0.5954154215413756,
+      "observed": 0.6190476190476191
+    },
+    {
+      "band": "0.70-0.85",
+      "rows": 88,
+      "predicted": 0.7798719220915015,
+      "observed": 0.75
+    },
+    {
+      "band": "0.85-1.00",
+      "rows": 108,
+      "predicted": 0.9413939837772813,
+      "observed": 0.8425925925925926
+    }
+  ],
+  "previous_model_same_races": {
+    "races": 89,
+    "previous": {
+      "winner_accuracy": 0.6067415730337079,
+      "race_log_loss": 1.1054581911247376,
+      "tied_or_zero_probability_rows": 254
+    },
+    "current": {
+      "winner_accuracy": 0.6629213483146067,
+      "race_log_loss": 1.016155120472178,
+      "tied_or_zero_probability_rows": 0
+    },
+    "log_loss_difference": {
+      "mean_difference": -0.08930307065256007,
+      "ci95_low": -0.24000352682238113,
+      "ci95_high": 0.04854957219224193,
+      "probability_model_better": 0.8955
+    }
+  }
+}

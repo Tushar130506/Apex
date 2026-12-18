@@ -32,12 +32,14 @@ from apex.models.plackett_luce import (
 
 MIN_CALIBRATION_RACES = 12
 POINTS_POSITIONS = 10
-# How the places behind the winner are calibrated. "temperature" (published):
-# one divisor fitted on places 2-3. "beta": the beta-calibration map
-# ``a * log p + b * log(1 - p)`` on the raw win softmax ``p`` (the diagonal case
-# of Dirichlet calibration, Kull et al. 2019), fitted on places 2-3 and shrunk
-# towards the identity. Tested and reported in RACE_MODEL_REPORT.md.
-LATER_CALIBRATION = "temperature"
+# How the places behind the winner are calibrated. "beta" (published): the
+# beta-calibration map ``a * log p + b * log(1 - p)`` on the raw win softmax
+# ``p`` (the diagonal case of Dirichlet calibration, Kull et al. 2019), fitted
+# on places 2-3 and shrunk towards the identity. "temperature" (published
+# until December 2026): one divisor fitted on places 2-3. The win keeps its own
+# temperature either way. Adopted under a pre-registered rule, see
+# RACE_MODEL_REPORT.md ("Places behind the winner: beta calibration").
+LATER_CALIBRATION = "beta"
 LATER_CALIBRATIONS = ("temperature", "beta")
 LATER_STAGE_WEIGHTS = (0.0, 1.0, 1.0)
 BETA_PRIOR_STRENGTH = 10.0

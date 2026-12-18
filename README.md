@@ -96,7 +96,7 @@ Details, protocol and limits: [`RACE_MODEL_REPORT.md`](RACE_MODEL_REPORT.md).
 | Features | Grid, qualifying gap, recent form of driver and team (exponentially weighted, prior races only), reliability, record at the circuit; team names joined across renames. |
 | Race model | Plackett-Luce (exploded logit) finish-order model: a linear and a gradient-boosted (LightGBM) version, blended, refitted before every race and weighted towards recent races. |
 | Model checks | Regularisation, tree size, training window, down-weighting of old races and a neural-network alternative checked against the published settings by next-race loss in walk-forward, not by fit to past races (`scripts/fit_diagnostics.py`); none is measurably better. |
-| Calibration | A temperature fitted on earlier out-of-sample races only, separately for the win and for the places behind it. |
+| Calibration | Fitted on earlier out-of-sample races only: a temperature for the win, and a beta-calibration map (two parameters, shrunk towards no change) for the places behind it. |
 | Season | Monte-Carlo of the remaining races and sprints with countback tie-breaks and title status. |
 | Strategy | Lap-by-lap Monte Carlo with common random numbers across plans: compound pace and wear measured from earlier races, wear curves per circuit (shrunk towards the all-track median), fuel and track gain, pit loss, safety-car hazard, race-specific stint limits (Qatar); recommendation with confidence and sensitivity checks. |
 

@@ -1,12 +1,15 @@
 #!/usr/bin/env python
 """Apply the pre-registered rule: beta map or temperature for the places behind the winner.
 
-  python scripts/evaluate_race_model.py --later-calibration beta --out runs/race_order_walk_forward_beta
+  python scripts/evaluate_race_model.py                       # published: beta map
+  python scripts/evaluate_race_model.py --later-calibration temperature \
+      --out runs/race_order_walk_forward_temperature
   python scripts/compare_later_calibration.py
 
 Both prediction files come from the full walk-forward of the published model
 (scripts/evaluate_race_model.py), identical except for how places 2-3 are
-calibrated. Rule (fixed before the results were seen): adopt the beta map if
+calibrated. The rule was applied on 18 December 2026 and passed, so the beta
+map is now the published default. Rule (fixed before the results were seen): adopt the beta map if
 and only if (a) the paired race-bootstrap 95% interval of the podium log-loss
 difference lies entirely below zero and (b) winner log loss and winner
 accuracy are unchanged (any change below 0.001).
@@ -22,6 +25,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, "src")
+from apex.features.form_features import race_order
 from apex.models.race_order import paired_bootstrap, reliability_table
 
 PODIUM_EDGES = (0.0, 0.05, 0.15, 0.3, 0.5, 0.7, 0.85, 1.0)
@@ -66,8 +70,11 @@ def decide(report: dict) -> dict:
 
 def compare(baseline: pd.DataFrame, candidate: pd.DataFrame) -> dict:
     before, after = per_race(baseline), per_race(candidate)
-    if not before.index.equals(after.index):
+    if set(before.index) != set(after.index):
         raise ValueError("the two prediction files do not score the same races")
+    chronological = race_order(pd.Series(before.index)).argsort(kind="stable").to_numpy()
+    before = before.iloc[chronological]
+    after = after.reindex(before.index)
     report: dict = {"races": int(len(before)), "first_race": before.index[0], "last_race": before.index[-1]}
     for metric, column in (
         ("podium_log_loss", "podium_log_loss"),
@@ -111,9 +118,9 @@ def compare(baseline: pd.DataFrame, candidate: pd.DataFrame) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--baseline", default="runs/race_order_walk_forward/race_predictions.parquet")
-    parser.add_argument("--candidate", default="runs/race_order_walk_forward_beta/race_predictions.parquet")
-    parser.add_argument("--out", default="runs/race_order_walk_forward_beta/comparison.json")
+    parser.add_argument("--baseline", default="runs/race_order_walk_forward_temperature/race_predictions.parquet")
+    parser.add_argument("--candidate", default="runs/race_order_walk_forward/race_predictions.parquet")
+    parser.add_argument("--out", default="runs/race_order_walk_forward/later_calibration_comparison.json")
     args = parser.parse_args()
     report = compare(pd.read_parquet(args.baseline), pd.read_parquet(args.candidate))
     report["baseline"], report["candidate"] = args.baseline, args.candidate
