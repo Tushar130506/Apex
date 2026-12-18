@@ -330,6 +330,9 @@ def render_season_hub() -> None:
         cards[2].metric("Data through", chosen.trained_through or "-")
         if chosen.mode == "pre-weekend":
             st.caption("Pre-weekend forecasts use form only and are much weaker than forecasts made after qualifying.")
+        if chosen.later_calibration != "beta":
+            st.caption("Made before the podium calibration change (beta map); win probabilities are unaffected, "
+                       "podium figures may differ by about 1 point.")
         shown = [c for c in ("driver", "team", "grid_position", "race_probability", "podium_probability",
                              "points_probability", "expected_position")
                  if c in chosen.table and chosen.table[c].notna().any()]

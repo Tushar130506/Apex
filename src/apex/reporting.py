@@ -30,6 +30,7 @@ class RaceForecast:
     trained_through: str
     table: pd.DataFrame       # driver, team, grid, win/podium/points probability, expected position
     source: str
+    later_calibration: str = ""  # "beta" or "temperature"; "" for forecasts saved before it was recorded
 
 
 def race_forecasts(runs: Path = RUNS) -> list[RaceForecast]:
@@ -55,6 +56,7 @@ def race_forecasts(runs: Path = RUNS) -> list[RaceForecast]:
             trained_through=f"{through // 100}_{through % 100}" if through else "",
             table=table,
             source=str(summary_path.parent),
+            later_calibration=str(summary.get("later_calibration") or ""),
         ))
     return sorted(found, key=lambda item: (_order(item.race_id), item.mode == "after qualifying"), reverse=True)
 

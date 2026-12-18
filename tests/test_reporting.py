@@ -107,3 +107,32 @@ def test_dashboard_strategy_caption_matches_the_stored_validation():
     app = AppTest.from_file(str(ROOT / "streamlit_dashboard.py"), default_timeout=120).run()
     caption = next(c.value for c in app.caption if "dry races" in c.value and "lead-lap" in c.value)
     assert "compound leads" not in caption and "no better than always hard" in caption
+
+
+def test_race_forecast_carries_its_later_calibration(tmp_path):
+    for name, extra in (("forecast_2026_22", {}), ("forecast_2026_23", {"later_calibration": "beta"})):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "summary.json").write_text(json.dumps(
+            {"race_id": name.removeprefix("forecast_"), "forecast_mode": "pre-weekend", **extra}))
+        pd.DataFrame({"driver": ["A", "B"], "race_probability": [0.6, 0.4]}).to_csv(
+            folder / "race_forecast.csv", index=False)
+    found = {item.race_id: item.later_calibration for item in reporting.race_forecasts(tmp_path)}
+    assert found == {"2026_23": "beta", "2026_22": ""}
+
+
+BETA_NOTE = "Made before the podium calibration change (beta map)"
+
+
+def test_dashboard_flags_forecasts_made_before_the_beta_map():
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    if list((ROOT / "data" / "processed").glob("laps_*.parquet")):
+        pytest.skip("lap data present; this test covers the no-lap mode")
+    shown = reporting.race_forecasts()[0]
+    app = AppTest.from_file(str(ROOT / "streamlit_dashboard.py"), default_timeout=120).run()
+    notes = [c.value for c in app.caption if BETA_NOTE in c.value]
+    if shown.later_calibration == "beta":
+        assert not notes
+    else:
+        assert notes == [BETA_NOTE + "; win probabilities are unaffected, podium figures may differ by about 1 point."]
