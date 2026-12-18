@@ -336,6 +336,13 @@ def summarise(drivers: pd.DataFrame) -> dict:
         "simulator_untuned": rate(error("untuned_first_stop"), first_known & drivers["untuned_first_stop"].notna()),
         "last_year_same_circuit": rate(error("last_year_first_stop"), first_known),
     }
+    # Paired with the same driver's last-year error; positive = closer to the real first stop than last year.
+    last_year_error = error("last_year_first_stop")
+    first_minus_last_year = {
+        f"simulator_{name}": rate(last_year_error - error(f"{name}_first_stop"),
+                                  first_known & drivers[f"{name}_first_stop"].notna())
+        for name in ("tuned", "untuned")
+    }
     # Compound fitted at the first stop, for drivers who stopped.
     def first_compound(plans: pd.Series) -> pd.Series:
         return plans.fillna("").str.extract(r"^L\d+ (\w+)", expand=False)
@@ -381,6 +388,7 @@ def summarise(drivers: pd.DataFrame) -> dict:
         "tuned_minus_baseline_stop_accuracy": tuned_minus,
         "race_level_stop_count": race_level,
         "first_stop_abs_error_laps": first,
+        "first_stop_error_minus_last_year": first_minus_last_year,
         "first_stop_compound_accuracy": compound,
         "actual_stop_counts": {str(k): int(v) for k, v in actual.value_counts().sort_index().items()},
         "tuned_stop_counts": {str(k): int(v) for k, v in drivers["tuned_stops"].value_counts().sort_index().items()},

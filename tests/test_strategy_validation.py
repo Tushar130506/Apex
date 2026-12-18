@@ -119,3 +119,28 @@ def test_best_plan_respects_stint_limit():
 def test_known_stint_limits():
     from apex.strategy.regulations import max_stint_laps
     assert max_stint_laps("2026_22") == 27 and max_stint_laps("2025_23") == 25 and max_stint_laps("2026_21") is None
+
+
+def test_summary_reports_first_stop_error_against_last_year_paired():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from validate_strategy import summarise
+
+    # Three races, two drivers each. Real first stop 20; errors are |stop - 20|.
+    rows = []
+    for race, (tuned, untuned, last_year) in enumerate([(18, 15, 25), (21, 22, 22), (20, None, 14)]):
+        for driver in ("A", "B"):
+            rows.append(dict(
+                race_id=f"2025_{race + 1}", driver=driver, actual_stops=1, last_year_stops=1,
+                tuned_stops=1, untuned_stops=1, actual_first_stop=20, last_year_first_stop=last_year,
+                tuned_first_stop=tuned, untuned_first_stop=untuned, actual_plan="L20 HARD",
+                tuned_plan="L18 HARD", untuned_plan="L18 HARD", last_year_first_compound="HARD"))
+    block = summarise(pd.DataFrame(rows))["first_stop_error_minus_last_year"]
+    # last-year error minus simulator error: positive means the simulator is closer.
+    # Tuned per race: 5-2=3, 2-1=1, 6-0=6 -> mean 3.333. Untuned: 5-5=0, 2-2=0, race 3 has no untuned stop.
+    assert block["simulator_tuned"]["mean"] == pytest.approx(10 / 3)
+    assert block["simulator_tuned"]["drivers"] == 6 and block["simulator_tuned"]["races"] == 3
+    assert block["simulator_untuned"]["mean"] == pytest.approx(0.0)
+    assert block["simulator_untuned"]["drivers"] == 4 and block["simulator_untuned"]["races"] == 2
+    assert block["simulator_tuned"]["ci95_low"] <= block["simulator_tuned"]["mean"] <= block["simulator_tuned"]["ci95_high"]

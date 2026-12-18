@@ -102,6 +102,22 @@
         "races": 27
       }
     },
+    "first_stop_error_minus_last_year": {
+      "simulator_tuned": {
+        "mean": 1.8660714285714286,
+        "ci95_low": 0.18294776119402986,
+        "ci95_high": 3.645354867829404,
+        "drivers": 336,
+        "races": 27
+      },
+      "simulator_untuned": {
+        "mean": 1.0089285714285714,
+        "ci95_low": -0.43076056102855237,
+        "ci95_high": 2.649918926474696,
+        "drivers": 336,
+        "races": 27
+      }
+    },
     "first_stop_compound_accuracy": {
       "simulator_tuned": {
         "mean": 0.5357142857142857,
@@ -236,6 +252,22 @@
         "mean": 8.10546875,
         "ci95_low": 6.5059689138232315,
         "ci95_high": 9.83938399510054,
+        "drivers": 512,
+        "races": 41
+      }
+    },
+    "first_stop_error_minus_last_year": {
+      "simulator_tuned": {
+        "mean": 1.314453125,
+        "ci95_low": -0.025253179709142582,
+        "ci95_high": 2.8239272374911897,
+        "drivers": 512,
+        "races": 41
+      },
+      "simulator_untuned": {
+        "mean": 0.462890625,
+        "ci95_low": -0.8256938406118575,
+        "ci95_high": 1.8963690476190465,
         "drivers": 512,
         "races": 41
       }
