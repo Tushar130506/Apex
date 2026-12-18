@@ -120,10 +120,10 @@ Win probability:
 | 50-70% | 44 | 60.7% | 56.8% |
 | 70-100% | 32 | 83.9% | 90.6% |
 
-Podium probability is less well calibrated: drivers given 85-100% reached the
-podium 84.3% of the time (108 rows, 94.1% predicted), and those given 15-50%
-did so more often than predicted. An explicit retirement component was tested on 2021-2025 and
-did not help, so it was not added.
+Podium probability is less well calibrated: drivers given 85-100% reached
+the podium 84.3% of the time (108 rows, 94.1% predicted), and those given
+15-50% did so more often than predicted. An explicit retirement component
+was tested on 2021-2025 and did not help, so it was not added.
 
 ### Championship checkpoints
 
@@ -264,10 +264,13 @@ safety-car and traffic laps are dropped. Output: `runs/race_pace/races.csv`,
   assumption, 0.032 s/kg at 1.6 kg/lap = 0.051 s/lap, is consistent.
 - **Tyre wear:** a 20-lap-old tyre is 0.9 s slower than a new one (median),
   highest at Suzuka and Bahrain (2.4 s) and Barcelona (1.7 s), lowest at
-  Monaco and Jeddah (0.2 s or less). The data has no compounds, so this is an
-  average over the tyres used.
+  Monaco and Jeddah (0.2 s or less), among circuits raced more than once.
+  These are each circuit's median before the shrinkage described below
+  (`raw_deg_at_20_laps_s` in `circuits.csv`; shrunk, about 2.1, 1.5, 0.4 and
+  0.2 s). The data has no compounds, so this is an average over the tyres
+  used.
 - **Wet or drying races** are flagged when the field's lap times spread more
-  than 6% (dry races: 1.5 to 4.9%) and left out of the circuit table: Imola
+  than 6% (dry races: 1.2 to 5.8%) and left out of the circuit table: Imola
   2021, Monaco 2022, Singapore 2022, Canada 2024, Australia 2025, Silverstone
   2025 and Brazil 2026, plus Monaco 2024 (dry; its red-flag restart and slow
   tyre-saving laps spread the times).
@@ -296,7 +299,7 @@ year, about as much as circuits differ, because compounds, temperature and
 rules change. So `circuit_table` now pulls each circuit's wear towards the
 all-track median, by more for circuits with few races (weight n·τ²/(n·τ²+σ²),
 with the between- and within-circuit variances estimated from the races;
-about 0.43 for one race, 0.8 for five). That is no worse than the all-track
+about 0.42 for one race, 0.78 for five). That is no worse than the all-track
 figure (-0.02 s, interval -0.13 to +0.10) while keeping real differences
 such as Bahrain and Suzuka (about 2.1 s) against Jeddah (0.2 s). The
 strategy model's default wear was lowered to the measured median (0.9 s at
@@ -305,11 +308,12 @@ of sample, since the default was set from the same races.
 
 **Track layout.** Layout features (lap length, corners, slow corners,
 corners per km, degrees turned per km, share of the lap cornering or on
-straights, longest straight) were computed for 33 circuits from track
-centrelines (`apex.features.track_layout`, MIT-licensed data in
-`data/reference/`). Each question was tested leave-one-circuit-out, which is
-where layout is useful: a circuit with no history (`python
-scripts/track_layout_study.py`, `runs/track_layout/study.json`).
+straights, longest straight) were computed for 33 circuits (30 of them in
+the race-pace table) from track centrelines (`apex.features.track_layout`,
+MIT-licensed data in `data/reference/`). Each question was tested
+leave-one-circuit-out, which is where layout is useful: a circuit with no
+history (`python scripts/track_layout_study.py`,
+`runs/track_layout/study.json`).
 
 | Does layout predict... | Layout error | Other circuits' median | Verdict |
 |---|---:|---:|---|
@@ -449,8 +453,8 @@ compound figures (`runs/strategy_validation_generic_compounds/`).
 
 - **Stop timing is the established gain:** the tuned simulator's first stop
   is 1.9 laps closer to the real one than repeating last year (95% interval
-  0.2 to 3.7) and 2.4 laps closer than with the generic compound figures
-  (0.9 to 3.9). Untuned it is 1.0 lap closer than last year (-0.4 to +2.7).
+  0.2 to 3.6) and 2.4 laps closer than with the generic compound figures
+  (0.9 to 3.9). Untuned it is 1.0 lap closer than last year (-0.4 to +2.6).
 - **Stop count:** ahead of the rules of thumb (+9.8 points against "always
   one stop", -8.1 to +28.6; +11.0 against "repeat last year", -6.1 to
   +28.8) but not established; against the generic-compound version -2.7
@@ -468,16 +472,17 @@ compound figures (`runs/strategy_validation_generic_compounds/`).
 - What is still missing: traffic and track position, rivals' stops, the
   timing of safety cars (stops under one are cheap), and three-stop races.
 
-**Qatar 2026 (29 November, not among the validated races: the validation
-was run before it was in the race-pace table, and each target sees only
-earlier races, so adding it changes none of those results).** All eight lead-lap finishers stopped twice, six of them under
-the lap-11 safety car, because of the 27-lap limit; six ran medium, hard,
-hard. With the limit and measured compounds the simulator chose two stops
-for every driver (right), on laps 19 and 39 against a real lap 11 driven
-by the safety car. Untuned it chose medium, hard, hard, the real sequence;
-tuned (wear x2.0, 15 s per stop) it chose softs for both stints. Without
-the limit it chose one stop (wrong). (`python scripts/check_race_strategy.py --race-id 2026_22
---circuit losail`, `runs/strategy_validation/race_checks/2026_22.csv`.)
+**Qatar 2026 (29 November, not among the validated races: the validation was
+run before it was in the race-pace table, and each target sees only earlier
+races, so adding it changes none of those results).** All eight lead-lap
+finishers stopped twice, six of them under the lap-11 safety car, because of
+the 27-lap limit; six ran medium, hard, hard. With the limit and measured
+compounds the simulator chose two stops for every driver (right), on laps 19
+and 39 against a real lap 11 driven by the safety car. Untuned it chose
+medium, hard, hard, the real sequence; tuned (wear x2.0, 15 s per stop) it
+chose softs for both stints. Without the limit it chose one stop (wrong).
+(`python scripts/check_race_strategy.py --race-id 2026_22 --circuit losail`,
+`runs/strategy_validation/race_checks/2026_22.csv`.)
 
 ### Stop count as a probability (experiment, not adopted)
 
@@ -529,17 +534,19 @@ forecasting one.
   per driver, `summary.json`), `python scripts/strategy_choice.py`.
 
 Files: `runs/strategy_validation/` (`drivers.csv` has every driver's real
-and simulated plan; `plan_times.csv` the best expected time at each stop count; `calibration_grid.csv` the 2024 tuning; `summary.json`
-the figures above). `--from-results` re-scores the stored results without
-simulating; `--generic-compounds` reproduces the earlier version.
+and simulated plan; `plan_times.csv` the best expected time at each stop
+count; `calibration_grid.csv` the 2024 tuning; `summary.json` the figures
+above). `--from-results` re-scores the stored results without simulating;
+`--generic-compounds` reproduces the earlier version.
 
 ## Forecasts
 
-Updated 28 November 2026 (recomputed after the review fixes). The feature table ends at round 19 (Mexico City).
-Rounds 20 (São Paulo) and 21 (Las Vegas) are added from their official
-classifications and qualifying times (Jolpica API) through `--extra-results`,
-so they feed prior-race form and qualifying pace but no practice pace. Lap
-timing from FastF1 now needs an F1TV account, so no laps were processed.
+Updated 28 November 2026 (recomputed after the review fixes). The feature
+table ends at round 19 (Mexico City). Rounds 20 (São Paulo) and 21 (Las
+Vegas) are added from their official classifications and qualifying times
+(Jolpica API) through `--extra-results`, so they feed prior-race form and
+qualifying pace but no practice pace. Lap timing from FastF1 now needs an
+F1TV account, so no laps were processed.
 
 How the pre-weekend (form-only) forecasts did:
 
@@ -615,8 +622,8 @@ With qualifying times known and only practice and the track rate missing
 (the Las Vegas case, `--keep-qualifying`), leaving them out gives 1.039
 against 1.115 filled (difference 0.076, 95% interval 0.037 to 0.112; per
 race in `runs/feature_tests/masked_practice_inputs.csv`), level with the
-full model given the real practice values (1.045). Re-run `race_weekend.py` once Jolpica adds the qualifying times: the
-full model then applies.
+full model given the real practice values (1.045). Re-run `race_weekend.py`
+once Jolpica adds the qualifying times: the full model then applies.
 
 Championship after round 21, sprints included (the six 2026 sprints are in
 `data/manual/sprint_results_2026.csv`), two races left and no sprints
@@ -631,16 +638,16 @@ remaining:
 | Russell | 264 | | Racing Bulls | 114 |
 | Leclerc | 250 | | Alpine | 87 |
 
-Both titles are settled (`title_status` clinched for Antonelli and Mercedes).
-Verstappen finishes second in every simulation; third place is open between
-Norris (40%), Russell (32%) and Hamilton (24%). Completed races count their
-official points where the table has them; rounds 20 and 21 and the sprints
-are scored from classified positions, so check them against the official
-standings before quoting them.
+Both titles are settled (`title_status` clinched for Antonelli and
+Mercedes). Verstappen finishes second in all but about 0.1% of simulations
+(third in the rest); third place is open between Norris (40%), Russell (32%)
+and Hamilton (24%). Completed races count their official points where the
+table has them; rounds 20 and 21 and the sprints are scored from classified
+positions, so check them against the official standings before quoting them.
 
-Files: `runs/forecast_2026_22/`, `runs/forecast_2026_22_post_qualifying/`, `runs/season_forecast_2026/`. The stored
-`runs/forecast_2026_20/` and `runs/forecast_2026_21/` are the pre-race
-forecasts for those rounds.
+Files: `runs/forecast_2026_22/`, `runs/forecast_2026_22_post_qualifying/`,
+`runs/season_forecast_2026/`. The stored `runs/forecast_2026_20/` and
+`runs/forecast_2026_21/` are the pre-race forecasts for those rounds.
 
 To refresh after a race, or after qualifying:
 

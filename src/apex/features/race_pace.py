@@ -31,7 +31,7 @@ NEUTRALISED_RATIO = 1.07   # field median this much slower than usual -> safety 
 OUTLIER_RATIO = 1.05       # a driver's lap this much slower than their own usual -> traffic or incident
 MIN_CLEAN_LAPS = 150       # per race, across all drivers
 MIN_DRIVERS = 8
-MIXED_SPREAD = 1.06        # field_spread above this -> wet or drying race (dry races: 1.015-1.05)
+MIXED_SPREAD = 1.06        # field_spread above this -> wet or drying race (dry races: 1.012-1.058)
 RED_FLAG_PIT_S = 60.0      # pit-lane time above this: waiting in the pit lane under a red flag
 RED_FLAG_MIN_CARS = 5      # long pit-lane times within a lap of each other that make a stoppage
 

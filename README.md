@@ -58,7 +58,7 @@ Pirelli's stint limits (Qatar) are enforced. Two settings the simulator
 cannot know (a scale on tyre wear and a time cost per stop for rejoining in
 traffic) were tuned on 2024 and frozen. The one established gain is stop
 timing: 1.9 laps closer to the real first stop than repeating last year
-(95% interval 0.2 to 3.7). The lead on stop count (+9.8 points over "always
+(95% interval 0.2 to 3.6). The lead on stop count (+9.8 points over "always
 one stop", -8.1 to +28.6) is not established, and on compound choice it
 is no better than "always hard". Measuring compound pace (soft is 0.09 s a
 lap faster than medium in races, not the 0.7 s assumed before) brought the
@@ -489,8 +489,9 @@ Candidates proposed by the surrogate must be re-run in CFD.
 - **Strategy and race simulation:** one car, no traffic or rivals' stops, no
   incident-specific retirement hazards, and no live timing feed. Checked
   against real strategies in `runs/strategy_validation/` (see
-  `RACE_MODEL_REPORT.md`): it predicts the number of stops better than when to
-  make them.
+  `RACE_MODEL_REPORT.md`): its first-stop timing is measurably closer than
+  repeating last year, its stop-count lead over simple rules is not
+  established, and its compound choice is no better than "always hard".
 
 ## Other documents
 

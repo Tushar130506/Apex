@@ -117,7 +117,7 @@ class ParametricPace:
     def for_lap_length(cls, length_km: float, burn_kg_per_lap: float = 1.6) -> "ParametricPace":
         """Pace model for a circuit with no measured races, from its lap length.
 
-        Across 126 dry races (2021-2026) the per-lap gain from fuel burn and
+        Across 127 dry races (2021-2026) the per-lap gain from fuel burn and
         track grip followed lap length (Spearman -0.75; scripts/track_layout_study.py):
         ``progress = 0.0248 - 0.0161 * length_km`` s/lap. No layout measure
         predicted tyre wear, so wear stays at the default.
