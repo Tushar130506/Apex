@@ -90,20 +90,8 @@ def load_results(
 
 @st.cache_data(show_spinner="Loading championship forecast...")
 def load_championship_forecast() -> tuple[pd.DataFrame, pd.DataFrame, str]:
-    candidates = sorted(
-        (ROOT / "runs").glob("**/driver_forecast.parquet"),
-        key=lambda path: path.stat().st_mtime_ns,
-        reverse=True,
-    )
-    for driver_path in candidates:
-        constructor_path = driver_path.with_name("constructor_forecast.parquet")
-        if constructor_path.exists():
-            return (
-                pd.read_parquet(driver_path),
-                pd.read_parquet(constructor_path),
-                str(driver_path.parent),
-            )
-    return pd.DataFrame(), pd.DataFrame(), ""
+    # The latest checkpoint by season and completed races, not the newest file.
+    return reporting.championship_forecast(ROOT / "runs")
 
 
 @st.cache_data(show_spinner="Loading model comparison...")

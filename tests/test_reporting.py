@@ -72,3 +72,24 @@ def test_strategy_validation_reads_the_test_seasons():
     assert validation.methods["stop_accuracy_pct"].dropna().between(0, 100).all()
     assert validation.methods["compound_accuracy_pct"].dropna().between(0, 100).all()
     assert {"actual_plan", "tuned_plan"} <= set(validation.examples.columns)
+
+
+def test_championship_forecast_takes_the_latest_checkpoint_not_the_newest_file(tmp_path):
+    # The dashboard used to take whichever driver_forecast.parquet had the newest
+    # file time; on a fresh clone that is checkout order, so a stale mid-season
+    # checkpoint could replace the current outlook.
+    import os
+    for name, summary, favourite in (("season_forecast_2026", {"season": 2026, "completed_races": 21}, "NOR"),
+                                     ("championship_forecast_2026_as_of_9", {"completed_races": 9}, "RUS")):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "summary.json").write_text(json.dumps(summary))
+        pd.DataFrame({"driver": [favourite]}).to_parquet(folder / "driver_forecast.parquet")
+        pd.DataFrame({"team": ["T"]}).to_parquet(folder / "constructor_forecast.parquet")
+    stale = tmp_path / "championship_forecast_2026_as_of_9" / "driver_forecast.parquet"
+    os.utime(stale, (2_000_000_000, 2_000_000_000))   # newest file on disk
+    drivers, constructors, source = reporting.championship_forecast(tmp_path)
+    assert list(drivers["driver"]) == ["NOR"] and Path(source).name == "season_forecast_2026"
+    assert reporting.championship_forecast(tmp_path / "missing")[2] == ""
+    drivers, _, source = reporting.championship_forecast()
+    assert Path(source).name == "season_forecast_2026" and not drivers.empty

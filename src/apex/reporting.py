@@ -94,6 +94,32 @@ def season_forecast(runs: Path = RUNS) -> SeasonForecast | None:
     )
 
 
+def championship_forecast(runs: Path = RUNS) -> tuple[pd.DataFrame, pd.DataFrame, str]:
+    """(drivers, constructors, folder) of the latest stored championship forecast.
+
+    "Latest" is the most completed races of the newest season, read from each
+    folder's ``summary.json`` (season from the folder name when the summary has
+    none); file times are not used, since a fresh clone sets them in checkout
+    order. Empty frames and "" when there is none.
+    """
+    best = None
+    for drivers in Path(runs).glob("*/driver_forecast.parquet"):
+        teams = drivers.with_name("constructor_forecast.parquet")
+        summary_path = drivers.with_name("summary.json")
+        if not (teams.exists() and summary_path.exists()):
+            continue
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        named = re.search(r"(?<!\d)(\d{4})(?!\d)", drivers.parent.name)
+        season = int(summary.get("season") or (named.group(1) if named else 0))
+        key = (season, int(summary.get("completed_races", 0)), drivers.parent.name)
+        if best is None or key > best[0]:
+            best = (key, drivers, teams)
+    if best is None:
+        return pd.DataFrame(), pd.DataFrame(), ""
+    _, drivers, teams = best
+    return pd.read_parquet(drivers), pd.read_parquet(teams), str(drivers.parent)
+
+
 @dataclass(frozen=True)
 class ModelAccuracy:
     overall: dict
@@ -241,6 +267,7 @@ __all__ = [
     "StrategyValidation",
     "RaceForecast",
     "SeasonForecast",
+    "championship_forecast",
     "feature_tests",
     "model_accuracy",
     "race_forecasts",
