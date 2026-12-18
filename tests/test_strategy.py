@@ -288,8 +288,14 @@ def test_api_rejects_a_race_too_long_to_search():
     pytest.importorskip("httpx")
     from fastapi.testclient import TestClient
     from apex.api.app import app
-    body = dict(lap=1, total_laps=1000, compound="MEDIUM", tyre_age=0, fuel_kg=100, base_pace=88, n_samples=100)
-    assert TestClient(app).post("/strategy", json=body).status_code == 422
+    # Boundary cases only, each with almost no laps left to search, so a
+    # regressed cap fails at once (200 instead of 422) rather than hanging CI.
+    client = TestClient(app)
+    body = dict(lap=100, total_laps=101, compound="MEDIUM", tyre_age=0, fuel_kg=100, base_pace=88, n_samples=100)
+    assert client.post("/strategy", json=body).status_code == 422
+    # 100 laps is allowed.
+    body = dict(body, lap=99, total_laps=100, fuel_kg=2)
+    assert client.post("/strategy", json=body).status_code == 200
 
 
 def test_api_aero_rejects_non_physical_drag_and_lift():
