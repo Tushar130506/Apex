@@ -3,7 +3,11 @@
     "first_scored_season": 2021,
     "warmup_races_for_calibration": 39,
     "refit": "before every race, on all earlier races",
-    "seed": 0
+    "seed": 0,
+    "later_calibration": "beta",
+    "beta_a": 0.98311640429969,
+    "beta_b": 1.1334373183871238,
+    "beta_race_id": "2026_19"
   },
   "overall": {
     "races": 133,

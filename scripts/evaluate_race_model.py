@@ -5,6 +5,10 @@ Every race from ``--first-season`` onward is predicted from strictly earlier
 races. The report compares the model with picking the pole-sitter, with a
 grid-only probability model refitted the same way, and (when its stored
 predictions are available) with the previous classifier.
+
+``--protocol-only`` refits nothing: it adds the later-place calibration record
+(method and last fitted beta map) to the protocol block of an existing
+``--out/metrics.json`` from the stored ``race_predictions.parquet``.
 """
 from __future__ import annotations
 
@@ -22,6 +26,7 @@ from apex.models.race_order import (
     LATER_CALIBRATION,
     LATER_CALIBRATIONS,
     evaluate_predictions,
+    later_calibration_record,
     paired_bootstrap,
     reliability_table,
     walk_forward_order,
@@ -46,6 +51,31 @@ def _per_race(frame: pd.DataFrame, probability: str) -> pd.DataFrame:
     ).set_index("race_id")
 
 
+def build_protocol(first_season: int, warmup_races: int, seed: int, predictions: pd.DataFrame) -> dict:
+    """The metrics.json protocol block, including the later-place calibration used."""
+    return {
+        "first_scored_season": first_season,
+        "warmup_races_for_calibration": warmup_races,
+        "refit": "before every race, on all earlier races",
+        "seed": seed,
+        **later_calibration_record(predictions),
+    }
+
+
+def refresh_protocol(folder: str | Path) -> dict:
+    """Re-score path: add the calibration record to a stored metrics.json.
+
+    Reads ``race_predictions.parquet`` in ``folder`` and rewrites only the
+    ``protocol`` block of ``metrics.json``; every other figure is left as stored.
+    """
+    folder = Path(folder)
+    report = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
+    predictions = pd.read_parquet(folder / "race_predictions.parquet")
+    report["protocol"] = {**report["protocol"], **later_calibration_record(predictions)}
+    (folder / "metrics.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--features", default="runs/walk_forward_championship/input_features.parquet")
@@ -57,7 +87,14 @@ def main() -> None:
         "--later-calibration", choices=LATER_CALIBRATIONS, default=None,
         help=f"calibration of the places behind the winner (default: {LATER_CALIBRATION})",
     )
+    parser.add_argument(
+        "--protocol-only", action="store_true",
+        help="no refit: add the calibration record to --out/metrics.json from its stored predictions",
+    )
     args = parser.parse_args()
+    if args.protocol_only:
+        print(json.dumps(refresh_protocol(args.out)["protocol"], indent=2))
+        return
 
     features = build_order_features(pd.read_parquet(args.features))
     order = race_order(features["race_id"])
@@ -93,12 +130,7 @@ def main() -> None:
         return row
 
     report = {
-        "protocol": {
-            "first_scored_season": args.first_season,
-            "warmup_races_for_calibration": len(warmup),
-            "refit": "before every race, on all earlier races",
-            "seed": args.seed,
-        },
+        "protocol": build_protocol(args.first_season, len(warmup), args.seed, predictions),
         "overall": summarise(predictions),
         "by_season": {
             int(season): summarise(group) for season, group in predictions.groupby("season")

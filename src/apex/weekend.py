@@ -13,6 +13,7 @@ import pandas as pd
 
 from apex.features.form_features import race_order
 from apex.models.forecast import add_upcoming_race, append_results, predict_race
+from apex.models.race_order import later_calibration_record
 
 PIT_LANE = 0
 SHOWN = [
@@ -77,6 +78,27 @@ def extra_result_files(features: pd.DataFrame, race_id: str, folder: str | Path 
     return sorted(found, key=lambda path: int(race_order(pd.Series([path.stem])).iloc[0]))
 
 
+def forecast_summary(
+    forecast: pd.DataFrame, race_id: str, track: str | None, extra_results: list[str | Path] = ()
+) -> dict:
+    """``summary.json`` content for a forecast sorted by predicted position."""
+    return {
+        "race_id": race_id,
+        "track": track,
+        "forecast_mode": str(forecast["forecast_mode"].iloc[0]),
+        "trained_on_races": int(forecast["training_races"].iloc[0]),
+        "trained_through_race": int(forecast["training_through_race"].iloc[0]),
+        "win_temperature": float(forecast["temperature"].iloc[0]),
+        **{key: value for key, value in later_calibration_record(forecast).items() if key != "beta_race_id"},
+        "predicted_winner": str(forecast["driver"].iloc[0]),
+        "predicted_winner_probability": float(forecast["race_probability"].iloc[0]),
+        "extra_results": [str(path) for path in extra_results],
+        "missing_weekend_inputs": [
+            column for column in str(forecast["missing_weekend_inputs"].iloc[0]).split(", ") if column
+        ],
+    }
+
+
 def forecast_and_save(
     table: pd.DataFrame,
     race_id: str,
@@ -98,20 +120,7 @@ def forecast_and_save(
     output.mkdir(parents=True, exist_ok=True)
     forecast.to_parquet(output / "race_forecast.parquet", index=False)
     forecast[SHOWN].to_csv(output / "race_forecast.csv", index=False, float_format="%.4f")
-    summary = {
-        "race_id": race_id,
-        "track": track,
-        "forecast_mode": str(forecast["forecast_mode"].iloc[0]),
-        "trained_on_races": int(forecast["training_races"].iloc[0]),
-        "trained_through_race": int(forecast["training_through_race"].iloc[0]),
-        "win_temperature": float(forecast["temperature"].iloc[0]),
-        "predicted_winner": str(forecast["driver"].iloc[0]),
-        "predicted_winner_probability": float(forecast["race_probability"].iloc[0]),
-        "extra_results": [str(path) for path in extra_results],
-        "missing_weekend_inputs": [
-            column for column in str(forecast["missing_weekend_inputs"].iloc[0]).split(", ") if column
-        ],
-    }
+    summary = forecast_summary(forecast, race_id, track, extra_results)
     (output / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return forecast, summary
 
@@ -121,6 +130,7 @@ __all__ = [
     "SHOWN",
     "extra_result_files",
     "forecast_and_save",
+    "forecast_summary",
     "grid_table",
     "parse_grid",
     "starting_grid",

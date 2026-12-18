@@ -3,7 +3,8 @@
     "first_scored_season": 2021,
     "warmup_races_for_calibration": 39,
     "refit": "before every race, on all earlier races",
-    "seed": 0
+    "seed": 0,
+    "later_calibration": "temperature"
   },
   "overall": {
     "races": 133,

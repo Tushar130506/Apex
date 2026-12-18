@@ -374,9 +374,32 @@ def paired_bootstrap(
     }
 
 
+def later_calibration_record(predictions: pd.DataFrame) -> dict:
+    """Which later-place calibration produced ``predictions``, for stored summaries.
+
+    For the beta map, the ``(a, b)`` fitted for the last race in calendar order
+    is included, with that race's id.
+    """
+    if "later_calibration" in predictions and predictions["later_calibration"].notna().any():
+        methods = set(predictions["later_calibration"].dropna().astype(str))
+        if len(methods) != 1:
+            raise ValueError(f"predictions mix later calibrations: {sorted(methods)}")
+        method = methods.pop()
+    elif "order_temperature" in predictions:
+        method = "temperature"
+    else:
+        raise ValueError("predictions do not say how the places behind the winner were calibrated")
+    record: dict = {"later_calibration": method}
+    if method == "beta":
+        last = predictions.loc[race_order(predictions["race_id"]).idxmax()]
+        record.update(beta_a=float(last["beta_a"]), beta_b=float(last["beta_b"]), beta_race_id=str(last["race_id"]))
+    return record
+
+
 __all__ = [
     "LATER_CALIBRATION",
     "RaceOrderModel",
+    "later_calibration_record",
     "beta_later_strengths",
     "fit_beta_map",
     "describe_race",
