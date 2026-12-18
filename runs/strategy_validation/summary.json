@@ -102,7 +102,7 @@
         "races": 27
       }
     },
-    "first_stop_error_minus_last_year": {
+    "first_stop_laps_closer_than_last_year": {
       "simulator_tuned": {
         "mean": 1.8660714285714286,
         "ci95_low": 0.18294776119402986,
@@ -256,7 +256,7 @@
         "races": 41
       }
     },
-    "first_stop_error_minus_last_year": {
+    "first_stop_laps_closer_than_last_year": {
       "simulator_tuned": {
         "mean": 1.314453125,
         "ci95_low": -0.025253179709142582,

@@ -388,7 +388,7 @@ def summarise(drivers: pd.DataFrame) -> dict:
         "tuned_minus_baseline_stop_accuracy": tuned_minus,
         "race_level_stop_count": race_level,
         "first_stop_abs_error_laps": first,
-        "first_stop_error_minus_last_year": first_minus_last_year,
+        "first_stop_laps_closer_than_last_year": first_minus_last_year,
         "first_stop_compound_accuracy": compound,
         "actual_stop_counts": {str(k): int(v) for k, v in actual.value_counts().sort_index().items()},
         "tuned_stop_counts": {str(k): int(v) for k, v in drivers["tuned_stops"].value_counts().sort_index().items()},

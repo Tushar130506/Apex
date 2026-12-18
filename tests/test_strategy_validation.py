@@ -136,7 +136,7 @@ def test_summary_reports_first_stop_error_against_last_year_paired():
                 tuned_stops=1, untuned_stops=1, actual_first_stop=20, last_year_first_stop=last_year,
                 tuned_first_stop=tuned, untuned_first_stop=untuned, actual_plan="L20 HARD",
                 tuned_plan="L18 HARD", untuned_plan="L18 HARD", last_year_first_compound="HARD"))
-    block = summarise(pd.DataFrame(rows))["first_stop_error_minus_last_year"]
+    block = summarise(pd.DataFrame(rows))["first_stop_laps_closer_than_last_year"]
     # last-year error minus simulator error: positive means the simulator is closer.
     # Tuned per race: 5-2=3, 2-1=1, 6-0=6 -> mean 3.333. Untuned: 5-5=0, 2-2=0, race 3 has no untuned stop.
     assert block["simulator_tuned"]["mean"] == pytest.approx(10 / 3)
