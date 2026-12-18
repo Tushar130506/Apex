@@ -99,6 +99,7 @@ def predict_race(
     calibration_races: int = 40,
     seed: int = 0,
     simulations: int = 20000,
+    later_calibration: str | None = None,
 ) -> pd.DataFrame:
     """Forecast one race from earlier races plus whatever is known pre-race.
 
@@ -131,7 +132,8 @@ def predict_race(
         if position >= MIN_TRAINING_RACES
     ][-calibration_races:]
     predictions = walk_forward_order(
-        features, warmup + [target_order], columns=columns, seed=seed, simulations=simulations
+        features, warmup + [target_order], columns=columns, seed=seed, simulations=simulations,
+        later_calibration=later_calibration,
     )
     result = predictions[predictions["race_id"].eq(race_id)].copy()
     result["forecast_mode"] = "post-qualifying" if post_qualifying else "pre-weekend"

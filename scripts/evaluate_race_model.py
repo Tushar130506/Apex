@@ -19,6 +19,8 @@ import pandas as pd
 sys.path.insert(0, "src")
 from apex.features.form_features import build_order_features, race_order
 from apex.models.race_order import (
+    LATER_CALIBRATION,
+    LATER_CALIBRATIONS,
     evaluate_predictions,
     paired_bootstrap,
     reliability_table,
@@ -51,6 +53,10 @@ def main() -> None:
     parser.add_argument("--previous-predictions", default="runs/walk_forward_championship_2023_2026/race_predictions.parquet")
     parser.add_argument("--out", default="runs/race_order_walk_forward")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--later-calibration", choices=LATER_CALIBRATIONS, default=None,
+        help=f"calibration of the places behind the winner (default: {LATER_CALIBRATION})",
+    )
     args = parser.parse_args()
 
     features = build_order_features(pd.read_parquet(args.features))
@@ -61,7 +67,9 @@ def main() -> None:
         value for position, value in enumerate(orders)
         if position >= MIN_TRAINING_RACES and value < targets[0]
     ]
-    scored = walk_forward_order(features, warmup + targets, seed=args.seed)
+    scored = walk_forward_order(
+        features, warmup + targets, seed=args.seed, later_calibration=args.later_calibration
+    )
     scored["_order"] = race_order(scored["race_id"])
     predictions = scored[scored["_order"].isin(targets)].drop(columns="_order").reset_index(drop=True)
     grid_only = features[["race_id", "driver"]].assign(

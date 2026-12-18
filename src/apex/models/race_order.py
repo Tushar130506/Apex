@@ -14,8 +14,12 @@ import numpy as np
 import pandas as pd
 
 from apex.features.form_features import ORDER_MODEL_COLUMNS, race_order
+from scipy.optimize import minimize
+
 from apex.models.plackett_luce import (
     DEFAULT_STAGE_WEIGHTS,
+    RaceLayout,
+    _stage_terms,
     BoostedPlackettLuce,
     LinearPlackettLuce,
     NeuralPlackettLuce,
@@ -28,6 +32,15 @@ from apex.models.plackett_luce import (
 
 MIN_CALIBRATION_RACES = 12
 POINTS_POSITIONS = 10
+# How the places behind the winner are calibrated. "temperature" (published):
+# one divisor fitted on places 2-3. "beta": the beta-calibration map
+# ``a * log p + b * log(1 - p)`` on the raw win softmax ``p`` (the diagonal case
+# of Dirichlet calibration, Kull et al. 2019), fitted on places 2-3 and shrunk
+# towards the identity. Tested and reported in RACE_MODEL_REPORT.md.
+LATER_CALIBRATION = "temperature"
+LATER_CALIBRATIONS = ("temperature", "beta")
+LATER_STAGE_WEIGHTS = (0.0, 1.0, 1.0)
+BETA_PRIOR_STRENGTH = 10.0
 
 
 def _has_lightgbm() -> bool:
@@ -161,6 +174,56 @@ def _calibration_temperatures(history: list[pd.DataFrame]) -> tuple[float, float
     return win, later
 
 
+def _beta_inputs(raw: np.ndarray, race_id) -> tuple[np.ndarray, np.ndarray]:
+    """log p and log(1 - p) of the raw win softmax, race by race."""
+    values = np.asarray(raw, dtype=float)
+    p = np.clip(win_probabilities(pd.Series(np.asarray(race_id)), values), 1e-12, 1.0 - 1e-9)
+    return np.log(p), np.log1p(-p)
+
+
+def beta_later_strengths(raw: np.ndarray, race_id, a: float, b: float) -> np.ndarray:
+    """Later-place log-strengths ``a * log p + b * log(1 - p)``; (1, 0) is the raw softmax."""
+    log_p, log_q = _beta_inputs(raw, race_id)
+    return a * log_p + b * log_q
+
+
+def fit_beta_map(
+    raw: np.ndarray,
+    race_id,
+    layout: RaceLayout,
+    *,
+    prior_strength: float = BETA_PRIOR_STRENGTH,
+    stage_weights: tuple[float, ...] = LATER_STAGE_WEIGHTS,
+) -> tuple[float, float]:
+    """Fit (a, b) on already-scored races, places 2-3 only, shrunk to (1, 0).
+
+    ``a = exp(t)``; the penalty ``prior_strength / 2 * (t**2 + b**2)`` is worth
+    ``prior_strength`` pseudo-races, as for the temperatures.
+    """
+    if layout.races == 0:
+        return 1.0, 0.0
+    log_p, log_q = _beta_inputs(raw, race_id)
+
+    def objective(theta: np.ndarray) -> tuple[float, np.ndarray]:
+        a = np.exp(theta[0])
+        loss, gradient, _ = _stage_terms(a * log_p + theta[1] * log_q, layout, stage_weights)
+        value = loss + 0.5 * prior_strength * float(theta @ theta)
+        grad = np.array([a * float(gradient @ log_p), float(gradient @ log_q)])
+        return value, grad + prior_strength * theta
+
+    solution = minimize(objective, np.zeros(2), jac=True, method="L-BFGS-B")
+    return float(np.exp(solution.x[0])), float(solution.x[1])
+
+
+def _calibration_beta(history: list[pd.DataFrame]) -> tuple[float, float]:
+    """Beta map for the places behind the winner, same history rule as the temperatures."""
+    if len(history) < MIN_CALIBRATION_RACES:
+        return 1.0, 0.0
+    scored = pd.concat(history, ignore_index=True)
+    layout = build_layout(scored["race_id"], scored["finish_position"])
+    return fit_beta_map(scored["raw_strength"].to_numpy(), scored["race_id"].to_numpy(), layout)
+
+
 def walk_forward_order(
     data: pd.DataFrame,
     target_orders: list[int],
@@ -171,13 +234,21 @@ def walk_forward_order(
     use_boosting: bool = True,
     simulations: int = 20000,
     calibration_history: list[pd.DataFrame] | None = None,
+    later_calibration: str | None = None,
 ) -> pd.DataFrame:
     """Predict each target race from strictly earlier races.
 
     For every target the model is refitted on all earlier completed races. The
     temperature is fitted only on earlier *out-of-sample* predictions from this
     same loop, so calibration never sees the race it is applied to.
+
+    ``later_calibration`` ("temperature" or "beta", default
+    :data:`LATER_CALIBRATION`) chooses how the places behind the winner are
+    calibrated; the win always keeps its own temperature.
     """
+    method = LATER_CALIBRATION if later_calibration is None else later_calibration
+    if method not in LATER_CALIBRATIONS:
+        raise ValueError(f"later_calibration must be one of {LATER_CALIBRATIONS}, not {method!r}")
     frame = data.copy()
     frame["_order"] = race_order(frame["race_id"])
     history = list(calibration_history or [])
@@ -195,16 +266,26 @@ def walk_forward_order(
         ).fit(training)
         raw = model.strengths(target)
         temperature, order_temperature = _calibration_temperatures(history)
+        if method == "beta":
+            beta_a, beta_b = _calibration_beta(history)
+            later = beta_later_strengths(raw, target["race_id"].to_numpy(), beta_a, beta_b)
+        else:
+            later = raw / order_temperature
         described = describe_race(
             target.drop(columns="_order"),
             raw / temperature,
-            later_strengths=raw / order_temperature,
+            later_strengths=later,
             simulations=simulations,
             seed=seed + position,
         )
         described["raw_strength"] = raw
         described["temperature"] = temperature
-        described["order_temperature"] = order_temperature
+        if method == "beta":
+            described["later_calibration"] = method
+            described["beta_a"] = beta_a
+            described["beta_b"] = beta_b
+        else:
+            described["order_temperature"] = order_temperature
         described["training_races"] = model.training_races_
         described["training_through_race"] = int(training["_order"].max())
         predictions.append(described)
@@ -292,7 +373,10 @@ def paired_bootstrap(
 
 
 __all__ = [
+    "LATER_CALIBRATION",
     "RaceOrderModel",
+    "beta_later_strengths",
+    "fit_beta_map",
     "describe_race",
     "evaluate_predictions",
     "paired_bootstrap",
