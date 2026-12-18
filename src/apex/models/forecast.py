@@ -105,7 +105,9 @@ def predict_race(
 
     With a starting grid the full model is used; before qualifying only the
     prior-race form model is. The preceding ``calibration_races`` are predicted
-    the same way first, purely to fit the temperature on out-of-sample races.
+    the same way first, purely to fit the calibration on out-of-sample races:
+    the win temperature and, by default, the beta map for places 2-3
+    (``later_calibration``, see :func:`apex.models.race_order.walk_forward_order`).
     """
     features = build_order_features(table)
     order = race_order(features["race_id"])

@@ -12,9 +12,9 @@ from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import minimize
 
 from apex.features.form_features import ORDER_MODEL_COLUMNS, race_order
-from scipy.optimize import minimize
 
 from apex.models.plackett_luce import (
     DEFAULT_STAGE_WEIGHTS,

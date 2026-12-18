@@ -1,4 +1,4 @@
-"""Beta calibration of the places behind the winner (tested alternative to a temperature)."""
+"""Beta calibration of the places behind the winner (the adopted default; a temperature is the alternative)."""
 import numpy as np
 import pandas as pd
 import pytest
