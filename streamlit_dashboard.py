@@ -332,7 +332,7 @@ def render_season_hub() -> None:
             st.caption("Pre-weekend forecasts use form only and are much weaker than forecasts made after qualifying.")
         if chosen.later_calibration != "beta":
             st.caption("Made before the podium calibration change (beta map); win probabilities are unaffected, "
-                       "podium figures may differ by about 1 point.")
+                       "podium figures may differ by up to a few points.")
         shown = [c for c in ("driver", "team", "grid_position", "race_probability", "podium_probability",
                              "points_probability", "expected_position")
                  if c in chosen.table and chosen.table[c].notna().any()]

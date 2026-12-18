@@ -135,4 +135,4 @@ def test_dashboard_flags_forecasts_made_before_the_beta_map():
     if shown.later_calibration == "beta":
         assert not notes
     else:
-        assert notes == [BETA_NOTE + "; win probabilities are unaffected, podium figures may differ by about 1 point."]
+        assert notes == [BETA_NOTE + "; win probabilities are unaffected, podium figures may differ by up to a few points."]
