@@ -3,17 +3,42 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+import math
+
 import joblib
 import logging
 
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
 
 from apex.aero.vehicle_bridge import lap_time_delta
 from apex.strategy.pace_model import ParametricPace
 from apex.strategy.race_simulator import Assumptions, RaceState, recommend
 
 app = FastAPI(title="APEX", version="0.1.0")
+
+
+def _json_safe(value):
+    """Non-finite floats as text: JSON has no NaN or Infinity."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    return value
+
+
+@app.exception_handler(RequestValidationError)
+async def _validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
+    # The default handler echoes the rejected input, so a NaN or Infinity in the
+    # request would turn its 422 reply into a 500 while encoding it.
+    return JSONResponse(status_code=422, content={"detail": _json_safe(jsonable_encoder(error.errors()))})
+
+
 def _load_pace() -> ParametricPace:
     """Use the pace fit from a training run: APEX_RUN=runs/<name>. Falls back to labelled default assumptions."""
     run = os.environ.get("APEX_RUN")
@@ -28,8 +53,13 @@ def _load_pace() -> ParametricPace:
 PACE = _load_pace()
 
 
+MAX_TOTAL_LAPS = 100   # no F1 race runs this long; the plan search grows with the cube of the laps left
+
+
 class StrategyRequest(BaseModel):
-    lap: int = Field(ge=1); total_laps: int = Field(ge=1); compound: str; tyre_age: int = Field(ge=0)
+    # JSON parsing here accepts NaN and Infinity; refuse them (422) rather than fail on the reply (500).
+    model_config = ConfigDict(allow_inf_nan=False)
+    lap: int = Field(ge=1); total_laps: int = Field(ge=1, le=MAX_TOTAL_LAPS); compound: str; tyre_age: int = Field(ge=0)
     fuel_kg: float = Field(ge=0); base_pace: float = Field(gt=0)
     compounds_used: list[str] = []   # dry compounds already run in this race (two-compound rule)
     data_ok: bool = True; data_msg: str = "ok"; ood_reasons: list[str] = []
@@ -65,10 +95,14 @@ def strategy(r: StrategyRequest):
 
 
 class AeroRequest(BaseModel):
-    cd: float; cl: float; base_cd: float; base_cl: float
+    model_config = ConfigDict(allow_inf_nan=False)
+    cd: float = Field(gt=0); cl: float; base_cd: float = Field(gt=0); base_cl: float   # cl > 0 is downforce
 
 
 @app.post("/aero/lap-delta")
 def aero_lap_delta(r: AeroRequest):
-    return {"est_lap_delta_s": lap_time_delta((r.cd, r.cl), (r.base_cd, r.base_cl)),
-            "label": "ESTIMATE from unvalidated generic vehicle model"}
+    try:
+        delta = lap_time_delta((r.cd, r.cl), (r.base_cd, r.base_cl))
+    except ValueError as error:   # lift beyond what the generic model can drive
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    return {"est_lap_delta_s": delta, "label": "ESTIMATE from unvalidated generic vehicle model"}

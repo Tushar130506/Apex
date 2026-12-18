@@ -77,3 +77,12 @@ def test_rows_without_residuals_are_not_accepted_as_converged(doe):
     missing = doe.copy(); missing.loc[0, "residual_max"] = float("nan")
     with pytest.raises(ContractError):
         validate_cfd(missing, allowed_provenance=("test_fixture",))
+
+
+def test_lap_time_refuses_lift_that_takes_the_weight_off_the_tyres():
+    # Lift above the car's weight within its top speed gives a negative normal
+    # load; the braking pass then takes the square root of a negative number and
+    # silently keeps the old speed, returning a made-up lap time.
+    with pytest.raises(ValueError, match="lift"):
+        lap_time(0.9, -5.0)
+    assert np.isfinite(lap_time(0.9, -0.5))

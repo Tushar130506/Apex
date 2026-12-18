@@ -254,3 +254,51 @@ def test_stops_needed_counts_a_set_already_over_the_limit_as_pitting_now():
     st = RaceState(32, 57, "MEDIUM", 25, 40.0, 90.0)
     assert is_legal(Strategy(((32, "HARD"),)), st, a)
     assert stops_needed(st, a) == 1
+
+
+def _raw_post(client, path, payload):
+    # Python's json (and so the server) reads NaN and Infinity; send them as a client could.
+    import json
+    return client.post(path, content=json.dumps(payload, allow_nan=True),
+                       headers={"content-type": "application/json"})
+
+
+def test_api_rejects_non_finite_numbers_with_422_not_500():
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+    from apex.api.app import app
+    client = TestClient(app, raise_server_exceptions=False)
+    body = dict(lap=20, total_laps=57, compound="MEDIUM", tyre_age=10, fuel_kg=60, base_pace=88, n_samples=200)
+    for field in ("base_pace", "fuel_kg", "pit_loss_mean", "sc_probability"):
+        for value in (float("inf"), float("nan")):
+            response = _raw_post(client, "/strategy", {**body, field: value})
+            assert response.status_code == 422, (field, value, response.status_code)
+    aero = dict(cd=0.9, cl=3.0, base_cd=0.9, base_cl=3.0)
+    for field in aero:
+        for value in (float("inf"), float("nan")):
+            response = _raw_post(client, "/aero/lap-delta", {**aero, field: value})
+            assert response.status_code == 422, (field, value, response.status_code)
+
+
+def test_api_rejects_a_race_too_long_to_search():
+    # The plan search grows with the cube of the laps left: 150 laps took about
+    # two minutes and longer races hang the request. No F1 race runs 100 laps.
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+    from apex.api.app import app
+    body = dict(lap=1, total_laps=1000, compound="MEDIUM", tyre_age=0, fuel_kg=100, base_pace=88, n_samples=100)
+    assert TestClient(app).post("/strategy", json=body).status_code == 422
+
+
+def test_api_aero_rejects_non_physical_drag_and_lift():
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+    from apex.api.app import app
+    client = TestClient(app, raise_server_exceptions=False)
+    aero = dict(cd=0.9, cl=3.0, base_cd=0.9, base_cl=3.0)
+    assert client.post("/aero/lap-delta", json=aero).status_code == 200
+    for bad in (dict(cd=-1.0), dict(base_cd=0.0), dict(cl=-5.0), dict(base_cl=-5.0)):
+        assert client.post("/aero/lap-delta", json={**aero, **bad}).status_code == 422, bad

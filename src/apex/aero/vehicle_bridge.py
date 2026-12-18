@@ -49,6 +49,9 @@ def lap_time(cd: float, cl: float, veh: Vehicle = Vehicle(), circuit: Circuit = 
         xs += [L / n] * n; rad += [R] * n
     dx, R = np.array(xs), np.array(rad)
     m = veh.mass
+    if m * G + forces(veh.v_max, cd, cl, veh)[1] <= 0:
+        raise ValueError(f"lift (Cl={cl}) exceeds the car's weight below its top speed; "
+                         "the generic model needs a positive tyre load")
     # corner-limited speed: m v^2/R = mu (m g + k v^2), k = 0.5 rho Cl A
     k = 0.5 * veh.rho * cl * veh.frontal_area
     denom = m / R - veh.mu_tyre * k
