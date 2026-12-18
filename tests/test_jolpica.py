@@ -79,6 +79,13 @@ def test_pit_lane_start_gets_grid_zero_and_the_field_closes_up():
         weekend.parse_grid(["ANT"])
 
 
+def test_grid_override_naming_a_driver_twice_is_refused():
+    # "--grid ANT=3 ANT=PIT" used to keep only the last entry without a word.
+    weekend = _weekend()
+    with pytest.raises(ValueError, match="ANT"):
+        weekend.parse_grid(["ANT=3", "ant=PIT"])
+
+
 class _Response:
     def __init__(self, total):
         self.body = ('{"MRData": {"total": "%d", "limit": "100", "RaceTable": {"Races": []}}}' % total).encode()

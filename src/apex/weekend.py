@@ -51,8 +51,10 @@ def parse_grid(items: list[str]) -> dict[str, int]:
         driver, sep, slot = item.partition("=")
         if not sep or not driver:
             raise ValueError(f"expected DRIVER=SLOT or DRIVER=PIT, got {item!r}")
-        value = slot.strip().upper()
-        overrides[driver.strip().upper()] = PIT_LANE if value == "PIT" else int(value)
+        value, code = slot.strip().upper(), driver.strip().upper()
+        if code in overrides:
+            raise ValueError(f"{code} is given more than one grid slot")
+        overrides[code] = PIT_LANE if value == "PIT" else int(value)
     return overrides
 
 
