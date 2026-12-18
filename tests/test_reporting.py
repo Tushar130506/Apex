@@ -93,3 +93,17 @@ def test_championship_forecast_takes_the_latest_checkpoint_not_the_newest_file(t
     assert reporting.championship_forecast(tmp_path / "missing")[2] == ""
     drivers, _, source = reporting.championship_forecast()
     assert Path(source).name == "season_forecast_2026" and not drivers.empty
+
+
+def test_dashboard_strategy_caption_matches_the_stored_validation():
+    # The caption spoke of the simulator's "compound lead"; the stored test
+    # seasons have it behind "always hard" and "repeat last year" on compound.
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    if list((ROOT / "data" / "processed").glob("laps_*.parquet")):
+        pytest.skip("lap data present; this test covers the no-lap mode")
+    methods = reporting.strategy_validation().methods.set_index("method")["compound_accuracy_pct"]
+    assert methods["Simulator (tuned on 2024)"] < methods["Always hard at the first stop"]
+    app = AppTest.from_file(str(ROOT / "streamlit_dashboard.py"), default_timeout=120).run()
+    caption = next(c.value for c in app.caption if "dry races" in c.value and "lead-lap" in c.value)
+    assert "compound leads" not in caption and "no better than always hard" in caption
