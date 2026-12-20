@@ -4,6 +4,10 @@ import Footer from "@/components/Footer";
 import HeadlineResults from "@/components/HeadlineResults";
 import Hero from "@/components/Hero";
 import Nav from "@/components/Nav";
+import StrategySection from "@/components/StrategySection";
+import ChecksSection from "@/components/ChecksSection";
+import HowItWorks from "@/components/HowItWorks";
+import Limitations from "@/components/Limitations";
 import RaceForecastSection from "@/components/RaceForecastSection";
 
 export default function Home() {
@@ -16,6 +20,10 @@ export default function Home() {
         <CalibrationSection />
         <RaceForecastSection />
         <ChampionshipSection />
+        <StrategySection />
+        <ChecksSection />
+        <HowItWorks />
+        <Limitations />
       </main>
       <Footer />
     </>
