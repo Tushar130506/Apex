@@ -1,0 +1,35 @@
+{
+  "races": 133,
+  "first_season": 2021,
+  "last_season": 2026,
+  "log_loss": {
+    "model": 1.12979,
+    "grid_only": 1.48333,
+    "difference": {
+      "mean": -0.35354,
+      "low": -0.52874,
+      "high": -0.18282,
+      "established": true
+    }
+  },
+  "winner_accuracy": {
+    "model": 0.62406,
+    "pole_sitter": 0.56391,
+    "difference": {
+      "mean": 0.06015,
+      "low": -0.01504,
+      "high": 0.14286,
+      "established": false
+    }
+  },
+  "winner_in_top_three": 0.91729,
+  "championship": {
+    "checkpoints": 70,
+    "seasons": [
+      2023,
+      2024,
+      2025
+    ],
+    "champion_was_favourite": 0.82857
+  }
+}

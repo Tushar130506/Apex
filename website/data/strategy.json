@@ -1,0 +1,80 @@
+{
+  "races": 27,
+  "drivers": 336,
+  "calibration_seasons": [
+    2024
+  ],
+  "stop_count": {
+    "simulator_tuned": {
+      "mean": 0.6875,
+      "low": 0.54292,
+      "high": 0.81989
+    },
+    "simulator_untuned": {
+      "mean": 0.65774,
+      "low": 0.50957,
+      "high": 0.80134
+    },
+    "last_year_same_circuit": {
+      "mean": 0.57738,
+      "low": 0.43121,
+      "high": 0.72594
+    },
+    "always_one_stop": {
+      "mean": 0.58929,
+      "low": 0.42679,
+      "high": 0.74336
+    }
+  },
+  "first_stop_error_laps": {
+    "simulator_tuned": {
+      "mean": 6.31845,
+      "low": 5.20708,
+      "high": 7.46283
+    },
+    "simulator_untuned": {
+      "mean": 7.1756,
+      "low": 5.86325,
+      "high": 8.51025
+    },
+    "last_year_same_circuit": {
+      "mean": 8.18452,
+      "low": 6.19084,
+      "high": 10.55559
+    }
+  },
+  "compound": {
+    "simulator_tuned": {
+      "mean": 0.53571,
+      "low": 0.36062,
+      "high": 0.71626
+    },
+    "simulator_untuned": {
+      "mean": 0.45238,
+      "low": 0.28205,
+      "high": 0.62219
+    },
+    "always_hard": {
+      "mean": 0.5506,
+      "low": 0.38802,
+      "high": 0.70228
+    },
+    "last_year_same_circuit": {
+      "mean": 0.58036,
+      "low": 0.43512,
+      "high": 0.71337
+    }
+  },
+  "stop_count_vs_one_stop": {
+    "mean": 0.09821,
+    "low": -0.08093,
+    "high": 0.28613,
+    "established": false
+  },
+  "first_stop_closer_than_last_year": {
+    "mean": 1.86607,
+    "low": 0.18295,
+    "high": 3.64535,
+    "established": true
+  }
+}

@@ -1,0 +1,79 @@
+"""The site-data exporter reproduces the README figures from runs/."""
+import importlib.util
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNS = ROOT / "runs"
+
+_spec = importlib.util.spec_from_file_location("export_site_data", ROOT / "scripts" / "export_site_data.py")
+_module = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_module)
+export_site_data = _module.export_site_data
+
+
+def test_headline_matches_readme(tmp_path):
+    h = export_site_data(RUNS, tmp_path)["headline"]
+    assert h["races"] == 133
+    assert (h["first_season"], h["last_season"]) == (2021, 2026)
+    assert round(h["log_loss"]["model"], 3) == 1.130
+    assert round(h["log_loss"]["grid_only"], 3) == 1.483
+    d = h["log_loss"]["difference"]
+    assert (round(d["mean"], 3), round(d["low"], 3), round(d["high"], 3)) == (-0.354, -0.529, -0.183)
+    assert d["established"] is True
+    assert round(h["winner_accuracy"]["model"] * 100, 1) == 62.4
+    assert round(h["winner_in_top_three"] * 100, 1) == 91.7
+    assert h["championship"]["checkpoints"] == 70
+    assert h["championship"]["seasons"] == [2023, 2024, 2025]
+
+
+def test_pole_sitter_difference_is_model_minus_pole(tmp_path):
+    d = export_site_data(RUNS, tmp_path)["headline"]["winner_accuracy"]["difference"]
+    assert (round(d["mean"]*100, 1), round(d["low"]*100, 1), round(d["high"]*100, 1)) == (6.0, -1.5, 14.3)
+    assert d["established"] is False
+
+
+def test_strategy_matches_readme(tmp_path):
+    s = export_site_data(RUNS, tmp_path)["strategy"]
+    assert (s["races"], s["drivers"]) == (27, 336)
+    assert round(s["stop_count"]["simulator_tuned"]["mean"] * 100, 1) == 68.8
+    assert round(s["first_stop_error_laps"]["simulator_tuned"]["mean"], 1) == 6.3
+    assert s["first_stop_closer_than_last_year"]["established"] is True
+    assert s["stop_count_vs_one_stop"]["established"] is False
+
+
+def test_calibration_drops_small_bins(tmp_path):
+    c = export_site_data(RUNS, tmp_path)["calibration"]
+    assert c["win"] and all(b["rows"] >= 20 for b in c["win"] + c["podium"])
+
+
+def test_race_season_and_fit_shapes(tmp_path):
+    payloads = export_site_data(RUNS, tmp_path)
+    race = payloads["race_forecast"]
+    assert (race["race_id"], race["mode"]) == ("2026_22", "post-qualifying")
+    assert [d["position"] for d in race["drivers"]] == sorted(d["position"] for d in race["drivers"])
+    season = payloads["season"]
+    status = {d["driver"]: d["title_status"] for d in season["drivers"]}
+    assert status["ANT"] == "clinched"
+    assert [r["race_id"] for r in season["remaining"]] == ["2026_22", "2026_23"]
+    fit = payloads["fit"]["variants"]
+    published = next(v for v in fit if v["variant"].startswith("published"))
+    assert published["minus_published"]["established"] is False
+    assert any(v["minus_published"]["established"] for v in fit)
+
+
+def test_files_written_and_parse(tmp_path):
+    export_site_data(RUNS, tmp_path)
+    for stem in ["headline", "calibration", "race_forecast", "season", "strategy", "fit"]:
+        json.loads((tmp_path / f"{stem}.json").read_text())
+
+
+def test_missing_input_names_the_path(tmp_path):
+    runs = tmp_path / "runs"; shutil.copytree(RUNS, runs, ignore=shutil.ignore_patterns("*.parquet"))
+    (runs / "strategy_validation" / "summary.json").unlink()
+    with pytest.raises(FileNotFoundError, match="strategy_validation/summary.json"):
+        export_site_data(runs, tmp_path / "out")
+    assert not (tmp_path / "out").exists()
