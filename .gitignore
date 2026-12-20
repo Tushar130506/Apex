@@ -19,3 +19,8 @@ fastf1_materialize_failures.json
 # Packaging output
 build/
 dist/
+
+# Website
+website/node_modules
+website/.next
+website/out
