@@ -8,10 +8,13 @@ const pts = (x: number) => x.toFixed(0);
 export default function ChampionshipSection({ season = seasonData }: { season?: Season }) {
   const clinched = season.drivers.find((d) => d.title_status === "clinched");
   const left = season.remaining.length;
-  const kicker = `After ${season.completed_races} races, with ${left} to go: ${season.remaining.map((r) => r.track).join(", ")}.`;
+  const kicker =
+    `Season forecast made after round ${season.completed_races}` +
+    (left > 0 ? `, with ${left} to go: ${season.remaining.map((r) => r.track).join(", ")}.` : ".");
+  const byExpected = [...season.drivers].sort((a, b) => b.expected_points - a.expected_points);
 
   if (clinched) {
-    const top = season.drivers.slice(0, 10);
+    const top = byExpected.slice(0, 10);
     return (
       <Section id="championship" title={`${clinched.driver} has clinched the ${season.season} title`} kicker={kicker}>
         <p className="mb-6 max-w-2xl text-lg leading-relaxed text-chalk">

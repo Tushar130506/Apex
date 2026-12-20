@@ -15,6 +15,13 @@ export const NAV_ITEMS: { id: SectionId; label: string }[] = [
 /** Sticky top bar; on narrow screens the links scroll sideways inside it. */
 export default function Nav() {
   return (
+    <>
+    <a
+      href="#main"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded focus:bg-sodium focus:px-3 focus:py-2 focus:text-asphalt"
+    >
+      Skip to content
+    </a>
     <nav
       aria-label="Sections"
       className="sticky top-0 z-50 border-b border-kerb bg-asphalt/90 backdrop-blur"
@@ -46,5 +53,6 @@ export default function Nav() {
         </a>
       </div>
     </nav>
+    </>
   );
 }

@@ -44,7 +44,7 @@ export default function RaceForecastSection() {
                   <td className="px-4 py-2 tabular-nums">{d.position}</td>
                   <th scope="row" className="px-4 py-2 font-medium">{d.driver}</th>
                   <td className="px-4 py-2 text-haze">{d.team}</td>
-                  <td className="px-4 py-2 text-right tabular-nums">{d.grid}</td>
+                  <td className="px-4 py-2 text-right tabular-nums">{d.grid ?? "PIT"}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{pct(d.win)}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{pct(d.podium)}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{pct(d.points)}</td>

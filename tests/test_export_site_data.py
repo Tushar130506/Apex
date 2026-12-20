@@ -60,7 +60,7 @@ def test_race_season_and_fit_shapes(tmp_path):
     assert status["ANT"] == "clinched"
     assert [r["race_id"] for r in season["remaining"]] == ["2026_22", "2026_23"]
     fit = payloads["fit"]["variants"]
-    published = next(v for v in fit if v["variant"].startswith("published"))
+    published = next(v for v in fit if v["minus_published"] == {"mean": 0.0, "low": 0.0, "high": 0.0, "established": False})
     assert published["minus_published"]["established"] is False
     assert any(v["minus_published"]["established"] for v in fit)
 
@@ -77,3 +77,39 @@ def test_missing_input_names_the_path(tmp_path):
     with pytest.raises(FileNotFoundError, match="strategy_validation/summary.json"):
         export_site_data(runs, tmp_path / "out")
     assert not (tmp_path / "out").exists()
+
+
+def _copy_runs(tmp_path):
+    runs = tmp_path / "runs"
+    shutil.copytree(RUNS, runs, ignore=shutil.ignore_patterns("*.parquet"))
+    return runs
+
+
+def test_pit_lane_grid_nan_is_null_and_na_driver_survives(tmp_path):
+    runs = _copy_runs(tmp_path)
+    forecast = runs / "forecast_2026_22_post_qualifying" / "race_forecast.csv"
+    lines = forecast.read_text().splitlines()
+    first = lines[1].split(",")  # predicted_position,driver,team,grid_position,...
+    first[1], first[3] = "NA", ""
+    lines[1] = ",".join(first)
+    forecast.write_text("\n".join(lines) + "\n")
+    season = runs / "season_forecast_2026" / "driver_forecast.csv"
+    lines = season.read_text().splitlines()
+    row = lines[1].split(",")
+    row[0], row[-1] = "NA", "NA"
+    lines[1] = ",".join(row)
+    season.write_text("\n".join(lines) + "\n")
+
+    payloads = export_site_data(runs, tmp_path / "out")
+    first_driver = payloads["race_forecast"]["drivers"][0]
+    assert first_driver["driver"] == "NA"
+    assert first_driver["grid"] is None
+    assert all(d["grid"] is not None for d in payloads["race_forecast"]["drivers"][1:])
+    assert any(d["driver"] == "NA" and d["title_status"] == "NA" for d in payloads["season"]["drivers"])
+    json.loads((tmp_path / "out" / "race_forecast.json").read_text())  # strict JSON: null, never NaN
+
+
+def test_season_drivers_sorted_by_expected_points(tmp_path):
+    drivers = export_site_data(RUNS, tmp_path)["season"]["drivers"]
+    expected = [d["expected_points"] for d in drivers]
+    assert expected == sorted(expected, reverse=True)

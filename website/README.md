@@ -42,7 +42,7 @@ ids, console errors and the headline figure, and writes `smoke-375.png` and
 1. Import the GitHub repository in Vercel.
 2. Set **Root Directory** to `website`.
 3. Framework preset: **Next.js**. No environment variables are needed.
-4. Deploy. Node 20 or newer is used (`engines` in `package.json`).
+4. Deploy. Vercel's default Node, 20 or newer, per `engines` in `package.json`.
 
 Once the Streamlit dashboard is hosted, set `DASHBOARD_URL` in
 `website/lib/links.ts` to show its button.

@@ -10,6 +10,13 @@ import Limitations from "./Limitations";
 import { calibration, fit, season } from "@/lib/data";
 import type { Season } from "@/lib/data";
 
+describe("CalibrationSection weakness note", () => {
+  it("notes top-band podium over-prediction using the data", () => {
+    render(<CalibrationSection />);
+    expect(screen.getByText(/Known weakness: drivers given the highest podium probabilities/)).toBeTruthy();
+  });
+});
+
 describe("CalibrationSection", () => {
   it("has a table with one row per win bin and clean band labels", () => {
     render(<CalibrationSection />);
@@ -38,6 +45,21 @@ describe("ChampionshipSection", () => {
     expect(screen.queryByText(/title odds/i)).toBeNull();
     expect(screen.getByRole("table").textContent).toMatch(/412/);
   });
+  it("labels the forecast as stored and past", () => {
+    render(<ChampionshipSection />);
+    expect(screen.getByText(/Season forecast made after round 21, with 2 to go: /)).toBeTruthy();
+  });
+  it("omits the to-go list when no races remain", () => {
+    render(<ChampionshipSection season={{ ...season, remaining: [] }} />);
+    expect(screen.getByText("Season forecast made after round 21.")).toBeTruthy();
+    expect(screen.queryByText(/to go/)).toBeNull();
+  });
+  it("lists the top ten by expected points", () => {
+    const shuffled: Season = { ...season, drivers: [...season.drivers].reverse() };
+    render(<ChampionshipSection season={shuffled} />);
+    const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
+    expect(rows[0].textContent).toContain("ANT");
+  });
   it("shows title odds when nobody has clinched", () => {
     const open: Season = {
       ...season,
@@ -65,6 +87,11 @@ describe("StrategySection", () => {
     expect(count.textContent).toMatch(/Not established/);
     expect(screen.getByText(/no better than always hard/)).toBeTruthy();
   });
+  it("states the same-races caveat with the race count from data", () => {
+    render(<StrategySection />);
+    expect(screen.getByText(/chosen after earlier versions had been scored on the same 27 dry races/)).toBeTruthy();
+    expect(screen.getByText(/supportive, not decisive/)).toBeTruthy();
+  });
   it("marks cells with no value as a dash", () => {
     render(<StrategySection />);
     const row = screen.getByRole("row", { name: /always one stop/i });
@@ -79,6 +106,20 @@ describe("ChecksSection", () => {
     expect(within(table).getAllByRole("row").length).toBe(1 + fit.variants.length);
     expect(within(table).getAllByText("Published").length).toBe(1);
     expect(screen.getByText(/No variant is measurably better/)).toBeTruthy();
+  });
+});
+
+describe("ChecksSection verdict direction", () => {
+  it("calls variants with a positive interval worse, not established", () => {
+    render(<ChecksSection />);
+    const row = screen.getByRole("row", { name: /neural network only, 32 hidden units/i });
+    expect(within(row).getByText("Worse (established)")).toBeTruthy();
+    expect(within(row).queryByText("Established")).toBeNull();
+    expect(screen.queryByText("Established")).toBeNull();
+    const zero = screen.getByRole("row", { name: /trees only/i });
+    expect(within(zero).getByText("No clear difference")).toBeTruthy();
+    expect(screen.getByText(/Positive = worse than published/)).toBeTruthy();
+    expect(screen.getByText(/run after the settings were fixed/)).toBeTruthy();
   });
 });
 

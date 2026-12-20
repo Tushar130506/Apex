@@ -50,7 +50,7 @@ export default function HeadlineResults() {
         <StatCard
           title="Championship favourite"
           figure={pct(championship.champion_was_favourite)}
-          comparison={`The eventual champion was the model's favourite at ${pct(championship.champion_was_favourite)} of ${championship.checkpoints} checkpoints across ${seasons[0]} to ${seasons[seasons.length - 1]}.`}
+          comparison={`The eventual champion was the model's favourite at ${pct(championship.champion_was_favourite)} of ${championship.checkpoints} checkpoints across ${seasons[0]} to ${seasons[seasons.length - 1]}. ${seasons.length} seasons is a small sample, and one had a dominant champion.`}
         />
       </div>
       <p className="mt-8 max-w-2xl text-lg leading-relaxed text-chalk">

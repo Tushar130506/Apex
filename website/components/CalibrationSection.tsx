@@ -5,6 +5,7 @@ import Section from "./Section";
 
 export default function CalibrationSection() {
   const { win, podium } = calibration;
+  const top = podium[podium.length - 1];
   return (
     <Section
       id="calibration"
@@ -12,6 +13,11 @@ export default function CalibrationSection() {
       kicker="Forecasts are grouped by the probability the model gave. If it is well calibrated, drivers given about 20% win about 20% of the time, so points sit on the dashed diagonal."
     >
       <CalibrationChart win={win} podium={podium} />
+      <p className="mt-6 max-w-3xl text-haze">
+        Known weakness: drivers given the highest podium probabilities reach the
+        podium less often than predicted ({bandLabel(top.band)} band: {pct(top.predicted)} predicted,{" "}
+        {pct(top.observed)} observed).
+      </p>
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         {[
           { name: "Win", bins: win },

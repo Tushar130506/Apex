@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { interval, pct, points, signed, verdict } from "./format";
+import { bandLabel, interval, pct, points, signed, verdict } from "./format";
 import { headline } from "./data";
 
 describe("format", () => {
@@ -26,8 +26,6 @@ describe("format", () => {
     expect(headline.races).toBe(133);
   });
 });
-
-import { bandLabel } from "./format";
 
 describe("bandLabel", () => {
   it("never shows a negative zero", () => {

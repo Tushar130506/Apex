@@ -110,6 +110,11 @@ export default function StrategySection() {
         </li>
       </ul>
       <p className="mt-6 max-w-3xl text-haze">
+        These settings were chosen after earlier versions had been scored on the
+        same {s.races} dry races, so the held-out figures are supportive, not
+        decisive, and the tuning step adds little.
+      </p>
+      <p className="mt-6 max-w-3xl text-haze">
         On compound choice it is no better than always hard.
       </p>
     </Section>

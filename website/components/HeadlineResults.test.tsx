@@ -3,11 +3,25 @@ import { render, screen, within } from "@testing-library/react";
 import HeadlineResults from "./HeadlineResults";
 
 describe("HeadlineResults", () => {
-  it("shows the headline figures from the exported data", () => {
+  it("shows each headline figure inside its own card", () => {
     render(<HeadlineResults />);
-    for (const text of ["62.4%", "56.4%", "1.130", "1.483", "91.7%", "+6.0 pts", "82.9%"]) {
-      expect(screen.getAllByText(text, { exact: false }).length).toBeGreaterThan(0);
+    const cards: [RegExp, string[]][] = [
+      [/winner log loss/i, ["1.130", "1.483"]],
+      [/winner accuracy/i, ["62.4%", "56.4%", "+6.0 pts"]],
+      [/top three/i, ["91.7%"]],
+      [/championship favourite/i, ["82.9%"]],
+    ];
+    for (const [name, figures] of cards) {
+      const card = screen.getByRole("article", { name });
+      for (const figure of figures) expect(card.textContent).toContain(figure);
     }
+  });
+
+  it("says three seasons is a small sample", () => {
+    render(<HeadlineResults />);
+    expect(
+      screen.getByText(/3 seasons is a small sample, and one had a dominant champion/),
+    ).toBeTruthy();
   });
 
   it("gives each comparison its interval and an honest verdict", () => {

@@ -43,7 +43,7 @@ export type RaceForecastDriver = {
   position: number;
   driver: string;
   team: string;
-  grid: number;
+  grid: number | null;
   win: number;
   podium: number;
   points: number;

@@ -29,6 +29,16 @@ INPUTS = {
 }
 
 
+def _read_table(path: Path, text_columns: tuple[str, ...]) -> pd.DataFrame:
+    """Read a CSV so that text such as the driver code "NA" is not turned into NaN.
+
+    Only the numeric columns treat an empty cell as missing.
+    """
+    header = pd.read_csv(path, nrows=0).columns
+    numeric = [column for column in header if column not in text_columns]
+    return pd.read_csv(path, keep_default_na=False, na_values={column: [""] for column in numeric})
+
+
 def _round(value):
     if isinstance(value, float):
         return round(value, DECIMALS)
@@ -89,7 +99,7 @@ def _race_forecast(summary: dict, table: pd.DataFrame) -> dict:
             "position": int(row.predicted_position),
             "driver": row.driver,
             "team": row.team,
-            "grid": int(row.grid_position),
+            "grid": None if pd.isna(row.grid_position) else int(row.grid_position),  # NaN = pit-lane start
             "win": float(row.race_probability),
             "podium": float(row.podium_probability),
             "points": float(row.points_probability),
@@ -107,6 +117,7 @@ def _race_forecast(summary: dict, table: pd.DataFrame) -> dict:
 
 
 def _season(summary: dict, table: pd.DataFrame) -> dict:
+    table = table.sort_values("expected_final_points", ascending=False, kind="stable")
     drivers = [
         {
             "driver": row.driver,
@@ -179,8 +190,8 @@ def export_site_data(runs: Path, out: Path) -> dict[str, dict]:
             "win": _bins(metrics["win_reliability"]),
             "podium": _bins(metrics["podium_reliability"]),
         },
-        "race_forecast": _race_forecast(load("forecast_summary"), pd.read_csv(paths["forecast_table"])),
-        "season": _season(load("season_summary"), pd.read_csv(paths["season_table"])),
+        "race_forecast": _race_forecast(load("forecast_summary"), _read_table(paths["forecast_table"], ("driver", "team"))),
+        "season": _season(load("season_summary"), _read_table(paths["season_table"], ("driver", "team", "title_status"))),
         "strategy": _strategy(load("strategy")),
         "fit": _fit(load("fit")),
     }
