@@ -118,6 +118,8 @@ streamlit run streamlit_dashboard.py
 python scripts/race_weekend.py --race-id 2026_22
 ```
 
+Website: a one-page showcase of the results lives in [`website/`](website/README.md) (Next.js, deployable on Vercel).
+
 The dashboard's Season hub works on a fresh clone with no downloads. To host
 it, point [Streamlit Community Cloud](https://streamlit.io/cloud) at this
 repository with `streamlit_dashboard.py` as the main file; it installs

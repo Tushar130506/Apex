@@ -26,3 +26,24 @@ jobs:
         run: pip install -e ".[ml,app,dashboard,dev]"
       - name: Test
         run: pytest -q
+      - name: Site data matches runs/
+        if: matrix.python-version == '3.13'
+        run: |
+          python scripts/export_site_data.py --out "$RUNNER_TEMP/site"
+          diff -r "$RUNNER_TEMP/site" website/data
+
+  website:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
