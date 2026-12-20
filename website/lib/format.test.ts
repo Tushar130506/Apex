@@ -26,3 +26,18 @@ describe("format", () => {
     expect(headline.races).toBe(133);
   });
 });
+
+import { bandLabel } from "./format";
+
+describe("bandLabel", () => {
+  it("never shows a negative zero", () => {
+    expect(bandLabel("-0.00-0.02")).toBe("0–2%");
+  });
+  it("formats ordinary bands", () => {
+    expect(bandLabel("0.10-0.20")).toBe("10–20%");
+    expect(bandLabel("0.02-0.05")).toBe("2–5%");
+  });
+  it("falls back to the raw label when it cannot parse", () => {
+    expect(bandLabel("weird")).toBe("weird");
+  });
+});

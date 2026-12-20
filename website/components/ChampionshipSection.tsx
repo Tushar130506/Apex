@@ -1,0 +1,67 @@
+import { season as seasonData } from "@/lib/data";
+import type { Season } from "@/lib/data";
+import ProbabilityBars from "./ProbabilityBars";
+import Section from "./Section";
+
+const pts = (x: number) => x.toFixed(0);
+
+export default function ChampionshipSection({ season = seasonData }: { season?: Season }) {
+  const clinched = season.drivers.find((d) => d.title_status === "clinched");
+  const left = season.remaining.length;
+  const kicker = `After ${season.completed_races} races, with ${left} to go: ${season.remaining.map((r) => r.track).join(", ")}.`;
+
+  if (clinched) {
+    const top = season.drivers.slice(0, 10);
+    return (
+      <Section id="championship" title={`${clinched.driver} has clinched the ${season.season} title`} kicker={kicker}>
+        <p className="mb-6 max-w-2xl text-lg leading-relaxed text-chalk">
+          With the title decided, odds would only read 100% and 0%. The table shows
+          where each driver is expected to finish on points instead, with the range
+          the simulation covers (5th to 95th percentile).
+        </p>
+        <div className="overflow-x-auto rounded-lg border border-kerb">
+          <table className="w-full min-w-[34rem] text-left text-sm">
+            <caption className="bg-asphalt-raised px-4 py-3 text-left font-medium text-chalk">
+              Expected final points, top 10
+            </caption>
+            <thead className="text-haze">
+              <tr className="border-t border-kerb">
+                <th scope="col" className="px-4 py-2 font-medium">Driver</th>
+                <th scope="col" className="px-4 py-2 font-medium">Team</th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">Points now</th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">Expected final</th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">p05–p95</th>
+              </tr>
+            </thead>
+            <tbody className="text-chalk">
+              {top.map((d) => (
+                <tr key={d.driver} className="border-t border-kerb">
+                  <th scope="row" className="px-4 py-2 font-medium">{d.driver}</th>
+                  <td className="px-4 py-2 text-haze">{d.team}</td>
+                  <td className="px-4 py-2 text-right tabular-nums">{pts(d.current_points)}</td>
+                  <td className="px-4 py-2 text-right tabular-nums">{pts(d.expected_points)}</td>
+                  <td className="px-4 py-2 text-right tabular-nums">
+                    {pts(d.points_p05)}–{pts(d.points_p95)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+    );
+  }
+
+  const contenders = season.drivers
+    .filter((d) => d.win_probability > 0)
+    .sort((a, b) => b.win_probability - a.win_probability);
+  return (
+    <Section id="championship" title={`${season.season} championship`} kicker={kicker}>
+      <h3 className="mb-4 text-xl font-semibold text-chalk">Title odds</h3>
+      <ProbabilityBars
+        label="Title odds by driver"
+        bars={contenders.map((d) => ({ label: d.driver, value: d.win_probability }))}
+      />
+    </Section>
+  );
+}

@@ -27,3 +27,11 @@ export function interval(i: Interval, f: (x: number) => string): string {
 export function verdict(i: Interval): "Established" | "Not established" {
   return i.established ? "Established" : "Not established";
 }
+
+/** Calibration band "-0.00-0.02" or "0.10-0.20" -> "0–2%" / "10–20%". */
+export function bandLabel(band: string): string {
+  const m = band.match(/^(-?\d*\.?\d+)-(\d*\.?\d+)$/);
+  if (!m) return band;
+  const p = (s: string) => Math.round(Math.abs(Number(s)) * 100);
+  return `${p(m[1])}–${p(m[2])}%`;
+}
