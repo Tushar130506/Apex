@@ -350,7 +350,7 @@ Sprint results are kept in their own file because a sprint shares its
 
 ```bash
 # 1. Import race laps, one file per season -> data/processed/laps_<year>.parquet
-python scripts/build_dataset.py season 2022 2023 2024 2025
+python scripts/build_dataset.py season 2023 2024 2025 --source openf1
 ```
 
 ```bash
@@ -366,8 +366,12 @@ python scripts/predict.py --run runs/pace_v1 --years 2025 \
 
 - **Split by season:** train seasons fit the model, validation seasons
   calibrate the intervals and are where models are compared, and test seasons
-  are read once after choices are frozen. Default: train 2022-23, validation
-  2024, test 2025.
+  are read once after choices are frozen. Default: train 2023, validation
+  2024, test 2025 (OpenF1 starts in 2023; 2022 needs FastF1 with an account).
+- **Result** (`runs/pace_openf1/metrics.json`): on 2025 race laps the model is
+  level with simply repeating the previous lap: mean error 0.439 s against
+  0.432 s (difference +0.007, 95% interval -0.018 to +0.043). Its 90%
+  intervals cover 92.5% of laps. The trained file is not committed.
 - **2026 is a new regulation era:** scoring it sets
   `season_seen_in_training=False`; treat those results as out-of-domain.
 - **One step ahead:** each lap is predicted from earlier clean laps in its
@@ -384,21 +388,29 @@ not yet used by any model).
 streamlit run streamlit_dashboard.py
 ```
 
-The **Season hub** works on a fresh clone with no lap data or account: the
-latest race forecast (before or after qualifying), both championships with
-title probabilities and `title_status`, the model's walk-forward accuracy
-against the pole-sitter and grid-only baselines with calibration, fuel and
-tyre wear per circuit and team, the strategy simulator against real races,
-and the feature tests. It reads only the
-committed files in `runs/` (`apex.reporting`). With processed laps in
-`data/processed/`, the telemetry and on-demand prediction tabs appear beside
-it.
+The **Season hub** works on a fresh clone with no lap data or account: final
+standings or title chances, the stored race forecasts and how they scored, the
+walk-forward accuracy and calibration, the comparison with public kinds of
+model, fuel and tyre wear, the strategy check and the feature tests. It reads
+only committed files (`apex.reporting`). Other tabs show each race's
+prediction against its result. With laps in `data/processed/` (`apex laps
+--sessions all`; `APEX_PROCESSED` names another folder) there are also race
+pace driver against driver, tyre stints and session summaries.
 
 ```bash
-APEX_RUN=runs/pace_v1 uvicorn apex.api.app:app
+uvicorn apex.api.app:app
 ```
 
-The optional strategy API uses the pace model fitted by that run.
+| Request | What |
+|---|---|
+| `POST /strategy` | Pit-stop advice; `circuit` picks that track's measured pace and wear, otherwise the all-track median |
+| `GET /circuits` | Circuits with measurements |
+| `GET /forecast/latest` | The newest stored race forecast |
+| `POST /aero/lap-delta` | Lap-time estimate for a drag and downforce change |
+
+Try them at <http://localhost:8000/docs>. Each answer names its source in
+`pace_provenance`. `APEX_RUN=runs/<name>` uses a trained lap-pace run instead;
+the measured pace is the better choice.
 
 ## Where things are
 

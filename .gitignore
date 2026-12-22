@@ -19,3 +19,9 @@ fastf1_materialize_failures.json
 # Packaging output
 build/
 dist/
+
+# Trained lap-pace models: rebuilt by scripts/train.py; a pickle is tied to its library versions
+runs/pace_*/model.joblib
+
+# Per-lap predictions of a training run (scripts/train.py writes them again)
+data/predictions/*

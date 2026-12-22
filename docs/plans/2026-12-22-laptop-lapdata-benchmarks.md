@@ -78,7 +78,13 @@ season hub shows the benchmark and the scored forecasts.
 - Partial downloads: rerunning resumes and never leaves a truncated table.
 
 ## Status
-- [ ] 1  - [ ] 2  - [ ] 3  - [ ] 4  - [ ] 5  - [ ] 6  - [ ] 7
+- [x] 1 Lap data: OpenF1 matches the stored FastF1 best laps exactly (352 driver-races)
+- [x] 2 Benchmark: none established as better than APEX; two not separable on log loss
+- [x] 3 Laptop setup: run on Linux only; Windows and macOS not yet tried
+- [x] 4 2026 complete: standings match the official ones
+- [x] 5 Long-run pace: rejected
+- [x] 6 Lap-pace model level with the previous-lap baseline; API uses measured pace; dashboard rebuilt
+- [x] 7 Checked on a clean clone
 
 ## Addition: averaging with the closest rivals (rule fixed 22 December 2026, before scoring)
 

@@ -110,6 +110,34 @@ def test_status_codes():
     assert codes == ["2", "1", "6", "7", "1", "5", "1", "6"]
 
 
+def test_red_flag_text_without_a_flag_and_starts_behind_the_safety_car():
+    # 2026 races send "RED FLAG - RACE SUSPENDED" with no flag; Belgium 2025
+    # started behind the safety car without a "deployed" message.
+    control = [message(1, "RACE WILL START BEHIND THE SAFETY CAR"),
+               message(2, "GREEN LIGHT - PIT EXIT OPEN", "GREEN", "Track"), message(3, "ROLLING START"),
+               message(4, "RED FLAG - RACE SUSPENDED"), message(5, "TRACK CLEAR", "CLEAR", "Track"),
+               message(6, "SAFETY CAR LIGHTS ON"), message(7, "STANDING START PROCEDURE"), message(8, "STANDING START"),
+               message(9, "FORMATION LAP WILL BE STARTED BEHIND THE SAFETY CAR"), message(10, "STANDING START")]
+    codes = [code for _, code in openf1_laps.track_status_segments(control)]
+    assert codes == ["4", "1", "5", "1", "4", "1", "4", "1"]
+
+
+def test_slow_laps_to_the_grid_after_a_red_flag_are_left_out():
+    times = [90, 90, 1500, 150, 140, 90, 90, 90, 150, 90]
+    starts = [sum(times[:n]) for n in range(len(times))]
+    laps = [lap(1, n + 1, time=float(t), start=s) for n, (t, s) in enumerate(zip(times, starts))]
+    control = [message(200, "RED FLAG - RACE SUSPENDED"), message(1600, "TRACK CLEAR", "CLEAR", "Track")]
+    df = contract(laps, race_control=control)
+    # Laps 4 and 5 follow the stoppage; the slow lap 9 does not and stays (a spin, a slow puncture).
+    assert df["exclusion_reason"].fillna("ok").tolist() == [
+        "ok", "ok", "neutralised", "not_accurate", "not_accurate", "ok", "ok", "ok", "ok", "ok"]
+    # A start delayed by a red flag: the slow first laps lead to the grid. Without one they are racing laps (rain).
+    laps = [lap(1, n + 1, time=float(t), start=100 + n * 150) for n, t in enumerate([150, 170, 90, 90, 90, 90, 90])]
+    delayed = [message(10, "RED FLAG", "RED", "Track"), message(50, "TRACK CLEAR", "CLEAR", "Track")]
+    assert contract(laps, race_control=delayed)["valid"].tolist() == [False, False] + [True] * 5
+    assert contract(laps)["valid"].all()
+
+
 def test_missing_driver_time_and_sectors(capsys):
     laps = [lap(1, 1), lap(1, 2, time=None), {**lap(1, 3), "duration_sector_2": None},
             {**lap(1, 4), "duration_sector_2": 31.0}, lap(99, 1), {**lap(1, 5), "date_start": None}]
@@ -282,3 +310,17 @@ def test_network_failure_leaves_the_old_table(season, build, monkeypatch, tmp_pa
     assert build.main(["--out", str(tmp_path), "season", "2023", "--source", "openf1"]) == 1
     assert "run the same command again" in capsys.readouterr().err
     assert table.read_bytes() == b"previous" and len(list(tmp_path.iterdir())) == 1
+
+
+def test_restart_lap_that_only_part_of_the_field_drove_slowly():
+    drivers = [{"driver_number": number, "name_acronym": name} for number, name in enumerate(["VER", "NOR", "ALO"], 1)]
+    red = [message(10, "RED FLAG", "RED", "Track"), message(95, "TRACK CLEAR", "CLEAR", "Track")]
+
+    def slow(times, race_control):
+        laps = [lap(number, n + 1, time=float(t), start=100 + n * 150)
+                for number, second in times.items() for n, t in enumerate([second, 90, 90, 90, 90])]
+        df = contract(laps, drivers=drivers, race_control=race_control)
+        return df.loc[df["exclusion_reason"].eq("not_accurate"), ["driver", "lap_no"]].to_numpy().tolist()
+
+    assert slow({1: 130, 2: 91, 3: 91}, red) == [["VER", 1]]   # the others are racing laps and stay
+    assert slow({1: 130, 2: 91, 3: 91}, []) == []              # no restart: an incident, not a lap to the grid

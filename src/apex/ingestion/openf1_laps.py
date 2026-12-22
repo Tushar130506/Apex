@@ -52,6 +52,8 @@ PUBLISH_MARGIN = timedelta(hours=3)
 LISTING_MAX_AGE_S = 24 * 3600
 SECTOR_SUM_TOLERANCE_S = 0.0035   # FastF1 allows 3 ms
 FINAL_LAP_IS_IN_LAP_RATIO = 1.03  # a slower last lap, relative to the best, is an in-lap
+RESTART_LAP_RATIO = 1.25          # lap time over race median: a lap to the grid, not a racing lap
+RESTART_LAP_SHARE = 0.25          # at least this share of the field that slow; one slow car is an incident
 
 
 def _now() -> datetime:
@@ -175,14 +177,17 @@ def track_status_segments(messages: list[dict]) -> list[tuple[pd.Timestamp, str]
     for when, row in rows:
         text = str(row.get("message") or "").upper().strip()
         flag, scope = str(row.get("flag") or "").upper(), str(row.get("scope") or "").title()
-        if flag == "RED":
+        if flag == "RED" or text.startswith("RED FLAG"):   # 2026 races send the text without the flag
             neutral = "5"
         elif re.match(r"(VSC|VIRTUAL SAFETY CAR) DEPLOYED", text):
             neutral = "6"
         elif re.match(r"(VSC|VIRTUAL SAFETY CAR) ENDING", text):
             neutral = "7"
-        elif re.match(r"SAFETY CAR DEPLOYED", text):
+        elif re.match(r"SAFETY CAR (DEPLOYED|LIGHTS ON)|(RACE WILL|FORMATION LAP).* BEHIND (THE )?SAFETY CAR", text):
             neutral = "4"
+        elif text in {"STANDING START", "ROLLING START"}:
+            # Ends a start or restart behind the safety car, which no CLEAR flag follows.
+            neutral = None
         elif flag in {"YELLOW", "DOUBLE YELLOW"}:
             yellow.add(row.get("sector") if scope == "Sector" else "track")
         elif flag in {"CLEAR", "GREEN"} and scope == "Sector":
@@ -217,6 +222,29 @@ def _lap_status(start: pd.Series, end: pd.Series, segments: list[tuple[pd.Timest
                 seen += "" if code in seen else code
         result.append(seen or "1")
     return result
+
+
+def _restart_laps(laps: pd.DataFrame, status: pd.Series, delayed_start: bool) -> pd.Series:
+    """Slow race laps straight after a neutralised lap, when much of the field drove them.
+
+    After a red flag or a start behind the safety car the field drives to the
+    grid and waits there, sometimes twice ("extra formation lap"). Those laps
+    are counted, but race control reports the track as clear. ``delayed_start``:
+    the safety car or a red flag was out before lap 1 (Miami 2025 sprint).
+    When the field median is slow the whole lap goes; otherwise only the slow
+    cars, as lap counts can differ after a red flag (Sao Paulo 2023, lap 4).
+    """
+    limit = RESTART_LAP_RATIO * laps["lap_time_s"].median()
+    pace = laps.groupby("lap_no")["lap_time_s"].median()
+    slow_car = laps["lap_time_s"].gt(limit)
+    slow = slow_car.groupby(laps["lap_no"]).mean().ge(RESTART_LAP_SHARE)
+    neutral = status.str.contains(r"[45]").groupby(laps["lap_no"]).mean().gt(0.5)
+    restart, before = set(), delayed_start
+    for lap in pace.index:
+        if before and slow[lap] and not neutral[lap]:
+            restart.add(lap)
+        before = bool(neutral[lap]) or lap in restart
+    return laps["lap_no"].isin(restart) & (slow_car | laps["lap_no"].map(pace).gt(limit))
 
 
 def _attach_stints(laps: pd.DataFrame, stints: list[dict]) -> pd.DataFrame:
@@ -304,7 +332,8 @@ def to_contract(year: int, round_number: int, session_name: str, track: str, *, 
     start = start.fillna(previous_end).fillna(next_start - duration)
     end = (start + duration).where(~out_lap, next_start).fillna(next_start).fillna(start + duration)
     end = end.fillna(start + pd.to_timedelta(frame["lap_time_s"].median(), unit="s"))
-    status = pd.Series(_lap_status(start, end, track_status_segments(race_control)), index=frame.index)
+    segments = track_status_segments(race_control)
+    status = pd.Series(_lap_status(start, end, segments), index=frame.index)
 
     # The checks of FastF1's IsAccurate: all sectors, adding up to the lap, and
     # not the first lap after a safety car. Its fourth check, no break after the
@@ -315,6 +344,9 @@ def to_contract(year: int, round_number: int, session_name: str, track: str, *, 
         & (sectors.sum(axis=1) - frame["lap_time_s"]).abs().le(SECTOR_SUM_TOLERANCE_S)
         & ~status.groupby(driver).shift().eq("4")
     )
+    if session_name in RACE_LIKE:
+        delayed = any(code in "45" for when, code in segments if when <= start.min())
+        accurate &= ~_restart_laps(frame, status, delayed)
     reasons = pd.Series(pd.NA, index=frame.index, dtype="object")
     reasons[frame["lap_time_s"].isna()] = "no_time"
     reasons[pit & reasons.isna()] = "pit_lap"

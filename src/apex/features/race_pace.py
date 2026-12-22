@@ -223,7 +223,7 @@ def team_race_pace(cleaned: pd.DataFrame) -> pd.DataFrame:
     })
 
 
-def _middle(group: pd.DataFrame) -> pd.DataFrame:
+def median_race(group: pd.DataFrame) -> pd.DataFrame:
     """The race(s) with the median 20-lap loss: one row, or the middle two."""
     ordered = group.sort_values("deg_at_20_laps_s")
     n = len(ordered)
@@ -269,13 +269,13 @@ def circuit_table(races: pd.DataFrame) -> pd.DataFrame:
     """
     dry = races[~races["mixed_conditions"].astype(bool)]
     between, within = wear_shrinkage(dry)
-    overall = _middle(dry)
+    overall = median_race(dry)
     all_lin = float(overall["deg_s_per_lap"].mean())
     all_quad = float(overall["deg_quad_s_per_lap2"].mean())
     rows = []
     for circuit, group in dry.groupby("circuit"):
         n = len(group)
-        middle = _middle(group)
+        middle = median_race(group)
         weight = shrink_weight(n, between, within)
         lin = weight * float(middle["deg_s_per_lap"].mean()) + (1 - weight) * all_lin
         quad = weight * float(middle["deg_quad_s_per_lap2"].mean()) + (1 - weight) * all_quad
@@ -297,4 +297,4 @@ def circuit_table(races: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=columns).sort_values("deg_at_20_laps_s", ascending=False)
 
 
-__all__ = ["count_pit_stops", "circuit_table", "shrink_weight", "wear_shrinkage", "clean_race_laps", "field_spread", "fit_race_pace", "team_race_pace"]
+__all__ = ["count_pit_stops", "circuit_table", "median_race", "shrink_weight", "wear_shrinkage", "clean_race_laps", "field_spread", "fit_race_pace", "team_race_pace"]

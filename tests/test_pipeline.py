@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 import numpy as np, pandas as pd, pytest
 import fixtures as fx
 from apex.data_io import load_processed, load_processed_season
@@ -199,6 +200,27 @@ def test_train_run_artifacts_and_predictions(laps, tmp_path):
     out = predict_with_run(run, laps[laps.season == 2025], tmp_path / "new.parquet")
     assert (tmp_path / "new.parquet").exists() and (out.split == "predict").all()
     assert not out.season_seen_in_training.any()       # 2025 not in train years -> flagged
+
+
+def test_training_ignores_practice_qualifying_and_sprint_laps(laps, tmp_path):
+    extra = []
+    for name in ("Practice 1", "Qualifying", "Sprint", "Sprint Qualifying"):
+        copy = laps[laps.session_id.eq(laps.session_id.iloc[0])].copy()
+        copy["session_id"], copy["lap_time_s"] = f"openf1_2022_99_{name}", 200.0
+        extra.append(copy)
+    args = ([2022, 2023], [2024], [2025])
+    plain = train_run(laps, *args, "a", tmp_path / "r", tmp_path / "p", allow_fixture=True)
+    mixed = train_run(pd.concat([laps, *extra]), *args, "b", tmp_path / "r", tmp_path / "p", allow_fixture=True)
+    assert plain == mixed
+    gap = plain["test"]["gbm_minus_best_baseline"]
+    assert gap["ci95_low"] <= gap["mean_difference_s"] <= gap["ci95_high"]
+    out = predict_with_run(tmp_path / "r" / "b", pd.concat([laps, *extra]))
+    assert not out.session_id.str.contains("Practice|Qualifying|Sprint").any()
+
+
+def test_default_split_needs_no_account_laps():
+    split = json.loads((Path(__file__).resolve().parents[1] / "configs" / "split.json").read_text())
+    assert min(split["train_years"]) >= 2023   # OpenF1 starts there
 
 
 def test_load_processed_roundtrip(laps, tmp_path):
