@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/*
+  APEX palette: a night circuit under sodium lights.
+  Asphalt blue-grey base, one sodium-amber accent, steel blue as the
+  second chart series (darker and cooler than the amber, so the two
+  differ in lightness as well as hue).
+*/
+:root {
+  --asphalt: #0f161b;
+  --asphalt-raised: #16212a;
+  --kerb-line: #2a3a46;
+  --chalk: #e8eef1;
+  --haze: #9aabb6;
+  --sodium: #f0b43c;
+  --steel: #4a7aa6;
+  --verdict-yes: #6fd3b8;
+
+  /* Team colours for the replay dots (approximate public team colours). */
+  --team-alpine: #0093cc;
+  --team-aston-martin: #229971;
+  --team-audi: #bb0a30;
+  --team-cadillac: #f2f2f2;
+  --team-ferrari: #e8002d;
+  --team-haas-f1-team: #b6babd;
+  --team-mclaren: #ff8000;
+  --team-mercedes: #27f4d2;
+  --team-racing-bulls: #6692ff;
+  --team-red-bull-racing: #3671c6;
+  --team-williams: #64c4ff;
+}
+
+@theme inline {
+  --color-asphalt: var(--asphalt);
+  --color-asphalt-raised: var(--asphalt-raised);
+  --color-kerb: var(--kerb-line);
+  --color-chalk: var(--chalk);
+  --color-haze: var(--haze);
+  --color-sodium: var(--sodium);
+  --color-steel: var(--steel);
+  --color-verdict-yes: var(--verdict-yes);
+  --color-series-1: var(--sodium);
+  --color-series-2: var(--steel);
+  --font-sans: var(--font-public-sans);
+  --font-display: var(--font-saira);
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--asphalt);
+  color: var(--chalk);
+  font-family: var(--font-public-sans), system-ui, sans-serif;
+  font-feature-settings: "tnum" 1;
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sodium);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hint that the nav links continue off-screen on narrow viewports. */
+@media (max-width: 1023px) {
+  .nav-fade {
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
+}

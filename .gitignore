@@ -25,3 +25,8 @@ runs/pace_*/model.joblib
 
 # Per-lap predictions of a training run (scripts/train.py writes them again)
 data/predictions/*
+
+# Website
+website/node_modules
+website/.next
+website/out

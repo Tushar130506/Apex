@@ -1,0 +1,228 @@
+{
+  "race_id": "2026_22",
+  "track": "Qatar Grand Prix",
+  "mode": "post-qualifying",
+  "trained_on_races": 194,
+  "drivers": [
+    {
+      "position": 1,
+      "driver": "RUS",
+      "team": "Mercedes",
+      "grid": 1,
+      "win": 0.37,
+      "podium": 0.7587,
+      "points": 1.0,
+      "expected_position": 2.4926
+    },
+    {
+      "position": 2,
+      "driver": "ANT",
+      "team": "Mercedes",
+      "grid": 2,
+      "win": 0.3482,
+      "podium": 0.7378,
+      "points": 1.0,
+      "expected_position": 2.5713
+    },
+    {
+      "position": 3,
+      "driver": "NOR",
+      "team": "McLaren",
+      "grid": 3,
+      "win": 0.1251,
+      "podium": 0.4695,
+      "points": 0.9987,
+      "expected_position": 3.8625
+    },
+    {
+      "position": 4,
+      "driver": "VER",
+      "team": "Red Bull Racing",
+      "grid": 6,
+      "win": 0.0944,
+      "podium": 0.4037,
+      "points": 0.9975,
+      "expected_position": 4.1893
+    },
+    {
+      "position": 5,
+      "driver": "PIA",
+      "team": "McLaren",
+      "grid": 4,
+      "win": 0.0251,
+      "podium": 0.1857,
+      "points": 0.9687,
+      "expected_position": 5.9102
+    },
+    {
+      "position": 6,
+      "driver": "HAD",
+      "team": "Red Bull Racing",
+      "grid": 5,
+      "win": 0.0227,
+      "podium": 0.1737,
+      "points": 0.9587,
+      "expected_position": 6.0523
+    },
+    {
+      "position": 7,
+      "driver": "LEC",
+      "team": "Ferrari",
+      "grid": 7,
+      "win": 0.0071,
+      "podium": 0.0827,
+      "points": 0.8368,
+      "expected_position": 7.7401
+    },
+    {
+      "position": 8,
+      "driver": "HAM",
+      "team": "Ferrari",
+      "grid": 9,
+      "win": 0.0046,
+      "podium": 0.0665,
+      "points": 0.7627,
+      "expected_position": 8.4037
+    },
+    {
+      "position": 9,
+      "driver": "LAW",
+      "team": "Racing Bulls",
+      "grid": 10,
+      "win": 0.0007,
+      "podium": 0.0187,
+      "points": 0.3624,
+      "expected_position": 11.8975
+    },
+    {
+      "position": 10,
+      "driver": "LIN",
+      "team": "Racing Bulls",
+      "grid": 8,
+      "win": 0.0005,
+      "podium": 0.0164,
+      "points": 0.3235,
+      "expected_position": 12.4116
+    },
+    {
+      "position": 11,
+      "driver": "GAS",
+      "team": "Alpine",
+      "grid": 12,
+      "win": 0.0003,
+      "podium": 0.0115,
+      "points": 0.2548,
+      "expected_position": 13.3096
+    },
+    {
+      "position": 12,
+      "driver": "BOR",
+      "team": "Audi",
+      "grid": 13,
+      "win": 0.0002,
+      "podium": 0.0096,
+      "points": 0.2008,
+      "expected_position": 14.2735
+    },
+    {
+      "position": 13,
+      "driver": "COL",
+      "team": "Alpine",
+      "grid": 14,
+      "win": 0.0002,
+      "podium": 0.0108,
+      "points": 0.1918,
+      "expected_position": 14.4083
+    },
+    {
+      "position": 14,
+      "driver": "BEA",
+      "team": "Haas F1 Team",
+      "grid": 11,
+      "win": 0.0002,
+      "podium": 0.0089,
+      "points": 0.1932,
+      "expected_position": 14.457
+    },
+    {
+      "position": 15,
+      "driver": "HUL",
+      "team": "Audi",
+      "grid": 16,
+      "win": 0.0002,
+      "podium": 0.0087,
+      "points": 0.1773,
+      "expected_position": 14.727
+    },
+    {
+      "position": 16,
+      "driver": "SAI",
+      "team": "Williams",
+      "grid": 17,
+      "win": 0.0001,
+      "podium": 0.0074,
+      "points": 0.1508,
+      "expected_position": 15.3936
+    },
+    {
+      "position": 17,
+      "driver": "CAM",
+      "team": "Haas F1 Team",
+      "grid": 15,
+      "win": 0.0001,
+      "podium": 0.0075,
+      "points": 0.1436,
+      "expected_position": 15.5919
+    },
+    {
+      "position": 18,
+      "driver": "ALB",
+      "team": "Williams",
+      "grid": 18,
+      "win": 0.0001,
+      "podium": 0.0058,
+      "points": 0.122,
+      "expected_position": 16.1177
+    },
+    {
+      "position": 19,
+      "driver": "ALO",
+      "team": "Aston Martin",
+      "grid": 19,
+      "win": 0.0001,
+      "podium": 0.0053,
+      "points": 0.1153,
+      "expected_position": 16.4795
+    },
+    {
+      "position": 20,
+      "driver": "STR",
+      "team": "Aston Martin",
+      "grid": 20,
+      "win": 0.0001,
+      "podium": 0.0046,
+      "points": 0.0915,
+      "expected_position": 17.1094
+    },
+    {
+      "position": 21,
+      "driver": "BOT",
+      "team": "Cadillac",
+      "grid": 21,
+      "win": 0.0,
+      "podium": 0.0035,
+      "points": 0.0763,
+      "expected_position": 17.7471
+    },
+    {
+      "position": 22,
+      "driver": "PER",
+      "team": "Cadillac",
+      "grid": 22,
+      "win": 0.0,
+      "podium": 0.0037,
+      "points": 0.0739,
+      "expected_position": 17.8459
+    }
+  ]
+}

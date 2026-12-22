@@ -145,6 +145,8 @@ That opens the dashboard at <http://localhost:8501> and the API at
 guide: lap data without an account (`apex laps`), after a race weekend
 (`apex update`), forecasts (`apex forecast`) and troubleshooting.
 
+Website: a one-page showcase of the results lives in [`website/`](website/README.md) (Next.js, deployable on Vercel).
+
 The dashboard's Season hub works on a fresh clone with no downloads. To host
 it, point [Streamlit Community Cloud](https://streamlit.io/cloud) at this
 repository with `streamlit_dashboard.py` as the main file; it installs

@@ -1,0 +1,266 @@
+{
+  "season": 2026,
+  "completed_races": 21,
+  "remaining": [
+    {
+      "race_id": "2026_22",
+      "track": "Qatar Grand Prix"
+    },
+    {
+      "race_id": "2026_23",
+      "track": "Abu Dhabi Grand Prix"
+    }
+  ],
+  "drivers": [
+    {
+      "driver": "ANT",
+      "team": "Mercedes",
+      "current_points": 402.0,
+      "expected_points": 428.3935,
+      "points_p05": 412.0,
+      "points_p95": 445.0,
+      "win_probability": 1.0,
+      "title_status": "clinched"
+    },
+    {
+      "driver": "VER",
+      "team": "Red Bull Racing",
+      "current_points": 304.0,
+      "expected_points": 335.4799,
+      "points_p05": 320.0,
+      "points_p95": 354.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "NOR",
+      "team": "McLaren",
+      "current_points": 264.0,
+      "expected_points": 287.7149,
+      "points_p05": 272.0,
+      "points_p95": 307.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "RUS",
+      "team": "Mercedes",
+      "current_points": 264.0,
+      "expected_points": 285.3397,
+      "points_p05": 270.0,
+      "points_p95": 304.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "HAM",
+      "team": "Ferrari",
+      "current_points": 267.0,
+      "expected_points": 283.8982,
+      "points_p05": 269.0,
+      "points_p95": 302.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "LEC",
+      "team": "Ferrari",
+      "current_points": 250.0,
+      "expected_points": 269.4461,
+      "points_p05": 254.0,
+      "points_p95": 287.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "PIA",
+      "team": "McLaren",
+      "current_points": 167.0,
+      "expected_points": 181.2124,
+      "points_p05": 168.0,
+      "points_p95": 200.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "HAD",
+      "team": "Red Bull Racing",
+      "current_points": 122.0,
+      "expected_points": 137.5497,
+      "points_p05": 124.0,
+      "points_p95": 155.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "LAW",
+      "team": "Racing Bulls",
+      "current_points": 89.0,
+      "expected_points": 94.4699,
+      "points_p05": 89.0,
+      "points_p95": 109.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "GAS",
+      "team": "Alpine",
+      "current_points": 52.0,
+      "expected_points": 57.1508,
+      "points_p05": 52.0,
+      "points_p95": 72.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "LIN",
+      "team": "Racing Bulls",
+      "current_points": 38.0,
+      "expected_points": 42.6024,
+      "points_p05": 38.0,
+      "points_p95": 56.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "COL",
+      "team": "Alpine",
+      "current_points": 35.0,
+      "expected_points": 38.2617,
+      "points_p05": 35.0,
+      "points_p95": 51.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "BEA",
+      "team": "Haas F1 Team",
+      "current_points": 23.0,
+      "expected_points": 24.7476,
+      "points_p05": 23.0,
+      "points_p95": 35.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "HUL",
+      "team": "Audi",
+      "current_points": 14.0,
+      "expected_points": 17.1475,
+      "points_p05": 14.0,
+      "points_p95": 30.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "BOR",
+      "team": "Audi",
+      "current_points": 14.0,
+      "expected_points": 16.3246,
+      "points_p05": 14.0,
+      "points_p95": 28.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "SAI",
+      "team": "Williams",
+      "current_points": 11.0,
+      "expected_points": 12.5257,
+      "points_p05": 11.0,
+      "points_p95": 21.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "ALO",
+      "team": "Aston Martin",
+      "current_points": 7.0,
+      "expected_points": 8.1083,
+      "points_p05": 7.0,
+      "points_p95": 15.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "OCO",
+      "team": "Haas F1 Team",
+      "current_points": 7.0,
+      "expected_points": 7.0,
+      "points_p05": 7.0,
+      "points_p95": 7.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "ALB",
+      "team": "Williams",
+      "current_points": 5.0,
+      "expected_points": 6.3716,
+      "points_p05": 5.0,
+      "points_p95": 15.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "CAM",
+      "team": "Haas F1 Team",
+      "current_points": 0.0,
+      "expected_points": 1.2314,
+      "points_p05": 0.0,
+      "points_p95": 8.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "HIR",
+      "team": "Haas F1 Team",
+      "current_points": 1.0,
+      "expected_points": 1.0,
+      "points_p05": 1.0,
+      "points_p95": 1.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "TSU",
+      "team": "Racing Bulls",
+      "current_points": 1.0,
+      "expected_points": 1.0,
+      "points_p05": 1.0,
+      "points_p95": 1.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "STR",
+      "team": "Aston Martin",
+      "current_points": 0.0,
+      "expected_points": 0.8074,
+      "points_p05": 0.0,
+      "points_p95": 6.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "PER",
+      "team": "Cadillac",
+      "current_points": 0.0,
+      "expected_points": 0.6088,
+      "points_p05": 0.0,
+      "points_p95": 4.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    },
+    {
+      "driver": "BOT",
+      "team": "Cadillac",
+      "current_points": 0.0,
+      "expected_points": 0.6076,
+      "points_p05": 0.0,
+      "points_p95": 4.0,
+      "win_probability": 0.0,
+      "title_status": "eliminated"
+    }
+  ]
+}

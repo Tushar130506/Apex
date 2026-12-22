@@ -1,0 +1,147 @@
+{
+  "variants": [
+    {
+      "variant": "linear only, l2 30 (simpler)",
+      "in_sample": 1.24351,
+      "out_of_sample": 1.18354,
+      "minus_published": {
+        "mean": 0.0413,
+        "low": 0.01077,
+        "high": 0.07259,
+        "established": true
+      }
+    },
+    {
+      "variant": "linear only, l2 3",
+      "in_sample": 1.1934,
+      "out_of_sample": 1.16561,
+      "minus_published": {
+        "mean": 0.02336,
+        "low": -0.00613,
+        "high": 0.05324,
+        "established": false
+      }
+    },
+    {
+      "variant": "linear only, l2 0.3 (less regularised)",
+      "in_sample": 1.15787,
+      "out_of_sample": 1.17482,
+      "minus_published": {
+        "mean": 0.03257,
+        "low": -0.00983,
+        "high": 0.07694,
+        "established": false
+      }
+    },
+    {
+      "variant": "trees only",
+      "in_sample": 1.01988,
+      "out_of_sample": 1.15669,
+      "minus_published": {
+        "mean": 0.01445,
+        "low": -0.01562,
+        "high": 0.04434,
+        "established": false
+      }
+    },
+    {
+      "variant": "blend, 40 tree rounds (simpler)",
+      "in_sample": 1.19604,
+      "out_of_sample": 1.18512,
+      "minus_published": {
+        "mean": 0.04287,
+        "low": 0.0186,
+        "high": 0.06544,
+        "established": true
+      }
+    },
+    {
+      "variant": "published (blend, l2 3, 5-leaf trees, 120 rounds, half-life 60 races)",
+      "in_sample": 1.08927,
+      "out_of_sample": 1.14225,
+      "minus_published": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "established": false
+      }
+    },
+    {
+      "variant": "blend, 15-leaf trees, 400 rounds, l2 1 (more complex)",
+      "in_sample": 0.40755,
+      "out_of_sample": 1.19806,
+      "minus_published": {
+        "mean": 0.05582,
+        "low": -0.0249,
+        "high": 0.1432,
+        "established": false
+      }
+    },
+    {
+      "variant": "blend, half-life 20 races",
+      "in_sample": 1.144,
+      "out_of_sample": 1.14433,
+      "minus_published": {
+        "mean": 0.00209,
+        "low": -0.0254,
+        "high": 0.03022,
+        "established": false
+      }
+    },
+    {
+      "variant": "blend, no forgetting",
+      "in_sample": 1.07507,
+      "out_of_sample": 1.16672,
+      "minus_published": {
+        "mean": 0.02447,
+        "low": 0.00652,
+        "high": 0.04233,
+        "established": true
+      }
+    },
+    {
+      "variant": "blend, last 40 races only",
+      "in_sample": 0.83146,
+      "out_of_sample": 1.15727,
+      "minus_published": {
+        "mean": 0.01502,
+        "low": -0.02972,
+        "high": 0.06121,
+        "established": false
+      }
+    },
+    {
+      "variant": "neural network only, 8 hidden units, l2 3",
+      "in_sample": 0.86324,
+      "out_of_sample": 1.17754,
+      "minus_published": {
+        "mean": 0.0353,
+        "low": -0.04593,
+        "high": 0.11519,
+        "established": false
+      }
+    },
+    {
+      "variant": "neural network only, 32 hidden units, l2 0.3 (more complex)",
+      "in_sample": 0.06336,
+      "out_of_sample": 2.05707,
+      "minus_published": {
+        "mean": 0.91482,
+        "low": 0.53183,
+        "high": 1.31632,
+        "established": true
+      }
+    },
+    {
+      "variant": "published blend + neural network (one third)",
+      "in_sample": 0.99381,
+      "out_of_sample": 1.13126,
+      "minus_published": {
+        "mean": -0.01098,
+        "low": -0.0384,
+        "high": 0.01602,
+        "established": false
+      }
+    }
+  ]
+}
