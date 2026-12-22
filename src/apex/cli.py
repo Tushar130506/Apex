@@ -280,8 +280,16 @@ def laps(args, _extra) -> int:
                   "--sessions", args.sessions, **options)
 
 
+def update(args, _extra) -> int:
+    """Add the season's finished races to the model's table, then score the forecasts made for them."""
+    season = str(args.season or date.today().year)
+    return script("append_rounds", "--season", season) or script("score_forecasts")
+
+
 def forecast(args, _extra) -> int:
     command = ["--race-id", args.race_id]
+    if args.track:
+        command += ["--track", args.track]
     if args.grid:
         command += ["--grid", *args.grid]
     if args.pre_weekend:
@@ -332,8 +340,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_argument("--source", choices=("auto", "fastf1", "openf1"), default="auto",
                      help="auto: FastF1, or OpenF1 (2023 on, no account) when FastF1 has no laps")
     sub.add_argument("--sessions", choices=("all", "race-only"), default="race-only")
+    sub = add("update", "add finished races to the model's data and score the stored forecasts", update, REQUIRED)
+    sub.add_argument("--season", type=int, help="default: this year")
     sub = add("forecast", "forecast a race", forecast, (*REQUIRED, "lightgbm"))
-    sub.add_argument("race_id", metavar="RACE_ID", help="year_round, for example 2026_22")
+    sub.add_argument("race_id", metavar="RACE_ID", help="year_round, for example 2027_1")
+    sub.add_argument("--track", help="event name, if the race is not on the published schedule yet")
     sub.add_argument("--grid", nargs="+", metavar="DRIVER=SLOT", help="penalties, for example ANT=6 LEC=PIT")
     sub.add_argument("--pre-weekend", action="store_true", help="ignore qualifying even if it is out")
     sub.add_argument("--out", help="output folder (default: runs/forecast_<race id>...)")

@@ -10,6 +10,7 @@ import http.client
 import json
 import os
 from pathlib import Path
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -78,16 +79,21 @@ def fetch(path: str, *, offset: int = 0, limit: int = PAGE, retries: int = 4, ca
             _last_request = time.monotonic()
             if cached is not None and (cache_empty or int(data.get("total", 0)) > 0):
                 cached.parent.mkdir(parents=True, exist_ok=True)
-                cached.write_text(json.dumps(data), encoding="utf-8")
+                partial = cached.with_suffix(".part")   # an interrupted write must not leave half a page
+                partial.write_text(json.dumps(data), encoding="utf-8")
+                partial.replace(cached)
             return data
         except urllib.error.HTTPError as error:
             if error.code not in (429, 500, 502, 503) or attempt == retries:
                 raise
+            delay, problem = 10.0 * 2**attempt, f"HTTP {error.code}"
         except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException):
             if attempt == retries:
                 raise
+            delay, problem = 1.0 * 2**attempt, "no connection"
         _last_request = time.monotonic()
-        time.sleep(10.0 * 2**attempt)
+        print(f"api.jolpi.ca: {problem}, trying again in {delay:.0f} s", file=sys.stderr, flush=True)
+        time.sleep(delay)
     raise RuntimeError("unreachable")
 
 

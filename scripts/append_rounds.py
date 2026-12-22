@@ -23,10 +23,12 @@ and compares every column with the stored value. It writes nothing.
 from __future__ import annotations
 
 import argparse
+import http.client
 from datetime import date
 import os
 from pathlib import Path
 import sys
+import urllib.error
 
 import numpy as np
 import pandas as pd
@@ -365,4 +367,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError) as error:
+        raise SystemExit(f"No answer from the results or lap-time service ({error}). Nothing was lost: check the "
+                         "internet connection, or wait an hour if it says 429, and run the same command again.")

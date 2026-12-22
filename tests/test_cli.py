@@ -186,3 +186,21 @@ def test_cli_starts_without_heavy_packages():
 
 def test_windows_setup_script_is_ascii():
     (REPO / "setup_laptop.ps1").read_bytes().decode("ascii")
+
+
+def test_update_appends_then_scores_and_stops_on_failure(monkeypatch):
+    calls, codes = [], {"append_rounds": 0}
+    monkeypatch.setattr(cli, "script", lambda name, *args, **_: calls.append((name, *args)) or codes.get(name, 0))
+    assert cli.main(["update", "--season", "2027"]) == 0
+    assert calls == [("append_rounds", "--season", "2027"), ("score_forecasts",)]
+    calls.clear()
+    codes["append_rounds"] = 1
+    assert cli.main(["update"]) == 1
+    assert [call[0] for call in calls] == ["append_rounds"]
+
+
+def test_forecast_passes_the_track(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cli, "script", lambda *args, **_: calls.append(args) or 0)
+    cli.main(["forecast", "2027_1", "--track", "Australian Grand Prix", "--pre-weekend"])
+    assert calls == [("race_weekend", "--race-id", "2027_1", "--track", "Australian Grand Prix", "--pre-weekend")]

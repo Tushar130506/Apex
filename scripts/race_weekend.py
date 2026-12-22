@@ -19,9 +19,11 @@ lap data); qualifying times and the grid are.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 from pathlib import Path
 import sys
+import urllib.error
 
 import pandas as pd
 
@@ -95,4 +97,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError) as error:
+        raise SystemExit(f"No answer from the results or lap-time service ({error}). Nothing was lost: check the "
+                         "internet connection, or wait an hour if it says 429, and run the same command again.")

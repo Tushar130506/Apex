@@ -81,8 +81,9 @@ apex laps 2022 --source fastf1
 |---|---|
 | `apex doctor` | Checks the computer and says what to fix |
 | `apex dashboard` / `apex api` | Starts only one of the two (`--port` changes the port) |
-| `apex forecast 2026_22` | Forecasts a race (`year_round`); uses the grid once qualifying is out |
-| `apex forecast 2026_22 --grid ANT=6 LEC=PIT` | The same, with grid penalties |
+| `apex update` | After a race weekend: adds finished races to the model's data and scores the forecasts made for them |
+| `apex forecast 2027_1` | Forecasts the next race (`year_round`); uses the grid once qualifying is out. Before the season's schedule is published add `--track "Australian Grand Prix"` |
+| `apex forecast 2027_1 --grid ANT=6 LEC=PIT` | The same, with grid penalties |
 | `apex benchmark` | Compares the race model with public kinds of model |
 | `apex test` | Runs the tests |
 
@@ -91,8 +92,11 @@ to save it elsewhere.
 
 ## 6. Keep it up to date
 
-Stop APEX, then in the project folder run `git pull`, run setup again (step 2), and
-`apex laps` after a race weekend. With the ZIP, download it again into a new folder and
+After a race weekend run `apex update`, and `apex laps` for the lap views.
+
+To get a newer version of APEX, stop it, run `git pull` in the project folder and run
+setup again (step 2). If Git says your changes would be overwritten, run `git stash`
+first: `apex update` can recreate what it added. With the ZIP, download it again into a new folder and
 copy your old `data` folder across.
 
 ## If something goes wrong
