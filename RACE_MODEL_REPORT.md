@@ -245,6 +245,10 @@ kept in `runs/race_order_walk_forward_temperature/`
 race of 2023-2026 (89 checkpoints) using only earlier races; rounds on the
 calendar that the feature table does not reach yet (2026 rounds 20-23) are
 simulated too. Only finished seasons are scored: 2023-2025, 70 checkpoints.
+The champion they are scored against counts Grand Prix and sprint points,
+with level points split by countback (most wins, then most second places);
+it is the official champion in every season (Verstappen 2023-2024, Norris
+2025, 423 to Verstappen's 421).
 The eventual champion was the favourite at 83% of them, with a mean
 probability of 80% (74% with 19+ races left, 88% with six or fewer). Three
 seasons is a small sample, and 2023 had a dominant champion. (An earlier

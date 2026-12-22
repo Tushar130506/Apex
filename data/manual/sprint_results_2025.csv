@@ -1,0 +1,121 @@
+race_id,season,track,driver,finish_position,grid_position,classified,running_at_finish,points,derived_points,source_points,event_type,status,team
+2025_2,2025,Chinese Grand Prix,HAM,1.0,1.0,True,True,8.0,8.0,8.0,sprint,Finished,Ferrari
+2025_2,2025,Chinese Grand Prix,PIA,2.0,3.0,True,True,7.0,7.0,7.0,sprint,Finished,McLaren
+2025_2,2025,Chinese Grand Prix,VER,3.0,2.0,True,True,6.0,6.0,6.0,sprint,Finished,Red Bull
+2025_2,2025,Chinese Grand Prix,RUS,4.0,5.0,True,True,5.0,5.0,5.0,sprint,Finished,Mercedes
+2025_2,2025,Chinese Grand Prix,LEC,5.0,4.0,True,True,4.0,4.0,4.0,sprint,Finished,Ferrari
+2025_2,2025,Chinese Grand Prix,TSU,6.0,8.0,True,True,3.0,3.0,3.0,sprint,Finished,RB F1 Team
+2025_2,2025,Chinese Grand Prix,ANT,7.0,7.0,True,True,2.0,2.0,2.0,sprint,Finished,Mercedes
+2025_2,2025,Chinese Grand Prix,NOR,8.0,6.0,True,True,1.0,1.0,1.0,sprint,Finished,McLaren
+2025_2,2025,Chinese Grand Prix,STR,9.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2025_2,2025,Chinese Grand Prix,ALO,10.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2025_2,2025,Chinese Grand Prix,ALB,11.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2025_2,2025,Chinese Grand Prix,GAS,12.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2025_2,2025,Chinese Grand Prix,HAD,13.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2025_2,2025,Chinese Grand Prix,LAW,14.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Red Bull
+2025_2,2025,Chinese Grand Prix,BEA,15.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2025_2,2025,Chinese Grand Prix,OCO,16.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2025_2,2025,Chinese Grand Prix,SAI,17.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2025_2,2025,Chinese Grand Prix,BOR,18.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2025_2,2025,Chinese Grand Prix,HUL,19.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2025_2,2025,Chinese Grand Prix,DOO,20.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2025_6,2025,Miami Grand Prix,NOR,1.0,3.0,True,True,8.0,8.0,8.0,sprint,Finished,McLaren
+2025_6,2025,Miami Grand Prix,PIA,2.0,2.0,True,True,7.0,7.0,7.0,sprint,Finished,McLaren
+2025_6,2025,Miami Grand Prix,HAM,3.0,7.0,True,True,6.0,6.0,6.0,sprint,Finished,Ferrari
+2025_6,2025,Miami Grand Prix,RUS,4.0,5.0,True,True,5.0,5.0,5.0,sprint,Finished,Mercedes
+2025_6,2025,Miami Grand Prix,STR,5.0,16.0,True,True,4.0,4.0,4.0,sprint,Finished,Aston Martin
+2025_6,2025,Miami Grand Prix,TSU,6.0,20.0,True,True,3.0,3.0,3.0,sprint,Finished,Red Bull
+2025_6,2025,Miami Grand Prix,ANT,7.0,1.0,True,True,2.0,2.0,2.0,sprint,Finished,Mercedes
+2025_6,2025,Miami Grand Prix,GAS,8.0,13.0,True,True,1.0,1.0,1.0,sprint,Finished,Alpine F1 Team
+2025_6,2025,Miami Grand Prix,HUL,9.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2025_6,2025,Miami Grand Prix,HAD,10.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2025_6,2025,Miami Grand Prix,ALB,11.0,8.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2025_6,2025,Miami Grand Prix,OCO,12.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2025_6,2025,Miami Grand Prix,LAW,13.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2025_6,2025,Miami Grand Prix,BEA,14.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2025_6,2025,Miami Grand Prix,BOR,15.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2025_6,2025,Miami Grand Prix,DOO,16.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2025_6,2025,Miami Grand Prix,VER,17.0,4.0,True,True,0.0,0.0,0.0,sprint,Finished,Red Bull
+2025_6,2025,Miami Grand Prix,ALO,18.0,10.0,False,False,0.0,0.0,0.0,sprint,Retired,Aston Martin
+2025_6,2025,Miami Grand Prix,SAI,19.0,15.0,False,False,0.0,0.0,0.0,sprint,Retired,Williams
+2025_6,2025,Miami Grand Prix,LEC,20.0,6.0,False,False,0.0,0.0,0.0,sprint,Retired,Ferrari
+2025_13,2025,Belgian Grand Prix,VER,1.0,2.0,True,True,8.0,8.0,8.0,sprint,Finished,Red Bull
+2025_13,2025,Belgian Grand Prix,PIA,2.0,1.0,True,True,7.0,7.0,7.0,sprint,Finished,McLaren
+2025_13,2025,Belgian Grand Prix,NOR,3.0,3.0,True,True,6.0,6.0,6.0,sprint,Finished,McLaren
+2025_13,2025,Belgian Grand Prix,LEC,4.0,4.0,True,True,5.0,5.0,5.0,sprint,Finished,Ferrari
+2025_13,2025,Belgian Grand Prix,OCO,5.0,5.0,True,True,4.0,4.0,4.0,sprint,Finished,Haas F1 Team
+2025_13,2025,Belgian Grand Prix,SAI,6.0,6.0,True,True,3.0,3.0,3.0,sprint,Finished,Williams
+2025_13,2025,Belgian Grand Prix,BEA,7.0,7.0,True,True,2.0,2.0,2.0,sprint,Finished,Haas F1 Team
+2025_13,2025,Belgian Grand Prix,HAD,8.0,9.0,True,True,1.0,1.0,1.0,sprint,Finished,RB F1 Team
+2025_13,2025,Belgian Grand Prix,BOR,9.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2025_13,2025,Belgian Grand Prix,LAW,10.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2025_13,2025,Belgian Grand Prix,TSU,11.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Red Bull
+2025_13,2025,Belgian Grand Prix,RUS,12.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Mercedes
+2025_13,2025,Belgian Grand Prix,STR,13.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2025_13,2025,Belgian Grand Prix,ALO,14.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2025_13,2025,Belgian Grand Prix,HAM,15.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Ferrari
+2025_13,2025,Belgian Grand Prix,ALB,16.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2025_13,2025,Belgian Grand Prix,ANT,17.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Mercedes
+2025_13,2025,Belgian Grand Prix,HUL,18.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2025_13,2025,Belgian Grand Prix,COL,19.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2025_13,2025,Belgian Grand Prix,GAS,20.0,8.0,False,False,0.0,0.0,0.0,sprint,Retired,Alpine F1 Team
+2025_19,2025,United States Grand Prix,VER,1.0,1.0,True,True,8.0,8.0,8.0,sprint,Finished,Red Bull
+2025_19,2025,United States Grand Prix,RUS,2.0,5.0,True,True,7.0,7.0,7.0,sprint,Finished,Mercedes
+2025_19,2025,United States Grand Prix,SAI,3.0,7.0,True,True,6.0,6.0,6.0,sprint,Finished,Williams
+2025_19,2025,United States Grand Prix,HAM,4.0,8.0,True,True,5.0,5.0,5.0,sprint,Finished,Ferrari
+2025_19,2025,United States Grand Prix,LEC,5.0,10.0,True,True,4.0,4.0,4.0,sprint,Finished,Ferrari
+2025_19,2025,United States Grand Prix,ALB,6.0,9.0,True,True,3.0,3.0,3.0,sprint,Finished,Williams
+2025_19,2025,United States Grand Prix,TSU,7.0,18.0,True,True,2.0,2.0,2.0,sprint,Finished,Red Bull
+2025_19,2025,United States Grand Prix,ANT,8.0,11.0,True,True,1.0,1.0,1.0,sprint,Finished,Mercedes
+2025_19,2025,United States Grand Prix,LAW,9.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2025_19,2025,United States Grand Prix,GAS,10.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2025_19,2025,United States Grand Prix,BOR,11.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2025_19,2025,United States Grand Prix,HAD,12.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2025_19,2025,United States Grand Prix,HUL,13.0,4.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2025_19,2025,United States Grand Prix,COL,14.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2025_19,2025,United States Grand Prix,BEA,15.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2025_19,2025,United States Grand Prix,OCO,16.0,19.0,False,False,0.0,0.0,0.0,sprint,Retired,Haas F1 Team
+2025_19,2025,United States Grand Prix,STR,17.0,14.0,False,False,0.0,0.0,0.0,sprint,Retired,Aston Martin
+2025_19,2025,United States Grand Prix,NOR,18.0,2.0,False,False,0.0,0.0,0.0,sprint,Retired,McLaren
+2025_19,2025,United States Grand Prix,PIA,19.0,3.0,False,False,0.0,0.0,0.0,sprint,Retired,McLaren
+2025_19,2025,United States Grand Prix,ALO,20.0,6.0,False,False,0.0,0.0,0.0,sprint,Retired,Aston Martin
+2025_21,2025,São Paulo Grand Prix,NOR,1.0,1.0,True,True,8.0,8.0,8.0,sprint,Finished,McLaren
+2025_21,2025,São Paulo Grand Prix,ANT,2.0,2.0,True,True,7.0,7.0,7.0,sprint,Finished,Mercedes
+2025_21,2025,São Paulo Grand Prix,RUS,3.0,4.0,True,True,6.0,6.0,6.0,sprint,Finished,Mercedes
+2025_21,2025,São Paulo Grand Prix,VER,4.0,6.0,True,True,5.0,5.0,5.0,sprint,Finished,Red Bull
+2025_21,2025,São Paulo Grand Prix,LEC,5.0,8.0,True,True,4.0,4.0,4.0,sprint,Finished,Ferrari
+2025_21,2025,São Paulo Grand Prix,ALO,6.0,5.0,True,True,3.0,3.0,3.0,sprint,Finished,Aston Martin
+2025_21,2025,São Paulo Grand Prix,HAM,7.0,11.0,True,True,2.0,2.0,2.0,sprint,Finished,Ferrari
+2025_21,2025,São Paulo Grand Prix,GAS,8.0,13.0,True,True,1.0,1.0,1.0,sprint,Finished,Alpine F1 Team
+2025_21,2025,São Paulo Grand Prix,STR,9.0,7.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2025_21,2025,São Paulo Grand Prix,HAD,10.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2025_21,2025,São Paulo Grand Prix,OCO,11.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2025_21,2025,São Paulo Grand Prix,BEA,12.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2025_21,2025,São Paulo Grand Prix,TSU,13.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Red Bull
+2025_21,2025,São Paulo Grand Prix,SAI,14.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2025_21,2025,São Paulo Grand Prix,HUL,15.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2025_21,2025,São Paulo Grand Prix,LAW,16.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2025_21,2025,São Paulo Grand Prix,ALB,17.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2025_21,2025,São Paulo Grand Prix,BOR,18.0,14.0,True,False,0.0,0.0,0.0,sprint,Retired,Sauber
+2025_21,2025,São Paulo Grand Prix,PIA,19.0,3.0,False,False,0.0,0.0,0.0,sprint,Retired,McLaren
+2025_21,2025,São Paulo Grand Prix,COL,20.0,16.0,False,False,0.0,0.0,0.0,sprint,Retired,Alpine F1 Team
+2025_23,2025,Qatar Grand Prix,PIA,1.0,1.0,True,True,8.0,8.0,8.0,sprint,Finished,McLaren
+2025_23,2025,Qatar Grand Prix,RUS,2.0,2.0,True,True,7.0,7.0,7.0,sprint,Finished,Mercedes
+2025_23,2025,Qatar Grand Prix,NOR,3.0,3.0,True,True,6.0,6.0,6.0,sprint,Finished,McLaren
+2025_23,2025,Qatar Grand Prix,VER,4.0,6.0,True,True,5.0,5.0,5.0,sprint,Finished,Red Bull
+2025_23,2025,Qatar Grand Prix,TSU,5.0,5.0,True,True,4.0,4.0,4.0,sprint,Finished,Red Bull
+2025_23,2025,Qatar Grand Prix,ANT,6.0,7.0,True,True,3.0,3.0,3.0,sprint,Finished,Mercedes
+2025_23,2025,Qatar Grand Prix,ALO,7.0,4.0,True,True,2.0,2.0,2.0,sprint,Finished,Aston Martin
+2025_23,2025,Qatar Grand Prix,SAI,8.0,8.0,True,True,1.0,1.0,1.0,sprint,Finished,Williams
+2025_23,2025,Qatar Grand Prix,HAD,9.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2025_23,2025,Qatar Grand Prix,ALB,10.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2025_23,2025,Qatar Grand Prix,BOR,11.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2025_23,2025,Qatar Grand Prix,BEA,12.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2025_23,2025,Qatar Grand Prix,LEC,13.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,Ferrari
+2025_23,2025,Qatar Grand Prix,LAW,14.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2025_23,2025,Qatar Grand Prix,OCO,15.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2025_23,2025,Qatar Grand Prix,HUL,16.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2025_23,2025,Qatar Grand Prix,HAM,17.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Ferrari
+2025_23,2025,Qatar Grand Prix,GAS,18.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2025_23,2025,Qatar Grand Prix,STR,19.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2025_23,2025,Qatar Grand Prix,COL,20.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team

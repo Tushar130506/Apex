@@ -194,8 +194,8 @@ The scripts below read `runs/walk_forward_championship/input_features.parquet`,
 a race-level feature table that is committed (2018 to 2026 round 23, the full season), so they
 run without downloading anything. `python scripts/append_rounds.py` adds newly
 finished races to it from OpenF1 laps and official results, without an
-account. `data/manual/` holds official results per race and the 2026 sprints
-(`sprint_results_2026.csv`).
+account. `data/manual/` holds official results per race and the sprints of
+2021-2026 (`sprint_results_<season>.csv`, from Jolpica).
 
 By default the scripts write into `runs/`, over the committed results; pass
 `--out` to write somewhere else.
@@ -345,8 +345,10 @@ table, ready for `--extra-results`.
 Sprint results are kept in their own file because a sprint shares its
 `race_id` with that weekend's Grand Prix. The rebuild writes
 `data/processed/sprint_results.parquet`; the committed
-`data/manual/sprint_results_2026.csv` holds the 2026 sprints. Pass either to
-`forecast_season.py --sprint-results` to count completed sprint points.
+`data/manual/sprint_results_<season>.csv` files hold the 2021-2026 sprints. Pass
+one to `forecast_season.py --sprint-results` to count completed sprint points.
+`walk_forward_championship.py` reads all of them to decide each season's
+champion.
 
 ## Lap-pace model
 

@@ -1,0 +1,61 @@
+race_id,season,track,driver,finish_position,grid_position,classified,running_at_finish,points,derived_points,source_points,event_type,status,team
+2021_10,2021,British Grand Prix,VER,1.0,2.0,True,True,3.0,3.0,3.0,sprint,Finished,Red Bull
+2021_10,2021,British Grand Prix,HAM,2.0,1.0,True,True,2.0,2.0,2.0,sprint,Finished,Mercedes
+2021_10,2021,British Grand Prix,BOT,3.0,3.0,True,True,1.0,1.0,1.0,sprint,Finished,Mercedes
+2021_10,2021,British Grand Prix,LEC,4.0,4.0,True,True,0.0,0.0,0.0,sprint,Finished,Ferrari
+2021_10,2021,British Grand Prix,NOR,5.0,6.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2021_10,2021,British Grand Prix,RIC,6.0,7.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2021_10,2021,British Grand Prix,ALO,7.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2021_10,2021,British Grand Prix,VET,8.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2021_10,2021,British Grand Prix,RUS,9.0,8.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2021_10,2021,British Grand Prix,OCO,10.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2021_10,2021,British Grand Prix,SAI,11.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,Ferrari
+2021_10,2021,British Grand Prix,GAS,12.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2021_10,2021,British Grand Prix,RAI,13.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2021_10,2021,British Grand Prix,STR,14.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2021_10,2021,British Grand Prix,GIO,15.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2021_10,2021,British Grand Prix,TSU,16.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2021_10,2021,British Grand Prix,LAT,17.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2021_10,2021,British Grand Prix,MSC,18.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2021_10,2021,British Grand Prix,MAZ,19.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2021_10,2021,British Grand Prix,PER,20.0,5.0,False,False,0.0,0.0,0.0,sprint,Vibrations,Red Bull
+2021_14,2021,Italian Grand Prix,BOT,1.0,1.0,True,True,3.0,3.0,3.0,sprint,Finished,Mercedes
+2021_14,2021,Italian Grand Prix,VER,2.0,3.0,True,True,2.0,2.0,2.0,sprint,Finished,Red Bull
+2021_14,2021,Italian Grand Prix,RIC,3.0,5.0,True,True,1.0,1.0,1.0,sprint,Finished,McLaren
+2021_14,2021,Italian Grand Prix,NOR,4.0,4.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2021_14,2021,Italian Grand Prix,HAM,5.0,2.0,True,True,0.0,0.0,0.0,sprint,Finished,Mercedes
+2021_14,2021,Italian Grand Prix,LEC,6.0,8.0,True,True,0.0,0.0,0.0,sprint,Finished,Ferrari
+2021_14,2021,Italian Grand Prix,SAI,7.0,7.0,True,True,0.0,0.0,0.0,sprint,Finished,Ferrari
+2021_14,2021,Italian Grand Prix,GIO,8.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2021_14,2021,Italian Grand Prix,PER,9.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,Red Bull
+2021_14,2021,Italian Grand Prix,STR,10.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2021_14,2021,Italian Grand Prix,ALO,11.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2021_14,2021,Italian Grand Prix,VET,12.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2021_14,2021,Italian Grand Prix,OCO,13.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2021_14,2021,Italian Grand Prix,LAT,14.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2021_14,2021,Italian Grand Prix,RUS,15.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2021_14,2021,Italian Grand Prix,TSU,16.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2021_14,2021,Italian Grand Prix,MAZ,17.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2021_14,2021,Italian Grand Prix,KUB,18.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2021_14,2021,Italian Grand Prix,MSC,19.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2021_14,2021,Italian Grand Prix,GAS,20.0,6.0,False,False,0.0,0.0,0.0,sprint,Accident,AlphaTauri
+2021_19,2021,São Paulo Grand Prix,BOT,1.0,2.0,True,True,3.0,3.0,3.0,sprint,Finished,Mercedes
+2021_19,2021,São Paulo Grand Prix,VER,2.0,1.0,True,True,2.0,2.0,2.0,sprint,Finished,Red Bull
+2021_19,2021,São Paulo Grand Prix,SAI,3.0,5.0,True,True,1.0,1.0,1.0,sprint,Finished,Ferrari
+2021_19,2021,São Paulo Grand Prix,PER,4.0,3.0,True,True,0.0,0.0,0.0,sprint,Finished,Red Bull
+2021_19,2021,São Paulo Grand Prix,HAM,5.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Mercedes
+2021_19,2021,São Paulo Grand Prix,NOR,6.0,7.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2021_19,2021,São Paulo Grand Prix,LEC,7.0,6.0,True,True,0.0,0.0,0.0,sprint,Finished,Ferrari
+2021_19,2021,São Paulo Grand Prix,GAS,8.0,4.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2021_19,2021,São Paulo Grand Prix,OCO,9.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2021_19,2021,São Paulo Grand Prix,VET,10.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2021_19,2021,São Paulo Grand Prix,RIC,11.0,8.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2021_19,2021,São Paulo Grand Prix,ALO,12.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2021_19,2021,São Paulo Grand Prix,GIO,13.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2021_19,2021,São Paulo Grand Prix,STR,14.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2021_19,2021,São Paulo Grand Prix,TSU,15.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2021_19,2021,São Paulo Grand Prix,LAT,16.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2021_19,2021,São Paulo Grand Prix,RUS,17.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2021_19,2021,São Paulo Grand Prix,RAI,18.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2021_19,2021,São Paulo Grand Prix,MSC,19.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2021_19,2021,São Paulo Grand Prix,MAZ,20.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team

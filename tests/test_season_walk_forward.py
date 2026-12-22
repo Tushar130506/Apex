@@ -93,3 +93,62 @@ def test_checkpoint_scores_skip_a_season_the_table_has_not_finished():
     # Two more rounds on the calendar: the table's points leader is not yet the champion.
     unfinished = pd.DataFrame({"race_id": [f"2025_{race}" for race in range(1, 6)]})
     assert module.checkpoint_scores(checkpoints, data, unfinished) == {"checkpoints": 0}
+
+
+def _season(orders: list[list[str]], season: int = 2025) -> pd.DataFrame:
+    """Grand Prix rows of one season from each race's finishing order."""
+    points = (25, 18, 15, 12, 10, 8, 6, 4, 2, 1)
+    rows = []
+    for race, order in enumerate(orders, start=1):
+        for position, driver in enumerate(order, start=1):
+            rows.append({
+                "season": season, "race_id": f"{season}_{race}", "driver": driver,
+                "finish_position": position, "points": points[position - 1] if position <= 10 else 0,
+            })
+    return pd.DataFrame(rows)
+
+
+def _checkpoints(data: pd.DataFrame, probabilities: dict[str, float]) -> pd.DataFrame:
+    """One checkpoint before every race of the table, all with the same title odds."""
+    races = list(dict.fromkeys(data["race_id"]))
+    return pd.DataFrame([
+        {"season": int(data["season"].iloc[0]), "before_race_id": race_id, "remaining_races": len(races) - number,
+         "driver": driver, "win_probability": probability}
+        for number, race_id in enumerate(races) for driver, probability in probabilities.items()
+    ])
+
+
+def test_checkpoint_scores_count_sprint_points_towards_the_champion():
+    module = _load_championship_script()
+    # Grand Prix points: A 50, B 36. B wins both sprints (16 points) and A
+    # scores none in them, so B is champion 52-50.
+    drivers = ["A", "B", *"CDEFGHIJ"]
+    data = _season([drivers, drivers])
+    sprint_order = ["B", *"CDEFGHI", "A", "J"]
+    sprints = pd.DataFrame([
+        {"season": 2025, "race_id": race_id, "driver": driver, "finish_position": position,
+         "points": (8, 7, 6, 5, 4, 3, 2, 1)[position - 1] if position <= 8 else 0}
+        for race_id in ("2025_1", "2025_2") for position, driver in enumerate(sprint_order, start=1)
+    ])
+    checkpoints = _checkpoints(data, {"A": 0.7, "B": 0.3})
+    scores = module.checkpoint_scores(checkpoints, data, sprints=sprints)
+    assert scores["checkpoints"] == 2
+    assert scores["champion_was_favourite"] == 0.0
+    assert scores["mean_champion_probability"] == pytest.approx(0.3)
+
+
+def test_checkpoint_scores_settle_a_points_tie_by_countback():
+    module = _load_championship_script()
+    # A: win, 4th, 4th = 49. B: win, 2nd, 7th = 49. Level on points and on
+    # wins; B has more second places, so B is champion.
+    data = _season([
+        ["A", "P", "Q", "R", "S", "T", "B"],
+        ["B", "U", "V", "A"],
+        ["W", "B", "X", "A"],
+    ])
+    totals = data.groupby("driver")["points"].sum().sort_values(ascending=False)
+    assert totals.iloc[:2].to_dict() == {"A": 49, "B": 49}
+    checkpoints = _checkpoints(data, {"A": 0.6, "B": 0.4})
+    scores = module.checkpoint_scores(checkpoints, data)
+    assert scores["champion_was_favourite"] == 0.0
+    assert scores["mean_champion_probability"] == pytest.approx(0.4)

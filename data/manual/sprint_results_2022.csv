@@ -1,0 +1,61 @@
+race_id,season,track,driver,finish_position,grid_position,classified,running_at_finish,points,derived_points,source_points,event_type,status,team
+2022_4,2022,Emilia Romagna Grand Prix,VER,1.0,1.0,True,True,8.0,8.0,8.0,sprint,Finished,Red Bull
+2022_4,2022,Emilia Romagna Grand Prix,LEC,2.0,2.0,True,True,7.0,7.0,7.0,sprint,Finished,Ferrari
+2022_4,2022,Emilia Romagna Grand Prix,PER,3.0,7.0,True,True,6.0,6.0,6.0,sprint,Finished,Red Bull
+2022_4,2022,Emilia Romagna Grand Prix,SAI,4.0,10.0,True,True,5.0,5.0,5.0,sprint,Finished,Ferrari
+2022_4,2022,Emilia Romagna Grand Prix,NOR,5.0,3.0,True,True,4.0,4.0,4.0,sprint,Finished,McLaren
+2022_4,2022,Emilia Romagna Grand Prix,RIC,6.0,6.0,True,True,3.0,3.0,3.0,sprint,Finished,McLaren
+2022_4,2022,Emilia Romagna Grand Prix,BOT,7.0,8.0,True,True,2.0,2.0,2.0,sprint,Finished,Alfa Romeo
+2022_4,2022,Emilia Romagna Grand Prix,MAG,8.0,4.0,True,True,1.0,1.0,1.0,sprint,Finished,Haas F1 Team
+2022_4,2022,Emilia Romagna Grand Prix,ALO,9.0,5.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2022_4,2022,Emilia Romagna Grand Prix,MSC,10.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2022_4,2022,Emilia Romagna Grand Prix,RUS,11.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Mercedes
+2022_4,2022,Emilia Romagna Grand Prix,TSU,12.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2022_4,2022,Emilia Romagna Grand Prix,VET,13.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2022_4,2022,Emilia Romagna Grand Prix,HAM,14.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Mercedes
+2022_4,2022,Emilia Romagna Grand Prix,STR,15.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2022_4,2022,Emilia Romagna Grand Prix,OCO,16.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2022_4,2022,Emilia Romagna Grand Prix,GAS,17.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2022_4,2022,Emilia Romagna Grand Prix,ALB,18.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2022_4,2022,Emilia Romagna Grand Prix,LAT,19.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2022_4,2022,Emilia Romagna Grand Prix,ZHO,20.0,0.0,False,False,0.0,0.0,0.0,sprint,Retired,Alfa Romeo
+2022_11,2022,Austrian Grand Prix,VER,1.0,1.0,True,True,8.0,8.0,8.0,sprint,Finished,Red Bull
+2022_11,2022,Austrian Grand Prix,LEC,2.0,2.0,True,True,7.0,7.0,7.0,sprint,Finished,Ferrari
+2022_11,2022,Austrian Grand Prix,SAI,3.0,3.0,True,True,6.0,6.0,6.0,sprint,Finished,Ferrari
+2022_11,2022,Austrian Grand Prix,RUS,4.0,4.0,True,True,5.0,5.0,5.0,sprint,Finished,Mercedes
+2022_11,2022,Austrian Grand Prix,PER,5.0,13.0,True,True,4.0,4.0,4.0,sprint,Finished,Red Bull
+2022_11,2022,Austrian Grand Prix,OCO,6.0,5.0,True,True,3.0,3.0,3.0,sprint,Finished,Alpine F1 Team
+2022_11,2022,Austrian Grand Prix,MAG,7.0,6.0,True,True,2.0,2.0,2.0,sprint,Finished,Haas F1 Team
+2022_11,2022,Austrian Grand Prix,HAM,8.0,9.0,True,True,1.0,1.0,1.0,sprint,Finished,Mercedes
+2022_11,2022,Austrian Grand Prix,MSC,9.0,7.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2022_11,2022,Austrian Grand Prix,BOT,10.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2022_11,2022,Austrian Grand Prix,NOR,11.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2022_11,2022,Austrian Grand Prix,RIC,12.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2022_11,2022,Austrian Grand Prix,STR,13.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2022_11,2022,Austrian Grand Prix,ZHO,14.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2022_11,2022,Austrian Grand Prix,GAS,15.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2022_11,2022,Austrian Grand Prix,ALB,16.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2022_11,2022,Austrian Grand Prix,TSU,17.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2022_11,2022,Austrian Grand Prix,LAT,18.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2022_11,2022,Austrian Grand Prix,VET,19.0,20.0,True,False,0.0,0.0,0.0,sprint,Collision damage,Aston Martin
+2022_11,2022,Austrian Grand Prix,ALO,20.0,8.0,False,False,0.0,0.0,0.0,sprint,Electrical,Alpine F1 Team
+2022_21,2022,São Paulo Grand Prix,RUS,1.0,3.0,True,True,8.0,8.0,8.0,sprint,Finished,Mercedes
+2022_21,2022,São Paulo Grand Prix,SAI,2.0,5.0,True,True,7.0,7.0,7.0,sprint,Finished,Ferrari
+2022_21,2022,São Paulo Grand Prix,HAM,3.0,8.0,True,True,6.0,6.0,6.0,sprint,Finished,Mercedes
+2022_21,2022,São Paulo Grand Prix,VER,4.0,2.0,True,True,5.0,5.0,5.0,sprint,Finished,Red Bull
+2022_21,2022,São Paulo Grand Prix,PER,5.0,9.0,True,True,4.0,4.0,4.0,sprint,Finished,Red Bull
+2022_21,2022,São Paulo Grand Prix,LEC,6.0,10.0,True,True,3.0,3.0,3.0,sprint,Finished,Ferrari
+2022_21,2022,São Paulo Grand Prix,NOR,7.0,4.0,True,True,2.0,2.0,2.0,sprint,Finished,McLaren
+2022_21,2022,São Paulo Grand Prix,MAG,8.0,1.0,True,True,1.0,1.0,1.0,sprint,Finished,Haas F1 Team
+2022_21,2022,São Paulo Grand Prix,VET,9.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2022_21,2022,São Paulo Grand Prix,GAS,10.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2022_21,2022,São Paulo Grand Prix,RIC,11.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2022_21,2022,São Paulo Grand Prix,MSC,12.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2022_21,2022,São Paulo Grand Prix,ZHO,13.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2022_21,2022,São Paulo Grand Prix,BOT,14.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2022_21,2022,São Paulo Grand Prix,TSU,15.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2022_21,2022,São Paulo Grand Prix,STR,16.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2022_21,2022,São Paulo Grand Prix,OCO,17.0,6.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2022_21,2022,São Paulo Grand Prix,ALO,18.0,7.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2022_21,2022,São Paulo Grand Prix,LAT,19.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2022_21,2022,São Paulo Grand Prix,ALB,20.0,11.0,False,False,0.0,0.0,0.0,sprint,Retired,Williams

@@ -1,0 +1,121 @@
+race_id,season,track,driver,finish_position,grid_position,classified,running_at_finish,points,derived_points,source_points,event_type,status,team
+2024_5,2024,Chinese Grand Prix,VER,1.0,4.0,True,True,8.0,8.0,8.0,sprint,Finished,Red Bull
+2024_5,2024,Chinese Grand Prix,HAM,2.0,2.0,True,True,7.0,7.0,7.0,sprint,Finished,Mercedes
+2024_5,2024,Chinese Grand Prix,PER,3.0,6.0,True,True,6.0,6.0,6.0,sprint,Finished,Red Bull
+2024_5,2024,Chinese Grand Prix,LEC,4.0,7.0,True,True,5.0,5.0,5.0,sprint,Finished,Ferrari
+2024_5,2024,Chinese Grand Prix,SAI,5.0,5.0,True,True,4.0,4.0,4.0,sprint,Finished,Ferrari
+2024_5,2024,Chinese Grand Prix,NOR,6.0,1.0,True,True,3.0,3.0,3.0,sprint,Finished,McLaren
+2024_5,2024,Chinese Grand Prix,PIA,7.0,8.0,True,True,2.0,2.0,2.0,sprint,Finished,McLaren
+2024_5,2024,Chinese Grand Prix,RUS,8.0,11.0,True,True,1.0,1.0,1.0,sprint,Finished,Mercedes
+2024_5,2024,Chinese Grand Prix,ZHO,9.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2024_5,2024,Chinese Grand Prix,MAG,10.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2024_5,2024,Chinese Grand Prix,RIC,11.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2024_5,2024,Chinese Grand Prix,BOT,12.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2024_5,2024,Chinese Grand Prix,OCO,13.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2024_5,2024,Chinese Grand Prix,STR,14.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2024_5,2024,Chinese Grand Prix,GAS,15.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2024_5,2024,Chinese Grand Prix,TSU,16.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2024_5,2024,Chinese Grand Prix,ALB,17.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2024_5,2024,Chinese Grand Prix,SAR,18.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2024_5,2024,Chinese Grand Prix,HUL,19.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2024_5,2024,Chinese Grand Prix,ALO,20.0,3.0,True,False,0.0,0.0,0.0,sprint,Retired,Aston Martin
+2024_6,2024,Miami Grand Prix,VER,1.0,1.0,True,True,8.0,8.0,8.0,sprint,Finished,Red Bull
+2024_6,2024,Miami Grand Prix,LEC,2.0,2.0,True,True,7.0,7.0,7.0,sprint,Finished,Ferrari
+2024_6,2024,Miami Grand Prix,PER,3.0,3.0,True,True,6.0,6.0,6.0,sprint,Finished,Red Bull
+2024_6,2024,Miami Grand Prix,RIC,4.0,4.0,True,True,5.0,5.0,5.0,sprint,Finished,RB F1 Team
+2024_6,2024,Miami Grand Prix,SAI,5.0,5.0,True,True,4.0,4.0,4.0,sprint,Finished,Ferrari
+2024_6,2024,Miami Grand Prix,PIA,6.0,6.0,True,True,3.0,3.0,3.0,sprint,Finished,McLaren
+2024_6,2024,Miami Grand Prix,HUL,7.0,10.0,True,True,2.0,2.0,2.0,sprint,Finished,Haas F1 Team
+2024_6,2024,Miami Grand Prix,TSU,8.0,15.0,True,True,1.0,1.0,1.0,sprint,Finished,RB F1 Team
+2024_6,2024,Miami Grand Prix,GAS,9.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2024_6,2024,Miami Grand Prix,SAR,10.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2024_6,2024,Miami Grand Prix,ZHO,11.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2024_6,2024,Miami Grand Prix,RUS,12.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Mercedes
+2024_6,2024,Miami Grand Prix,ALB,13.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2024_6,2024,Miami Grand Prix,BOT,14.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2024_6,2024,Miami Grand Prix,OCO,15.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2024_6,2024,Miami Grand Prix,HAM,16.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Mercedes
+2024_6,2024,Miami Grand Prix,ALO,17.0,8.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2024_6,2024,Miami Grand Prix,MAG,18.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2024_6,2024,Miami Grand Prix,STR,19.0,7.0,False,False,0.0,0.0,0.0,sprint,Retired,Aston Martin
+2024_6,2024,Miami Grand Prix,NOR,20.0,9.0,False,False,0.0,0.0,0.0,sprint,Retired,McLaren
+2024_11,2024,Austrian Grand Prix,VER,1.0,1.0,True,True,8.0,8.0,8.0,sprint,Finished,Red Bull
+2024_11,2024,Austrian Grand Prix,PIA,2.0,3.0,True,True,7.0,7.0,7.0,sprint,Finished,McLaren
+2024_11,2024,Austrian Grand Prix,NOR,3.0,2.0,True,True,6.0,6.0,6.0,sprint,Finished,McLaren
+2024_11,2024,Austrian Grand Prix,RUS,4.0,4.0,True,True,5.0,5.0,5.0,sprint,Finished,Mercedes
+2024_11,2024,Austrian Grand Prix,SAI,5.0,5.0,True,True,4.0,4.0,4.0,sprint,Finished,Ferrari
+2024_11,2024,Austrian Grand Prix,HAM,6.0,6.0,True,True,3.0,3.0,3.0,sprint,Finished,Mercedes
+2024_11,2024,Austrian Grand Prix,LEC,7.0,10.0,True,True,2.0,2.0,2.0,sprint,Finished,Ferrari
+2024_11,2024,Austrian Grand Prix,PER,8.0,7.0,True,True,1.0,1.0,1.0,sprint,Finished,Red Bull
+2024_11,2024,Austrian Grand Prix,MAG,9.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2024_11,2024,Austrian Grand Prix,STR,10.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2024_11,2024,Austrian Grand Prix,OCO,11.0,8.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2024_11,2024,Austrian Grand Prix,GAS,12.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2024_11,2024,Austrian Grand Prix,TSU,13.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2024_11,2024,Austrian Grand Prix,RIC,14.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2024_11,2024,Austrian Grand Prix,ALO,15.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2024_11,2024,Austrian Grand Prix,SAR,16.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2024_11,2024,Austrian Grand Prix,ALB,17.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2024_11,2024,Austrian Grand Prix,BOT,18.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2024_11,2024,Austrian Grand Prix,HUL,19.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2024_11,2024,Austrian Grand Prix,ZHO,20.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2024_19,2024,United States Grand Prix,VER,1.0,1.0,True,True,8.0,8.0,8.0,sprint,Finished,Red Bull
+2024_19,2024,United States Grand Prix,SAI,2.0,5.0,True,True,7.0,7.0,7.0,sprint,Finished,Ferrari
+2024_19,2024,United States Grand Prix,NOR,3.0,4.0,True,True,6.0,6.0,6.0,sprint,Finished,McLaren
+2024_19,2024,United States Grand Prix,LEC,4.0,3.0,True,True,5.0,5.0,5.0,sprint,Finished,Ferrari
+2024_19,2024,United States Grand Prix,RUS,5.0,2.0,True,True,4.0,4.0,4.0,sprint,Finished,Mercedes
+2024_19,2024,United States Grand Prix,HAM,6.0,7.0,True,True,3.0,3.0,3.0,sprint,Finished,Mercedes
+2024_19,2024,United States Grand Prix,MAG,7.0,8.0,True,True,2.0,2.0,2.0,sprint,Finished,Haas F1 Team
+2024_19,2024,United States Grand Prix,HUL,8.0,6.0,True,True,1.0,1.0,1.0,sprint,Finished,Haas F1 Team
+2024_19,2024,United States Grand Prix,PER,9.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Red Bull
+2024_19,2024,United States Grand Prix,PIA,10.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2024_19,2024,United States Grand Prix,TSU,11.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2024_19,2024,United States Grand Prix,COL,12.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2024_19,2024,United States Grand Prix,STR,13.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2024_19,2024,United States Grand Prix,GAS,14.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2024_19,2024,United States Grand Prix,OCO,15.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2024_19,2024,United States Grand Prix,LAW,16.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2024_19,2024,United States Grand Prix,ALB,17.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2024_19,2024,United States Grand Prix,ALO,18.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2024_19,2024,United States Grand Prix,ZHO,19.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2024_19,2024,United States Grand Prix,BOT,20.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2024_21,2024,São Paulo Grand Prix,NOR,1.0,2.0,True,True,8.0,8.0,8.0,sprint,Finished,McLaren
+2024_21,2024,São Paulo Grand Prix,PIA,2.0,1.0,True,True,7.0,7.0,7.0,sprint,Finished,McLaren
+2024_21,2024,São Paulo Grand Prix,LEC,3.0,3.0,True,True,6.0,6.0,6.0,sprint,Finished,Ferrari
+2024_21,2024,São Paulo Grand Prix,VER,4.0,4.0,True,True,5.0,5.0,5.0,sprint,Finished,Red Bull
+2024_21,2024,São Paulo Grand Prix,SAI,5.0,5.0,True,True,4.0,4.0,4.0,sprint,Finished,Ferrari
+2024_21,2024,São Paulo Grand Prix,RUS,6.0,6.0,True,True,3.0,3.0,3.0,sprint,Finished,Mercedes
+2024_21,2024,São Paulo Grand Prix,GAS,7.0,7.0,True,True,2.0,2.0,2.0,sprint,Finished,Alpine F1 Team
+2024_21,2024,São Paulo Grand Prix,PER,8.0,13.0,True,True,1.0,1.0,1.0,sprint,Finished,Red Bull
+2024_21,2024,São Paulo Grand Prix,LAW,9.0,8.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2024_21,2024,São Paulo Grand Prix,ALB,10.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2024_21,2024,São Paulo Grand Prix,HAM,11.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Mercedes
+2024_21,2024,São Paulo Grand Prix,COL,12.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2024_21,2024,São Paulo Grand Prix,OCO,13.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2024_21,2024,São Paulo Grand Prix,BEA,14.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2024_21,2024,São Paulo Grand Prix,TSU,15.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2024_21,2024,São Paulo Grand Prix,BOT,16.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2024_21,2024,São Paulo Grand Prix,ZHO,17.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2024_21,2024,São Paulo Grand Prix,ALO,18.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2024_21,2024,São Paulo Grand Prix,STR,19.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2024_21,2024,São Paulo Grand Prix,HUL,20.0,12.0,False,False,0.0,0.0,0.0,sprint,Retired,Haas F1 Team
+2024_23,2024,Qatar Grand Prix,PIA,1.0,3.0,True,True,8.0,8.0,8.0,sprint,Finished,McLaren
+2024_23,2024,Qatar Grand Prix,NOR,2.0,1.0,True,True,7.0,7.0,7.0,sprint,Finished,McLaren
+2024_23,2024,Qatar Grand Prix,RUS,3.0,2.0,True,True,6.0,6.0,6.0,sprint,Finished,Mercedes
+2024_23,2024,Qatar Grand Prix,SAI,4.0,4.0,True,True,5.0,5.0,5.0,sprint,Finished,Ferrari
+2024_23,2024,Qatar Grand Prix,LEC,5.0,5.0,True,True,4.0,4.0,4.0,sprint,Finished,Ferrari
+2024_23,2024,Qatar Grand Prix,HAM,6.0,7.0,True,True,3.0,3.0,3.0,sprint,Finished,Mercedes
+2024_23,2024,Qatar Grand Prix,HUL,7.0,9.0,True,True,2.0,2.0,2.0,sprint,Finished,Haas F1 Team
+2024_23,2024,Qatar Grand Prix,VER,8.0,6.0,True,True,1.0,1.0,1.0,sprint,Finished,Red Bull
+2024_23,2024,Qatar Grand Prix,GAS,9.0,8.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2024_23,2024,Qatar Grand Prix,MAG,10.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2024_23,2024,Qatar Grand Prix,ALO,11.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2024_23,2024,Qatar Grand Prix,BOT,12.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2024_23,2024,Qatar Grand Prix,STR,13.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2024_23,2024,Qatar Grand Prix,OCO,14.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2024_23,2024,Qatar Grand Prix,ALB,15.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2024_23,2024,Qatar Grand Prix,LAW,16.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2024_23,2024,Qatar Grand Prix,TSU,17.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,RB F1 Team
+2024_23,2024,Qatar Grand Prix,COL,18.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2024_23,2024,Qatar Grand Prix,ZHO,19.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Sauber
+2024_23,2024,Qatar Grand Prix,PER,20.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Red Bull

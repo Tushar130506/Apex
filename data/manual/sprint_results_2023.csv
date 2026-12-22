@@ -1,0 +1,121 @@
+race_id,season,track,driver,finish_position,grid_position,classified,running_at_finish,points,derived_points,source_points,event_type,status,team
+2023_4,2023,Azerbaijan Grand Prix,PER,1.0,2.0,True,True,8.0,8.0,8.0,sprint,Finished,Red Bull
+2023_4,2023,Azerbaijan Grand Prix,LEC,2.0,1.0,True,True,7.0,7.0,7.0,sprint,Finished,Ferrari
+2023_4,2023,Azerbaijan Grand Prix,VER,3.0,3.0,True,True,6.0,6.0,6.0,sprint,Finished,Red Bull
+2023_4,2023,Azerbaijan Grand Prix,RUS,4.0,4.0,True,True,5.0,5.0,5.0,sprint,Finished,Mercedes
+2023_4,2023,Azerbaijan Grand Prix,SAI,5.0,5.0,True,True,4.0,4.0,4.0,sprint,Finished,Ferrari
+2023_4,2023,Azerbaijan Grand Prix,ALO,6.0,8.0,True,True,3.0,3.0,3.0,sprint,Finished,Aston Martin
+2023_4,2023,Azerbaijan Grand Prix,HAM,7.0,6.0,True,True,2.0,2.0,2.0,sprint,Finished,Mercedes
+2023_4,2023,Azerbaijan Grand Prix,STR,8.0,9.0,True,True,1.0,1.0,1.0,sprint,Finished,Aston Martin
+2023_4,2023,Azerbaijan Grand Prix,ALB,9.0,7.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2023_4,2023,Azerbaijan Grand Prix,PIA,10.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2023_4,2023,Azerbaijan Grand Prix,MAG,11.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2023_4,2023,Azerbaijan Grand Prix,ZHO,12.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2023_4,2023,Azerbaijan Grand Prix,GAS,13.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2023_4,2023,Azerbaijan Grand Prix,DEV,14.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2023_4,2023,Azerbaijan Grand Prix,HUL,15.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2023_4,2023,Azerbaijan Grand Prix,BOT,16.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2023_4,2023,Azerbaijan Grand Prix,NOR,17.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2023_4,2023,Azerbaijan Grand Prix,OCO,18.0,0.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2023_4,2023,Azerbaijan Grand Prix,TSU,19.0,16.0,False,False,0.0,0.0,0.0,sprint,Collision damage,AlphaTauri
+2023_4,2023,Azerbaijan Grand Prix,SAR,20.0,0.0,False,False,0.0,0.0,0.0,sprint,Accident,Williams
+2023_9,2023,Austrian Grand Prix,VER,1.0,1.0,True,True,8.0,8.0,8.0,sprint,Finished,Red Bull
+2023_9,2023,Austrian Grand Prix,PER,2.0,2.0,True,True,7.0,7.0,7.0,sprint,Finished,Red Bull
+2023_9,2023,Austrian Grand Prix,SAI,3.0,5.0,True,True,6.0,6.0,6.0,sprint,Finished,Ferrari
+2023_9,2023,Austrian Grand Prix,STR,4.0,7.0,True,True,5.0,5.0,5.0,sprint,Finished,Aston Martin
+2023_9,2023,Austrian Grand Prix,ALO,5.0,6.0,True,True,4.0,4.0,4.0,sprint,Finished,Aston Martin
+2023_9,2023,Austrian Grand Prix,HUL,6.0,4.0,True,True,3.0,3.0,3.0,sprint,Finished,Haas F1 Team
+2023_9,2023,Austrian Grand Prix,OCO,7.0,8.0,True,True,2.0,2.0,2.0,sprint,Finished,Alpine F1 Team
+2023_9,2023,Austrian Grand Prix,RUS,8.0,15.0,True,True,1.0,1.0,1.0,sprint,Finished,Mercedes
+2023_9,2023,Austrian Grand Prix,NOR,9.0,3.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2023_9,2023,Austrian Grand Prix,HAM,10.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Mercedes
+2023_9,2023,Austrian Grand Prix,PIA,11.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2023_9,2023,Austrian Grand Prix,LEC,12.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,Ferrari
+2023_9,2023,Austrian Grand Prix,ALB,13.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2023_9,2023,Austrian Grand Prix,MAG,14.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2023_9,2023,Austrian Grand Prix,GAS,15.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2023_9,2023,Austrian Grand Prix,TSU,16.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2023_9,2023,Austrian Grand Prix,DEV,17.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2023_9,2023,Austrian Grand Prix,SAR,18.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2023_9,2023,Austrian Grand Prix,ZHO,19.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2023_9,2023,Austrian Grand Prix,BOT,20.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2023_12,2023,Belgian Grand Prix,VER,1.0,1.0,True,True,8.0,8.0,8.0,sprint,Finished,Red Bull
+2023_12,2023,Belgian Grand Prix,PIA,2.0,2.0,True,True,7.0,7.0,7.0,sprint,Finished,McLaren
+2023_12,2023,Belgian Grand Prix,GAS,3.0,6.0,True,True,6.0,6.0,6.0,sprint,Finished,Alpine F1 Team
+2023_12,2023,Belgian Grand Prix,SAI,4.0,3.0,True,True,5.0,5.0,5.0,sprint,Finished,Ferrari
+2023_12,2023,Belgian Grand Prix,LEC,5.0,4.0,True,True,4.0,4.0,4.0,sprint,Finished,Ferrari
+2023_12,2023,Belgian Grand Prix,NOR,6.0,5.0,True,True,3.0,3.0,3.0,sprint,Finished,McLaren
+2023_12,2023,Belgian Grand Prix,HAM,7.0,7.0,True,True,2.0,2.0,2.0,sprint,Finished,Mercedes
+2023_12,2023,Belgian Grand Prix,RUS,8.0,10.0,True,True,1.0,1.0,1.0,sprint,Finished,Mercedes
+2023_12,2023,Belgian Grand Prix,OCO,9.0,9.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2023_12,2023,Belgian Grand Prix,RIC,10.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2023_12,2023,Belgian Grand Prix,STR,11.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2023_12,2023,Belgian Grand Prix,ALB,12.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2023_12,2023,Belgian Grand Prix,BOT,13.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2023_12,2023,Belgian Grand Prix,MAG,14.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2023_12,2023,Belgian Grand Prix,ZHO,15.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2023_12,2023,Belgian Grand Prix,SAR,16.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2023_12,2023,Belgian Grand Prix,HUL,17.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2023_12,2023,Belgian Grand Prix,TSU,18.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2023_12,2023,Belgian Grand Prix,PER,19.0,8.0,False,False,0.0,0.0,0.0,sprint,Collision damage,Red Bull
+2023_12,2023,Belgian Grand Prix,ALO,20.0,15.0,False,False,0.0,0.0,0.0,sprint,Accident,Aston Martin
+2023_17,2023,Qatar Grand Prix,PIA,1.0,1.0,True,True,8.0,8.0,8.0,sprint,Finished,McLaren
+2023_17,2023,Qatar Grand Prix,VER,2.0,3.0,True,True,7.0,7.0,7.0,sprint,Finished,Red Bull
+2023_17,2023,Qatar Grand Prix,NOR,3.0,2.0,True,True,6.0,6.0,6.0,sprint,Finished,McLaren
+2023_17,2023,Qatar Grand Prix,RUS,4.0,4.0,True,True,5.0,5.0,5.0,sprint,Finished,Mercedes
+2023_17,2023,Qatar Grand Prix,HAM,5.0,12.0,True,True,4.0,4.0,4.0,sprint,Finished,Mercedes
+2023_17,2023,Qatar Grand Prix,SAI,6.0,5.0,True,True,3.0,3.0,3.0,sprint,Finished,Ferrari
+2023_17,2023,Qatar Grand Prix,ALB,7.0,17.0,True,True,2.0,2.0,2.0,sprint,Finished,Williams
+2023_17,2023,Qatar Grand Prix,ALO,8.0,9.0,True,True,1.0,1.0,1.0,sprint,Finished,Aston Martin
+2023_17,2023,Qatar Grand Prix,GAS,9.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2023_17,2023,Qatar Grand Prix,BOT,10.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2023_17,2023,Qatar Grand Prix,TSU,11.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2023_17,2023,Qatar Grand Prix,LEC,12.0,6.0,True,True,0.0,0.0,0.0,sprint,Finished,Ferrari
+2023_17,2023,Qatar Grand Prix,STR,13.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2023_17,2023,Qatar Grand Prix,MAG,14.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2023_17,2023,Qatar Grand Prix,ZHO,15.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2023_17,2023,Qatar Grand Prix,HUL,16.0,7.0,False,False,0.0,0.0,0.0,sprint,Retired,Haas F1 Team
+2023_17,2023,Qatar Grand Prix,OCO,17.0,10.0,False,False,0.0,0.0,0.0,sprint,Retired,Alpine F1 Team
+2023_17,2023,Qatar Grand Prix,PER,18.0,8.0,False,False,0.0,0.0,0.0,sprint,Retired,Red Bull
+2023_17,2023,Qatar Grand Prix,SAR,19.0,20.0,False,False,0.0,0.0,0.0,sprint,Retired,Williams
+2023_17,2023,Qatar Grand Prix,LAW,20.0,14.0,False,False,0.0,0.0,0.0,sprint,Retired,AlphaTauri
+2023_18,2023,United States Grand Prix,VER,1.0,1.0,True,True,8.0,8.0,8.0,sprint,Finished,Red Bull
+2023_18,2023,United States Grand Prix,HAM,2.0,3.0,True,True,7.0,7.0,7.0,sprint,Finished,Mercedes
+2023_18,2023,United States Grand Prix,LEC,3.0,2.0,True,True,6.0,6.0,6.0,sprint,Finished,Ferrari
+2023_18,2023,United States Grand Prix,NOR,4.0,4.0,True,True,5.0,5.0,5.0,sprint,Finished,McLaren
+2023_18,2023,United States Grand Prix,PER,5.0,7.0,True,True,4.0,4.0,4.0,sprint,Finished,Red Bull
+2023_18,2023,United States Grand Prix,SAI,6.0,6.0,True,True,3.0,3.0,3.0,sprint,Finished,Ferrari
+2023_18,2023,United States Grand Prix,GAS,7.0,9.0,True,True,2.0,2.0,2.0,sprint,Finished,Alpine F1 Team
+2023_18,2023,United States Grand Prix,RUS,8.0,11.0,True,True,1.0,1.0,1.0,sprint,Finished,Mercedes
+2023_18,2023,United States Grand Prix,ALB,9.0,8.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2023_18,2023,United States Grand Prix,PIA,10.0,5.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2023_18,2023,United States Grand Prix,OCO,11.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2023_18,2023,United States Grand Prix,RIC,12.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2023_18,2023,United States Grand Prix,ALO,13.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2023_18,2023,United States Grand Prix,TSU,14.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2023_18,2023,United States Grand Prix,HUL,15.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2023_18,2023,United States Grand Prix,BOT,16.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2023_18,2023,United States Grand Prix,ZHO,17.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2023_18,2023,United States Grand Prix,MAG,18.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2023_18,2023,United States Grand Prix,SAR,19.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2023_18,2023,United States Grand Prix,STR,20.0,14.0,False,False,0.0,0.0,0.0,sprint,Brakes,Aston Martin
+2023_20,2023,São Paulo Grand Prix,VER,1.0,2.0,True,True,8.0,8.0,8.0,sprint,Finished,Red Bull
+2023_20,2023,São Paulo Grand Prix,NOR,2.0,1.0,True,True,7.0,7.0,7.0,sprint,Finished,McLaren
+2023_20,2023,São Paulo Grand Prix,PER,3.0,3.0,True,True,6.0,6.0,6.0,sprint,Finished,Red Bull
+2023_20,2023,São Paulo Grand Prix,RUS,4.0,4.0,True,True,5.0,5.0,5.0,sprint,Finished,Mercedes
+2023_20,2023,São Paulo Grand Prix,LEC,5.0,7.0,True,True,4.0,4.0,4.0,sprint,Finished,Ferrari
+2023_20,2023,São Paulo Grand Prix,TSU,6.0,6.0,True,True,3.0,3.0,3.0,sprint,Finished,AlphaTauri
+2023_20,2023,São Paulo Grand Prix,HAM,7.0,5.0,True,True,2.0,2.0,2.0,sprint,Finished,Mercedes
+2023_20,2023,São Paulo Grand Prix,SAI,8.0,9.0,True,True,1.0,1.0,1.0,sprint,Finished,Ferrari
+2023_20,2023,São Paulo Grand Prix,RIC,9.0,8.0,True,True,0.0,0.0,0.0,sprint,Finished,AlphaTauri
+2023_20,2023,São Paulo Grand Prix,PIA,10.0,10.0,True,True,0.0,0.0,0.0,sprint,Finished,McLaren
+2023_20,2023,São Paulo Grand Prix,ALO,11.0,15.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2023_20,2023,São Paulo Grand Prix,STR,12.0,17.0,True,True,0.0,0.0,0.0,sprint,Finished,Aston Martin
+2023_20,2023,São Paulo Grand Prix,GAS,13.0,13.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2023_20,2023,São Paulo Grand Prix,OCO,14.0,16.0,True,True,0.0,0.0,0.0,sprint,Finished,Alpine F1 Team
+2023_20,2023,São Paulo Grand Prix,ALB,15.0,19.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
+2023_20,2023,São Paulo Grand Prix,MAG,16.0,11.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2023_20,2023,São Paulo Grand Prix,ZHO,17.0,18.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2023_20,2023,São Paulo Grand Prix,HUL,18.0,12.0,True,True,0.0,0.0,0.0,sprint,Finished,Haas F1 Team
+2023_20,2023,São Paulo Grand Prix,BOT,19.0,14.0,True,True,0.0,0.0,0.0,sprint,Finished,Alfa Romeo
+2023_20,2023,São Paulo Grand Prix,SAR,20.0,20.0,True,True,0.0,0.0,0.0,sprint,Finished,Williams
