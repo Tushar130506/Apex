@@ -9,6 +9,9 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
+// The winner-accuracy figure the page must show, as the site formats it (0.62044 -> "62.0%").
+const headline = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../data/headline.json"), "utf8"));
+const accuracy = `${(headline.winner_accuracy.model * 100).toFixed(1)}%`;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../out");
 const outDir = path.resolve(process.argv[2] || process.env.SMOKE_OUT || path.join(root, "../.smoke"));
 fs.mkdirSync(outDir, { recursive: true });
@@ -43,7 +46,7 @@ for (const [name, width, height] of [["375", 375, 812], ["1280", 1280, 800]]) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(url, { waitUntil: "networkidle" });
 
-  const r = await page.evaluate((ids) => {
+  const r = await page.evaluate(([ids, accuracy]) => {
     const iw = window.innerWidth;
     const clipped = (el) => {
       for (let a = el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
@@ -64,16 +67,16 @@ for (const [name, width, height] of [["375", 375, 812], ["1280", 1280, 800]]) {
       iw,
       offenders: offenders.slice(0, 10),
       missing: ids.filter((id) => !document.getElementById(id)),
-      has624: document.body.innerText.includes("62.4%"),
+      hasAccuracy: document.body.innerText.includes(accuracy),
     };
-  }, ids);
+  }, [ids, accuracy]);
 
   if (r.scrollWidth > r.iw) failures.push(`${name}: scrollWidth ${r.scrollWidth} > ${r.iw}`);
   if (r.offenders.length) failures.push(`${name}: elements past right edge: ${r.offenders.join("; ")}`);
   if (r.missing.length) failures.push(`${name}: missing sections ${r.missing.join(", ")}`);
-  if (!r.has624) failures.push(`${name}: "62.4%" not found`);
+  if (!r.hasAccuracy) failures.push(`${name}: "${accuracy}" not found`);
   if (errors.length) failures.push(`${name}: console errors: ${errors.join(" | ")}`);
-  if (!(await page.getByText("62.4%").first().isVisible())) failures.push(`${name}: "62.4%" not visible`);
+  if (!(await page.getByText(accuracy).first().isVisible())) failures.push(`${name}: "${accuracy}" not visible`);
 
   await page.screenshot({ path: path.join(outDir, `smoke-${name}.png`), fullPage: true });
   await page.close();
