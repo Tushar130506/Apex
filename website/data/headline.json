@@ -1,28 +1,28 @@
 {
-  "races": 133,
+  "races": 137,
   "first_season": 2021,
   "last_season": 2026,
   "log_loss": {
-    "model": 1.12979,
-    "grid_only": 1.48333,
+    "model": 1.12405,
+    "grid_only": 1.4841,
     "difference": {
-      "mean": -0.35354,
-      "low": -0.52874,
-      "high": -0.18282,
+      "mean": -0.36005,
+      "low": -0.54408,
+      "high": -0.1936,
       "established": true
     }
   },
   "winner_accuracy": {
-    "model": 0.62406,
-    "pole_sitter": 0.56391,
+    "model": 0.62044,
+    "pole_sitter": 0.56204,
     "difference": {
-      "mean": 0.06015,
-      "low": -0.01504,
-      "high": 0.14286,
+      "mean": 0.05839,
+      "low": -0.0219,
+      "high": 0.13869,
       "established": false
     }
   },
-  "winner_in_top_three": 0.91729,
+  "winner_in_top_three": 0.91971,
   "championship": {
     "checkpoints": 70,
     "seasons": [

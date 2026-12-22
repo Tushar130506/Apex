@@ -17,22 +17,22 @@ export_site_data = _module.export_site_data
 
 def test_headline_matches_readme(tmp_path):
     h = export_site_data(RUNS, tmp_path)["headline"]
-    assert h["races"] == 133
+    assert h["races"] == 137
     assert (h["first_season"], h["last_season"]) == (2021, 2026)
-    assert round(h["log_loss"]["model"], 3) == 1.130
-    assert round(h["log_loss"]["grid_only"], 3) == 1.483
+    assert round(h["log_loss"]["model"], 3) == 1.124
+    assert round(h["log_loss"]["grid_only"], 3) == 1.484
     d = h["log_loss"]["difference"]
-    assert (round(d["mean"], 3), round(d["low"], 3), round(d["high"], 3)) == (-0.354, -0.529, -0.183)
+    assert (round(d["mean"], 3), round(d["low"], 3), round(d["high"], 3)) == (-0.360, -0.544, -0.194)
     assert d["established"] is True
-    assert round(h["winner_accuracy"]["model"] * 100, 1) == 62.4
-    assert round(h["winner_in_top_three"] * 100, 1) == 91.7
+    assert round(h["winner_accuracy"]["model"] * 100, 1) == 62.0
+    assert round(h["winner_in_top_three"] * 100, 1) == 92.0
     assert h["championship"]["checkpoints"] == 70
     assert h["championship"]["seasons"] == [2023, 2024, 2025]
 
 
 def test_pole_sitter_difference_is_model_minus_pole(tmp_path):
     d = export_site_data(RUNS, tmp_path)["headline"]["winner_accuracy"]["difference"]
-    assert (round(d["mean"]*100, 1), round(d["low"]*100, 1), round(d["high"]*100, 1)) == (6.0, -1.5, 14.3)
+    assert (round(d["mean"]*100, 1), round(d["low"]*100, 1), round(d["high"]*100, 1)) == (5.8, -2.2, 13.9)
     assert d["established"] is False
 
 

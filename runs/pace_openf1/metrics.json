@@ -1,0 +1,286 @@
+{
+  "n_laps": {
+    "train": 19226,
+    "val": 21540,
+    "test": 20767
+  },
+  "n_sessions": {
+    "train": 22,
+    "val": 24,
+    "test": 24
+  },
+  "val": {
+    "naive_prev_lap": {
+      "mae": 0.4894053853296192,
+      "rmse": 1.1899155358084887,
+      "mae_by_track": {
+        "Abu Dhabi Grand Prix": 0.5396232718894008,
+        "Australian Grand Prix": 0.3756828309305372,
+        "Austrian Grand Prix": 0.3846516853932587,
+        "Azerbaijan Grand Prix": 0.46138787878787907,
+        "Bahrain Grand Prix": 0.2987342047930281,
+        "Belgian Grand Prix": 0.3592915407854983,
+        "British Grand Prix": 1.0785483870967738,
+        "Canadian Grand Prix": 0.9977902330743619,
+        "Chinese Grand Prix": 0.31248648648648647,
+        "Dutch Grand Prix": 0.3878658823529413,
+        "Emilia Romagna Grand Prix": 0.41689328426862937,
+        "Hungarian Grand Prix": 0.4225987868284228,
+        "Italian Grand Prix": 0.4071477541371156,
+        "Japanese Grand Prix": 0.4604264487369984,
+        "Las Vegas Grand Prix": 0.49824175824175826,
+        "Mexico City Grand Prix": 0.3987271805273836,
+        "Miami Grand Prix": 0.33127706635622806,
+        "Monaco Grand Prix": 0.6394745614035088,
+        "Qatar Grand Prix": 0.3155571205007826,
+        "Saudi Arabian Grand Prix": 0.38790343915343883,
+        "Singapore Grand Prix": 0.4844103547459251,
+        "Spanish Grand Prix": 0.44580036463081124,
+        "S\u00e3o Paulo Grand Prix": 0.895728199320498,
+        "United States Grand Prix": 0.4599850574712641
+      },
+      "mae_by_compound": {
+        "HARD": 0.4347338862968722,
+        "INTERMEDIATE": 0.9410273556230999,
+        "MEDIUM": 0.4842475092513522,
+        "SOFT": 0.42976246105918997,
+        "WET": 0.7321818181818184
+      },
+      "mae_by_season": {
+        "2024": 0.4894053853296192
+      }
+    },
+    "rolling_mean_3": {
+      "mae": 0.6310019808108944,
+      "rmse": 1.3920780887439257,
+      "mae_by_track": {
+        "Abu Dhabi Grand Prix": 0.6557131336405532,
+        "Australian Grand Prix": 0.5516039755351686,
+        "Austrian Grand Prix": 0.4582990492653414,
+        "Azerbaijan Grand Prix": 0.6300573737373738,
+        "Bahrain Grand Prix": 0.3708917937545387,
+        "Belgian Grand Prix": 0.5522084592145013,
+        "British Grand Prix": 1.5043956093189965,
+        "Canadian Grand Prix": 1.4514646688864223,
+        "Chinese Grand Prix": 0.44372372372372393,
+        "Dutch Grand Prix": 0.4684951633986931,
+        "Emilia Romagna Grand Prix": 0.5005484513952778,
+        "Hungarian Grand Prix": 0.5595452050837668,
+        "Italian Grand Prix": 0.525103427895981,
+        "Japanese Grand Prix": 0.45919539375928736,
+        "Las Vegas Grand Prix": 0.780323946886447,
+        "Mexico City Grand Prix": 0.3871311697092632,
+        "Miami Grand Prix": 0.4780176561893668,
+        "Monaco Grand Prix": 0.6902020467836255,
+        "Qatar Grand Prix": 0.42976421491914457,
+        "Saudi Arabian Grand Prix": 0.5783234126984125,
+        "Singapore Grand Prix": 0.6295198146372641,
+        "Spanish Grand Prix": 0.511936493467031,
+        "S\u00e3o Paulo Grand Prix": 1.2523827859569647,
+        "United States Grand Prix": 0.45928409961685795
+      },
+      "mae_by_compound": {
+        "HARD": 0.46514224411036237,
+        "INTERMEDIATE": 1.352323809523809,
+        "MEDIUM": 0.7182297181895816,
+        "SOFT": 0.7211666666666667,
+        "WET": 1.0357878787878834
+      },
+      "mae_by_season": {
+        "2024": 0.6310019808108944
+      }
+    },
+    "gbm": {
+      "mae": 0.5014160890181522,
+      "rmse": 1.1924496972052485,
+      "mae_by_track": {
+        "Abu Dhabi Grand Prix": 0.5420062000090783,
+        "Australian Grand Prix": 0.3447928563670358,
+        "Austrian Grand Prix": 0.34930063439531145,
+        "Azerbaijan Grand Prix": 0.4354312174242582,
+        "Bahrain Grand Prix": 0.30164819221465344,
+        "Belgian Grand Prix": 0.3504283343089223,
+        "British Grand Prix": 1.525264719306259,
+        "Canadian Grand Prix": 1.0071524748235934,
+        "Chinese Grand Prix": 0.29495594849952,
+        "Dutch Grand Prix": 0.3654070132558511,
+        "Emilia Romagna Grand Prix": 0.3849877701384857,
+        "Hungarian Grand Prix": 0.40854765265200316,
+        "Italian Grand Prix": 0.36713542991037595,
+        "Japanese Grand Prix": 0.427551553334361,
+        "Las Vegas Grand Prix": 0.5280909179877985,
+        "Mexico City Grand Prix": 0.3666209409670366,
+        "Miami Grand Prix": 0.31470999848860093,
+        "Monaco Grand Prix": 0.9459890120028648,
+        "Qatar Grand Prix": 0.3120141635541962,
+        "Saudi Arabian Grand Prix": 0.37263644683931546,
+        "Singapore Grand Prix": 0.4494531949269027,
+        "Spanish Grand Prix": 0.4059323640644325,
+        "S\u00e3o Paulo Grand Prix": 0.8353251261067083,
+        "United States Grand Prix": 0.43030352239455344
+      },
+      "mae_by_compound": {
+        "HARD": 0.4318497048551429,
+        "INTERMEDIATE": 0.9967157219616349,
+        "MEDIUM": 0.5037773444497583,
+        "SOFT": 0.47816635006129704,
+        "WET": 0.8337722952707532
+      },
+      "mae_by_season": {
+        "2024": 0.5014160890181522
+      }
+    },
+    "conformal": {
+      "target": 0.9,
+      "coverage": 0.900046425255339,
+      "mean_width_s": 2.2036966104440694
+    },
+    "gbm_beats_best_baseline": false,
+    "gbm_minus_best_baseline": {
+      "baseline": "naive_prev_lap",
+      "mean_difference_s": 0.01201070368853293,
+      "ci95_low": -0.024126960819040522,
+      "ci95_high": 0.06453575635776551,
+      "races": 24,
+      "races_better": 18
+    }
+  },
+  "test": {
+    "naive_prev_lap": {
+      "mae": 0.4318382048442239,
+      "rmse": 1.1022560617111812,
+      "mae_by_track": {
+        "Abu Dhabi Grand Prix": 0.3149165009940355,
+        "Australian Grand Prix": 0.8304016563147001,
+        "Austrian Grand Prix": 0.3621125683060108,
+        "Azerbaijan Grand Prix": 0.3512679487179484,
+        "Bahrain Grand Prix": 0.3685655253837074,
+        "Belgian Grand Prix": 0.4261664167916043,
+        "British Grand Prix": 0.9807744186046512,
+        "Canadian Grand Prix": 0.33456887298747723,
+        "Chinese Grand Prix": 0.3456850649350652,
+        "Dutch Grand Prix": 0.32626870389884105,
+        "Emilia Romagna Grand Prix": 0.38657026713124226,
+        "Hungarian Grand Prix": 0.37828465346534645,
+        "Italian Grand Prix": 0.3388569767441856,
+        "Japanese Grand Prix": 0.26110441334768547,
+        "Las Vegas Grand Prix": 0.47692638888888894,
+        "Mexico City Grand Prix": 0.4268270120259019,
+        "Miami Grand Prix": 0.38747911547911534,
+        "Monaco Grand Prix": 0.8303091828138162,
+        "Qatar Grand Prix": 0.3513762135922329,
+        "Saudi Arabian Grand Prix": 0.3326062246278756,
+        "Singapore Grand Prix": 0.575564102564103,
+        "Spanish Grand Prix": 0.41910069444444437,
+        "S\u00e3o Paulo Grand Prix": 0.4468600823045268,
+        "United States Grand Prix": 0.43317222222222224
+      },
+      "mae_by_compound": {
+        "HARD": 0.41686510910293123,
+        "INTERMEDIATE": 0.7552884882108186,
+        "MEDIUM": 0.4127051057366515,
+        "SOFT": 0.45936344799005424
+      },
+      "mae_by_season": {
+        "2025": 0.4318382048442239
+      }
+    },
+    "rolling_mean_3": {
+      "mae": 0.5659271921799008,
+      "rmse": 1.3337926736673045,
+      "mae_by_track": {
+        "Abu Dhabi Grand Prix": 0.43208614976805854,
+        "Australian Grand Prix": 1.2192481021394057,
+        "Austrian Grand Prix": 0.3648770491803279,
+        "Azerbaijan Grand Prix": 0.4352811965811964,
+        "Bahrain Grand Prix": 0.47556631247540365,
+        "Belgian Grand Prix": 0.5435944527736128,
+        "British Grand Prix": 1.5270108527131778,
+        "Canadian Grand Prix": 0.5149771914132375,
+        "Chinese Grand Prix": 0.4624666305916304,
+        "Dutch Grand Prix": 0.47949754127151367,
+        "Emilia Romagna Grand Prix": 0.5239063104916767,
+        "Hungarian Grand Prix": 0.4934785478547857,
+        "Italian Grand Prix": 0.45360193798449594,
+        "Japanese Grand Prix": 0.38602942231790477,
+        "Las Vegas Grand Prix": 0.692009722222222,
+        "Mexico City Grand Prix": 0.5224668516805429,
+        "Miami Grand Prix": 0.385531122031122,
+        "Monaco Grand Prix": 0.9837121595057572,
+        "Qatar Grand Prix": 0.4955794902912621,
+        "Saudi Arabian Grand Prix": 0.36690708164185887,
+        "Singapore Grand Prix": 0.7493667582417587,
+        "Spanish Grand Prix": 0.5669857253086421,
+        "S\u00e3o Paulo Grand Prix": 0.5001213991769549,
+        "United States Grand Prix": 0.5735949999999999
+      },
+      "mae_by_compound": {
+        "HARD": 0.4849084931305563,
+        "INTERMEDIATE": 1.1083455848358754,
+        "MEDIUM": 0.5809658643922576,
+        "SOFT": 0.6551787539715432
+      },
+      "mae_by_season": {
+        "2025": 0.5659271921799008
+      }
+    },
+    "gbm": {
+      "mae": 0.4390988553013342,
+      "rmse": 1.0924810060796533,
+      "mae_by_track": {
+        "Abu Dhabi Grand Prix": 0.29283020034364665,
+        "Australian Grand Prix": 0.7764375527963902,
+        "Austrian Grand Prix": 0.32570501014636616,
+        "Azerbaijan Grand Prix": 0.32646310886089736,
+        "Bahrain Grand Prix": 0.3407043963279581,
+        "Belgian Grand Prix": 0.43816064618058576,
+        "British Grand Prix": 0.8971163222186467,
+        "Canadian Grand Prix": 0.359748108091048,
+        "Chinese Grand Prix": 0.34871279245398135,
+        "Dutch Grand Prix": 0.3211733051648818,
+        "Emilia Romagna Grand Prix": 0.3601002202936201,
+        "Hungarian Grand Prix": 0.35606560243909746,
+        "Italian Grand Prix": 0.3425244798387979,
+        "Japanese Grand Prix": 0.5603500064997095,
+        "Las Vegas Grand Prix": 0.6197971926798069,
+        "Mexico City Grand Prix": 0.3969279327849246,
+        "Miami Grand Prix": 0.3809328965265474,
+        "Monaco Grand Prix": 0.9016457049860274,
+        "Qatar Grand Prix": 0.3631614097400468,
+        "Saudi Arabian Grand Prix": 0.3251276900320077,
+        "Singapore Grand Prix": 0.5381605657268558,
+        "Spanish Grand Prix": 0.38391516765830214,
+        "S\u00e3o Paulo Grand Prix": 0.4319993828747805,
+        "United States Grand Prix": 0.4050597819250143
+      },
+      "mae_by_compound": {
+        "HARD": 0.435316357521132,
+        "INTERMEDIATE": 0.6650483628304791,
+        "MEDIUM": 0.42269663026017407,
+        "SOFT": 0.4439887989633027
+      },
+      "mae_by_season": {
+        "2025": 0.4390988553013342
+      }
+    },
+    "conformal": {
+      "target": 0.9,
+      "coverage": 0.9254586603746329,
+      "mean_width_s": 2.2036966104440694
+    },
+    "gbm_beats_best_baseline": false,
+    "gbm_minus_best_baseline": {
+      "baseline": "naive_prev_lap",
+      "mean_difference_s": 0.007260650457110215,
+      "ci95_low": -0.018291148115718154,
+      "ci95_high": 0.042653088139784336,
+      "races": 24,
+      "races_better": 16
+    }
+  },
+  "notes": [
+    "race laps only; practice, qualifying and sprint laps are dropped",
+    "fuel is an estimate (no source publishes fuel mass)",
+    "test seasons should be evaluated once, after all model choices are frozen"
+  ]
+}

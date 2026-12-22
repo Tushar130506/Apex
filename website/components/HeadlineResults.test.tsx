@@ -6,9 +6,9 @@ describe("HeadlineResults", () => {
   it("shows each headline figure inside its own card", () => {
     render(<HeadlineResults />);
     const cards: [RegExp, string[]][] = [
-      [/winner log loss/i, ["1.130", "1.483"]],
-      [/winner accuracy/i, ["62.4%", "56.4%", "+6.0 pts"]],
-      [/top three/i, ["91.7%"]],
+      [/winner log loss/i, ["1.124", "1.484"]],
+      [/winner accuracy/i, ["62.0%", "56.2%", "+5.8 pts"]],
+      [/top three/i, ["92.0%"]],
       [/championship favourite/i, ["82.9%"]],
     ];
     for (const [name, figures] of cards) {
@@ -28,11 +28,11 @@ describe("HeadlineResults", () => {
     render(<HeadlineResults />);
     const logLoss = screen.getByRole("article", { name: /log loss/i });
     expect(within(logLoss).getByText("Established")).toBeTruthy();
-    expect(within(logLoss).getByText(/95% interval -0\.529 to -0\.183/)).toBeTruthy();
+    expect(within(logLoss).getByText(/95% interval -0\.544 to -0\.194/)).toBeTruthy();
 
     const winner = screen.getByRole("article", { name: /winner accuracy/i });
     expect(within(winner).getByText("Not established")).toBeTruthy();
-    expect(within(winner).getByText(/95% interval -1\.5 pts to \+14\.3 pts/)).toBeTruthy();
+    expect(within(winner).getByText(/95% interval -2\.2 pts to \+13\.9 pts/)).toBeTruthy();
   });
 
   it("closes with the pole-sitter caveat", () => {

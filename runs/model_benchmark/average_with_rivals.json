@@ -1,0 +1,27 @@
+{
+  "rule": "docs/plans/2026-12-22-laptop-lapdata-benchmarks.md, fixed before scoring",
+  "members": [
+    "apex",
+    "logistic_regression",
+    "random_forest"
+  ],
+  "weights": "equal",
+  "races": 137,
+  "apex_log_loss": 1.1240464233576641,
+  "average_log_loss": 1.1208266366805988,
+  "difference": {
+    "mean_difference": -0.003219786677065438,
+    "ci95_low": -0.03707205642678209,
+    "ci95_high": 0.028845032142938442,
+    "probability_model_better": 0.5664
+  },
+  "by_season_difference": {
+    "2021": 0.01590932031480564,
+    "2022": 0.03306020964879235,
+    "2023": 0.052683505880743955,
+    "2024": -0.06302649322842022,
+    "2025": -0.04704165828547819,
+    "2026": -0.0015583446521706956
+  },
+  "verdict": "not adopted: gain not established"
+}

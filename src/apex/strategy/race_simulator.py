@@ -207,17 +207,61 @@ def simulate(s: Strategy, st: RaceState, pace: ParametricPace, a: Assumptions, d
     return total
 
 
+class _SharedStints:
+    """:func:`simulate` for many plans of one race, driving each distinct stint once.
+
+    Given the draws, a lap's time depends on the lap, the compound, the tyre
+    age and which stint it is, not on the rest of the plan. Plans share most
+    stints, so each stint's running total is kept and a plan is a sum of a few.
+    """
+
+    def __init__(self, st: RaceState, pace: ParametricPace, a: Assumptions, d: dict):
+        self.st, self.pace, self.a, self.d = st, pace, a, d
+        self.laps = range(st.lap, st.total_laps + 1)
+        self.fuel = [st.fuel_kg]
+        for _ in self.laps:
+            self.fuel.append(max(0.0, self.fuel[-1] - pace.burn_kg_per_lap))
+        self.under_sc = [(lap >= d["sc_start"]) & (lap < d["sc_start"] + a.sc_laps) for lap in self.laps]
+        self.runs: dict[tuple, np.ndarray] = {}
+
+    def _run(self, stint: int, compound: str, first_lap: int, age: int) -> np.ndarray:
+        """Total time from ``first_lap`` to the end of each later lap (laps x draws), without stops."""
+        key = (stint, compound, first_lap)
+        if key not in self.runs:
+            st, d = self.st, self.d
+            times = []
+            for step, i in enumerate(range(first_lap - st.lap, len(self.laps))):
+                t = st.base_pace + self.pace.rel(compound, age + step, self.fuel[i], d["deg_mult"][:, stint]) + d["noise"][:, i]
+                times.append(np.where(self.under_sc[i], st.base_pace * self.a.sc_slowdown, t))
+            self.runs[key] = np.cumsum(times, axis=0)
+        return self.runs[key]
+
+    def total(self, s: Strategy) -> np.ndarray:
+        room = self.d["pit_loss"].shape[1]
+        if len(s.stops) > room:
+            raise ValueError(f"at most {room} stops can be simulated, got {len(s.stops)}")
+        total = np.zeros(self.d["deg_mult"].shape[0])
+        compound, age, first = self.st.compound, self.st.tyre_age, self.st.lap
+        for stint, (lap, fitted) in enumerate(s.stops):
+            factor = np.where(self.under_sc[lap - self.st.lap], self.a.sc_pit_loss_factor, 1.0)
+            total += self._run(stint, compound, first, age)[lap - first] + self.d["pit_loss"][:, stint] * factor + self.a.stop_cost_s
+            compound, age, first = fitted, 0, lap + 1
+        return total + self._run(len(s.stops), compound, first, age)[-1]
+
+
 def evaluate(st: RaceState, pace: ParametricPace, a: Assumptions = Assumptions(), n: int = 2000, seed: int = 0,
              strategies: list[Strategy] | None = None) -> tuple[pd.DataFrame, dict[str, np.ndarray]]:
     strategies = strategies or candidates(st, a)
     d = draw(n, st, a, seed)
-    sims = {s.label(st): simulate(s, st, pace, a, d) for s in strategies}
+    shared = _SharedStints(st, pace, a, d)
+    sims = {s.label(st): shared.total(s) for s in strategies}
     M = np.column_stack(list(sims.values()))
     best = M.argmin(axis=1)
+    p10, p90 = np.quantile(M, [.1, .9], axis=0)
     rows = []
     for j, (lbl, v) in enumerate(sims.items()):
         tail = np.sort(v)[int(0.95 * n):]
-        rows.append(dict(strategy=lbl, mean_s=v.mean(), p10_s=np.quantile(v, .1), p90_s=np.quantile(v, .9),
+        rows.append(dict(strategy=lbl, mean_s=v.mean(), p10_s=p10[j], p90_s=p90[j],
                          cvar95_s=tail.mean(), prob_best=float(np.mean(best == j)),
                          n_stops=len(strategies[j].stops), first_stop=strategies[j].stops[0][0] if strategies[j].stops else None))
     df = pd.DataFrame(rows).sort_values("mean_s").reset_index(drop=True)

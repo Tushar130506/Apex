@@ -5,6 +5,7 @@
   python scripts/compare_features.py --columns track_temp_z --first-season 2021 --last-season 2025
   python scripts/compare_features.py --set race_pace   # needs runs/race_pace/teams.csv
   python scripts/compare_features.py --set layout      # needs runs/track_layout/ (track_layout_study.py)
+  python scripts/compare_features.py --set long_run --first-season 2024   # needs runs/long_run_pace/long_runs.csv
 
 Both models are refitted before every race on earlier races only, exactly as
 in ``evaluate_race_model.py``. Choose features on 2021-2025 and look at 2026
@@ -31,11 +32,17 @@ from apex.features.form_features import (
     build_order_features,
     race_order,
 )
+from apex.features.long_run_pace import LONG_RUN_COLUMNS, add_long_run_pace
 from apex.features.track_layout import LAYOUT_MODEL_COLUMNS, add_layout_features
 from apex.models.race_order import paired_bootstrap, walk_forward_order
 from apex.models.walk_forward import MIN_TRAINING_RACES
 
-FEATURE_SETS = {"temperature": TEMPERATURE_COLUMNS, "race_pace": RACE_PACE_COLUMNS, "layout": LAYOUT_MODEL_COLUMNS}
+FEATURE_SETS = {
+    "temperature": TEMPERATURE_COLUMNS,
+    "race_pace": RACE_PACE_COLUMNS,
+    "layout": LAYOUT_MODEL_COLUMNS,
+    "long_run": LONG_RUN_COLUMNS,
+}
 
 
 def per_race(predictions: pd.DataFrame) -> pd.DataFrame:
@@ -65,6 +72,8 @@ def main() -> None:
                         help="layouts.csv and race_circuits.csv from track_layout_study.py (for the layout set)")
     parser.add_argument("--race-pace", default="runs/race_pace/teams.csv",
                         help="team race-pace table from race_pace_study.py (for the race_pace set)")
+    parser.add_argument("--long-runs", default="runs/long_run_pace/long_runs.csv",
+                        help="practice long-run table from long_run_study.py (for the long_run set)")
     parser.add_argument("--out", default=None, help="optional JSON file for the result")
     args = parser.parse_args()
 
@@ -72,6 +81,8 @@ def main() -> None:
     features = build_order_features(pd.read_parquet(args.features))
     if set(extra) & set(RACE_PACE_COLUMNS):
         features = add_race_pace_form(features, pd.read_csv(args.race_pace))
+    if set(extra) & set(LONG_RUN_COLUMNS):
+        features = add_long_run_pace(features, pd.read_csv(args.long_runs))
     if set(extra) & set(LAYOUT_MODEL_COLUMNS):
         layout_dir = Path(args.layout_dir)
         features = add_layout_features(

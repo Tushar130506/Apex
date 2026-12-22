@@ -1,0 +1,41 @@
+{
+  "2023": {
+    "races": 22,
+    "races_with_long_runs": 20,
+    "drivers_with_long_run_share": 0.7863636363636364,
+    "winners_with_long_run_share": 0.7727272727272727,
+    "rows_compared": 344,
+    "races_compared": 20,
+    "mean_spearman_with_finish": {
+      "long_run_gap_pct": 0.2908851535412077,
+      "quali_gap_pct": 0.5990770739964008,
+      "practice_gap_pct": 0.3361043770740919
+    }
+  },
+  "2024-2025": {
+    "races": 48,
+    "races_with_long_runs": 48,
+    "drivers_with_long_run_share": 0.8893528183716075,
+    "winners_with_long_run_share": 0.9791666666666666,
+    "rows_compared": 847,
+    "races_compared": 48,
+    "mean_spearman_with_finish": {
+      "long_run_gap_pct": 0.36518401291374253,
+      "quali_gap_pct": 0.7094675998616644,
+      "practice_gap_pct": 0.2857188947078037
+    }
+  },
+  "2026": {
+    "races": 23,
+    "races_with_long_runs": 23,
+    "drivers_with_long_run_share": 0.8715415019762845,
+    "winners_with_long_run_share": 0.9565217391304348,
+    "rows_compared": 437,
+    "races_compared": 23,
+    "mean_spearman_with_finish": {
+      "long_run_gap_pct": 0.5556881702808623,
+      "quali_gap_pct": 0.7056709911274659,
+      "practice_gap_pct": 0.4568735478985312
+    }
+  }
+}

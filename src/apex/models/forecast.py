@@ -359,3 +359,15 @@ def append_results(table: pd.DataFrame, extra: pd.DataFrame) -> pd.DataFrame:
         if column not in rows:
             rows[column] = np.nan
     return pd.concat([table, rows[list(table.columns)]], ignore_index=True)
+
+
+def append_missing_results(table: pd.DataFrame, extra: pd.DataFrame) -> pd.DataFrame:
+    """:func:`append_results` for the races of ``extra`` that ``table`` does not hold yet.
+
+    A race in the table has its full features there (``scripts/append_rounds.py``),
+    so its result file is no longer needed and is skipped.
+    """
+    held = extra["race_id"].isin(set(table["race_id"]))
+    if held.any():
+        print(f"already in the feature table, not added again: {', '.join(extra.loc[held, 'race_id'].unique())}")
+    return table if held.all() else append_results(table, extra[~held])

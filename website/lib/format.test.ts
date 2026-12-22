@@ -23,7 +23,7 @@ describe("format", () => {
     expect(verdict({ mean: 0.06, low: -0.015, high: 0.143, established: false })).toBe("Not established");
   });
   it("imports data", () => {
-    expect(headline.races).toBe(133);
+    expect(headline.races).toBe(137);
   });
 });
 

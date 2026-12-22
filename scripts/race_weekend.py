@@ -19,9 +19,11 @@ lap data); qualifying times and the grid are.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 from pathlib import Path
 import sys
+import urllib.error
 
 import pandas as pd
 
@@ -60,6 +62,10 @@ def main() -> None:
     if track is None:
         parser.error(f"{args.race_id} is not on the {season} schedule; pass --track")
     features = pd.read_parquet(args.features)
+    if args.race_id in set(features["race_id"]):
+        # Before anything is written: the stored forecast and grid of a race are its pre-race record.
+        parser.error(f"{args.race_id} has been run and is in the feature table; there is nothing left to forecast. "
+                     "Stored forecasts are scored in runs/forecast_scorecard (scripts/score_forecasts.py)")
     extra = extra_result_files(features, args.race_id, args.manual)
 
     entries = None
@@ -91,4 +97,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError) as error:
+        raise SystemExit(f"No answer from the results or lap-time service ({error}). Nothing was lost: check the "
+                         "internet connection, or wait an hour if it says 429, and run the same command again.")

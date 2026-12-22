@@ -1,0 +1,23 @@
+race_id,track,driver,team,grid_position,finish_position,status,qualifying_best_lap_s
+2026_22,Qatar Grand Prix,ANT,Mercedes,2.0,1.0,Finished,81.823
+2026_22,Qatar Grand Prix,RUS,Mercedes,1.0,2.0,Finished,81.695
+2026_22,Qatar Grand Prix,PIA,McLaren,4.0,3.0,Finished,82.245
+2026_22,Qatar Grand Prix,VER,Red Bull Racing,6.0,4.0,Finished,82.332
+2026_22,Qatar Grand Prix,NOR,McLaren,3.0,5.0,Finished,82.175
+2026_22,Qatar Grand Prix,HAM,Ferrari,9.0,6.0,Finished,83.108
+2026_22,Qatar Grand Prix,LEC,Ferrari,7.0,7.0,Finished,82.955
+2026_22,Qatar Grand Prix,HAD,Red Bull Racing,5.0,8.0,Finished,82.291
+2026_22,Qatar Grand Prix,LAW,Racing Bulls,10.0,9.0,Lapped,83.127
+2026_22,Qatar Grand Prix,BOR,Audi,13.0,10.0,Lapped,83.654
+2026_22,Qatar Grand Prix,BEA,Haas F1 Team,11.0,11.0,Lapped,83.367
+2026_22,Qatar Grand Prix,HUL,Audi,15.0,12.0,Lapped,83.867
+2026_22,Qatar Grand Prix,COL,Alpine,14.0,13.0,Lapped,83.659
+2026_22,Qatar Grand Prix,GAS,Alpine,12.0,14.0,Lapped,83.568
+2026_22,Qatar Grand Prix,SAI,Williams,16.0,15.0,Lapped,84.37
+2026_22,Qatar Grand Prix,CAM,Haas F1 Team,18.0,16.0,Lapped,83.863
+2026_22,Qatar Grand Prix,ALB,Williams,17.0,17.0,Lapped,84.552
+2026_22,Qatar Grand Prix,PER,Cadillac,22.0,18.0,Lapped,85.799
+2026_22,Qatar Grand Prix,BOT,Cadillac,21.0,19.0,Lapped,85.363
+2026_22,Qatar Grand Prix,ALO,Aston Martin,19.0,20.0,Retired,84.71
+2026_22,Qatar Grand Prix,STR,Aston Martin,20.0,21.0,Retired,85.25
+2026_22,Qatar Grand Prix,LIN,Racing Bulls,8.0,22.0,Retired,83.032

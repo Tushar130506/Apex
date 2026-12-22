@@ -20,7 +20,7 @@ import pandas as pd
 
 sys.path.insert(0, "src")
 from apex.models.championship import describe_title_chances
-from apex.models.forecast import append_results, season_outlook
+from apex.models.forecast import append_missing_results, season_outlook
 from apex.models.plackett_luce import win_probabilities
 
 
@@ -45,10 +45,13 @@ def main() -> None:
 
     table = pd.read_parquet(args.features)
     for path in args.extra_results:
-        table = append_results(table, pd.read_csv(path))
+        table = append_missing_results(table, pd.read_csv(path))
     remaining = pd.DataFrame(
         [dict(zip(("race_id", "track"), item.split("=", 1))) for item in args.remaining]
     )
+    run = sorted(set(remaining["race_id"]) & set(table["race_id"]))
+    if run:
+        parser.error(f"already run and in the feature table: {', '.join(run)}; list only races still to come")
     sprints = None
     if args.sprint_results:
         reader = pd.read_csv if args.sprint_results.endswith(".csv") else pd.read_parquet

@@ -1,0 +1,23 @@
+race_id,track,driver,team,grid_position,finish_position,status,qualifying_best_lap_s
+2026_23,Abu Dhabi Grand Prix,VER,Red Bull Racing,4.0,1.0,Finished,84.164
+2026_23,Abu Dhabi Grand Prix,PIA,McLaren,5.0,2.0,Finished,84.222
+2026_23,Abu Dhabi Grand Prix,ANT,Mercedes,2.0,3.0,Finished,84.073
+2026_23,Abu Dhabi Grand Prix,RUS,Mercedes,3.0,4.0,Finished,84.16
+2026_23,Abu Dhabi Grand Prix,NOR,McLaren,7.0,5.0,Finished,84.309
+2026_23,Abu Dhabi Grand Prix,HAM,Ferrari,6.0,6.0,Finished,84.225
+2026_23,Abu Dhabi Grand Prix,LEC,Ferrari,8.0,7.0,Finished,84.39
+2026_23,Abu Dhabi Grand Prix,HAD,Red Bull Racing,1.0,8.0,Finished,83.956
+2026_23,Abu Dhabi Grand Prix,GAS,Alpine,11.0,9.0,Finished,85.169
+2026_23,Abu Dhabi Grand Prix,BEA,Haas F1 Team,14.0,10.0,Finished,85.548
+2026_23,Abu Dhabi Grand Prix,COL,Alpine,13.0,11.0,Finished,85.32
+2026_23,Abu Dhabi Grand Prix,HUL,Audi,12.0,12.0,Finished,85.21
+2026_23,Abu Dhabi Grand Prix,LAW,Racing Bulls,10.0,13.0,Finished,85.053
+2026_23,Abu Dhabi Grand Prix,SAI,Williams,15.0,14.0,Lapped,85.801
+2026_23,Abu Dhabi Grand Prix,CAM,Haas F1 Team,18.0,15.0,Lapped,86.458
+2026_23,Abu Dhabi Grand Prix,ALO,Aston Martin,19.0,16.0,Lapped,86.513
+2026_23,Abu Dhabi Grand Prix,ALB,Williams,17.0,17.0,Lapped,86.102
+2026_23,Abu Dhabi Grand Prix,STR,Aston Martin,20.0,18.0,Lapped,86.81
+2026_23,Abu Dhabi Grand Prix,PER,Cadillac,22.0,19.0,Lapped,86.994
+2026_23,Abu Dhabi Grand Prix,BOR,Audi,16.0,20.0,Retired,85.476
+2026_23,Abu Dhabi Grand Prix,BOT,Cadillac,21.0,21.0,Retired,86.851
+2026_23,Abu Dhabi Grand Prix,LIN,Racing Bulls,9.0,22.0,Retired,84.713

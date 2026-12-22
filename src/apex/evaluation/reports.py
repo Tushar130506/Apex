@@ -18,9 +18,31 @@ from apex.evaluation.metrics import group_mae, interval_coverage, mae, rmse
 from apex.evaluation.splits import season_split
 from apex.features.lap_features import FEATURES, build_features
 from apex.models.pace import ConformalPace, GBMPace, NaivePrevLap, StintMedianBaseline
+from apex.schemas.contracts import REAL_SOURCES
 from apex.strategy.pace_model import ParametricPace
 
 ID_COLS = ["split", "season", "session_id", "track", "driver", "lap_no", "compound", "tyre_age"]
+
+
+OTHER_SESSIONS = r"_(?:Practice \d|Qualifying|Sprint Qualifying|Sprint Shootout|Sprint)$"
+
+
+def race_laps_only(laps: pd.DataFrame) -> pd.DataFrame:
+    """Drops practice, qualifying and sprint laps. The lap files may hold every
+    session of a weekend; push laps, cool-down laps and run plans there follow
+    other rules, and the estimated fuel mass only makes sense in a race."""
+    return laps[~laps["session_id"].astype(str).str.contains(OTHER_SESSIONS)]
+
+
+def paired_mae_difference(scored: pd.DataFrame, baseline: str, rounds: int = 2000, seed: int = 0) -> dict:
+    """GBM MAE minus the baseline's, with a 95% interval that resamples whole races."""
+    gap = scored["abs_err_gbm_s"] - (scored["actual_s"] - scored[f"pred_{baseline}_s"]).abs()
+    by_race = gap.groupby(scored["session_id"]).agg(["sum", "size"]).to_numpy(float)
+    draws = np.random.default_rng(seed).integers(0, len(by_race), (rounds, len(by_race)))
+    means = by_race[draws, 0].sum(axis=1) / by_race[draws, 1].sum(axis=1)
+    low, high = np.percentile(means, [2.5, 97.5])
+    return dict(baseline=baseline, mean_difference_s=float(gap.mean()), ci95_low=float(low), ci95_high=float(high),
+                races=len(by_race), races_better=int((by_race[:, 0] < 0).sum()))
 
 
 def _score(rows: pd.DataFrame, models: list, cp: ConformalPace, split: str) -> pd.DataFrame:
@@ -39,10 +61,10 @@ def _score(rows: pd.DataFrame, models: list, cp: ConformalPace, split: str) -> p
 
 def train_run(laps: pd.DataFrame, train_years, val_years, test_years, run_name: str, runs_dir="runs",
               pred_dir="data/predictions", alpha: float = 0.1, seed: int = 0, allow_fixture: bool = False) -> dict:
-    allowed = {"fastf1_real"} | ({"test_fixture"} if allow_fixture else set())
+    allowed = REAL_SOURCES | ({"test_fixture"} if allow_fixture else set())
     if not set(laps.source.unique()) <= allowed:
         raise ValueError(f"training refuses sources {sorted(set(laps.source.unique()) - allowed)}")
-    f = build_features(laps)
+    f = build_features(race_laps_only(laps))
     m = f[f.model_row].copy()
     masks = season_split(m, train_years, val_years, test_years)
     tr, va, te = m[masks["train"]], m[masks["val"]], m[masks["test"]]
@@ -68,11 +90,13 @@ def train_run(laps: pd.DataFrame, train_years, val_years, test_years, run_name: 
                                 mae_by_season=group_mae(s, "actual_s", col, "season"))
         sm["conformal"] = dict(target=1 - alpha, coverage=interval_coverage(s.actual_s, s.pred_lo_s, s.pred_hi_s),
                                mean_width_s=float((s.pred_hi_s - s.pred_lo_s).mean()))
-        best_base = min(sm["naive_prev_lap"]["mae"], sm["rolling_mean_3"]["mae"])
-        sm["gbm_beats_best_baseline"] = bool(sm["gbm"]["mae"] < best_base)
+        best_base = min(("naive_prev_lap", "rolling_mean_3"), key=lambda name: sm[name]["mae"])
+        sm["gbm_beats_best_baseline"] = bool(sm["gbm"]["mae"] < sm[best_base]["mae"])
+        sm["gbm_minus_best_baseline"] = paired_mae_difference(s, best_base)
         metrics[split] = sm
     # leave drivers/teams/era caveats visible in the artefact itself
-    metrics["notes"] = ["fuel is an estimate (FastF1 has no fuel mass)",
+    metrics["notes"] = ["race laps only; practice, qualifying and sprint laps are dropped",
+                        "fuel is an estimate (no source publishes fuel mass)",
                         "test seasons should be evaluated once, after all model choices are frozen"]
 
     run, pdir = Path(runs_dir) / run_name, Path(pred_dir) / run_name
@@ -89,7 +113,7 @@ def train_run(laps: pd.DataFrame, train_years, val_years, test_years, run_name: 
 def predict_with_run(run_dir: str | Path, laps: pd.DataFrame, out_path: str | Path | None = None) -> pd.DataFrame:
     """Score completed laps (one-step-ahead forecast of each lap from the laps before it) with a saved run."""
     art = joblib.load(Path(run_dir) / "model.joblib")
-    f = build_features(laps)
+    f = build_features(race_laps_only(laps))
     m = f[f.model_row].copy()
     scored = _score(m, [NaivePrevLap(), StintMedianBaseline(), art["gbm"]], art["cp"], "predict")
     scored["season_seen_in_training"] = scored.season.isin(art["train_years"])   # era-shift warning flag

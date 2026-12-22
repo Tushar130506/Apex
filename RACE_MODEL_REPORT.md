@@ -1,5 +1,42 @@
 # Race model report (finish-order model, November 2026)
 
+> **Update, 22 December 2026: season complete, 137 races.** Rounds 20-23 were
+> added with the settings frozen; the 133 earlier predictions are unchanged,
+> and the tables below that say 133 races are as first published.
+>
+> | | 133 races | 137 races |
+> |---|---:|---:|
+> | Winner accuracy (pole-sitter) | 62.4% (56.4%) | 62.0% (56.2%) |
+> | Winner log loss (grid-only) | 1.130 (1.483) | 1.124 (1.484) |
+> | Top-three overlap | 68.7% | 68.1% |
+>
+> - **Rounds 20-23 alone:** 2 of 4 winners picked, as many as the pole-sitter;
+>   log loss 0.933 against 1.509 grid-only. Four races establish nothing. Only
+>   round 23 is fully blind: the results of rounds 20-22 were known when the
+>   November fixes and the December beta map were made.
+> - **Forecasts stored before the race** (`runs/forecast_scorecard/`): Las
+>   Vegas picked VER at 30.1% (right); Qatar before the weekend VER 41.2%
+>   (ANT won, given 14.7%); Qatar after qualifying RUS 37.0% (ANT, 34.8%).
+> - **Correction:** the stored São Paulo forecast was called pre-race here. It
+>   used only earlier races, but it was first committed eight days after the
+>   race, so it is not counted as pre-race.
+> - **Final standings** (`runs/season_final_2026/`) match the official ones for
+>   all 25 drivers and 11 teams.
+> - **Against public kinds of model** (`runs/model_benchmark/`): none is
+>   established as better than APEX on any of five measures; logistic
+>   regression is not separable from it on any, and random forest only on
+>   finishing order. Caveats: our own versions, ordinary settings, APEX's
+>   cleaned features, 50 correlated comparisons without correction, and
+>   APEX's design was chosen on 2021-2025.
+> - **Practice long-run pace** (tested, rejected under a rule fixed beforehand):
+>   winner log loss 1.2913 to 1.2901 over 2024-2025, difference -0.001 (-0.031
+>   to +0.031); 2026, looked at once afterwards, +0.001 (-0.028 to +0.034).
+>   It tracks the finishing order (rank correlation 0.37 in 2024-2025) but
+>   less than qualifying does (0.71). `runs/feature_tests/long_run_*.json`,
+>   `scripts/long_run_study.py`.
+> - **Averaging APEX with those two** (one test, rule fixed beforehand): log
+>   loss 1.121 against 1.124, difference -0.003 (-0.037 to +0.029). Not adopted.
+
 This supersedes `WINNER_WALK_FORWARD_2026_MEXICO_REPORT.md`, which describes
 the earlier winner classifier and is kept only for history.
 
@@ -723,8 +760,9 @@ table has them; rounds 20 and 21 and the sprints are scored from classified
 positions, so check them against the official standings before quoting them.
 
 Files: `runs/forecast_2026_22/`, `runs/forecast_2026_22_post_qualifying/`,
-`runs/season_forecast_2026/`. The stored `runs/forecast_2026_20/` and
-`runs/forecast_2026_21/` are the pre-race forecasts for those rounds.
+`runs/season_forecast_2026/`. The stored `runs/forecast_2026_21/` is the
+pre-race forecast for that round; `runs/forecast_2026_20/` used only earlier
+races but was first committed after the race.
 All four stored race forecasts, and the tables above, were made before the
 beta map was adopted (18 December 2026) and are kept as published: their win
 probabilities are what the current code gives, but their podium, points and
