@@ -173,3 +173,19 @@ def test_decision_rule_needs_a_podium_gain_and_an_unchanged_win():
     moved = better.assign(race_probability=better["race_probability"] * 0.9 + 0.02)
     refused = module.compare(baseline, moved)["decision"]
     assert refused["a_podium_interval_below_zero"] and not refused["adopt_beta"]
+
+
+def test_comparison_leaves_out_only_races_added_later():
+    import importlib.util, pathlib
+
+    path = pathlib.Path(__file__).parents[1] / "scripts" / "compare_later_calibration.py"
+    spec = importlib.util.spec_from_file_location("compare_later_calibration", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    full = _scored(0.0)
+    first_28 = full[~full["race_id"].isin(["2021_29", "2021_30"])]
+    assert module.compare(first_28, full) == module.compare(first_28, first_28)
+    with pytest.raises(ValueError, match="same races"):   # the stored run misses a race in the middle
+        module.compare(full[full["race_id"].ne("2021_5")], full)
+    with pytest.raises(ValueError, match="same races"):   # the published run misses one
+        module.compare(full, first_28)
