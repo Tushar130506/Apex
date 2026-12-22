@@ -2,7 +2,8 @@
 from __future__ import annotations
 import pandas as pd
 
-SOURCES = {"fastf1_real", "test_fixture"}   # test_fixture is for unit tests only; training refuses it
+REAL_SOURCES = {"fastf1_real", "openf1_real"}
+SOURCES = REAL_SOURCES | {"test_fixture"}   # test_fixture is for unit tests only; training refuses it
 
 LAP_COLUMNS = {
     "source": "object", "season": "int", "session_id": "object", "track": "object", "driver": "object",

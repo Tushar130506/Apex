@@ -10,7 +10,7 @@ from apex.models.degradation import stint_slopes
 from apex.models.points import derive_points
 
 
-SESSION_RE = re.compile(r"^fastf1_(?P<season>\d{4})_(?P<round>\d+)_(?P<session>.+)$")
+SESSION_RE = re.compile(r"^(?:fastf1|openf1)_(?P<season>\d{4})_(?P<round>\d+)_(?P<session>.+)$")
 PRE_RACE_SESSIONS = {"Practice 1", "Practice 2", "Practice 3", "Qualifying", "Sprint Qualifying", "Sprint Shootout"}
 MODEL_COLUMNS = [
     "fuel_corrected_median_lap_s",
@@ -56,11 +56,11 @@ MODEL_COLUMNS = [
 
 
 def add_session_identity(laps: pd.DataFrame) -> pd.DataFrame:
-    """Add race and session labels parsed from the repository's FastF1 IDs."""
+    """Add race and session labels parsed from FastF1 or OpenF1 session IDs."""
     parsed = laps["session_id"].astype(str).str.extract(SESSION_RE)
     if parsed.isna().any().any():
         bad = laps.loc[parsed.isna().any(axis=1), "session_id"].head(3).tolist()
-        raise ValueError(f"unrecognised FastF1 session_id values: {bad}")
+        raise ValueError(f"unrecognised session_id values: {bad}")
     result = laps.copy()
     result["season"] = parsed["season"].astype(int)
     result["race_id"] = parsed["season"] + "_" + parsed["round"]

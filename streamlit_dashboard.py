@@ -247,7 +247,7 @@ def _scheduled_race_id(season: int, circuit: str) -> str:
 
 def _session_type(value: object) -> str:
     text = str(value)
-    match = re.search(r"_(Practice 1|Practice 2|Practice 3|Qualifying|Sprint Qualifying|Sprint|Race)$", text)
+    match = re.search(r"_(Practice 1|Practice 2|Practice 3|Qualifying|Sprint Qualifying|Sprint Shootout|Sprint|Race)$", text)
     return match.group(1) if match else "Other"
 
 
@@ -569,7 +569,7 @@ with st.sidebar:
     st.divider()
     target_race_ids = (
         track_laps["session_id"].astype(str)
-        .str.extract(r"^fastf1_(\d{4}_\d+)_")[0]
+        .str.extract(r"^(?:fastf1|openf1)_(\d{4}_\d+)_")[0]
         .dropna()
         .unique()
     )

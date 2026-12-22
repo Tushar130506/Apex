@@ -90,6 +90,54 @@ def load_season(year: int, session: str = "R", cache_dir: str = ".fastf1-cache",
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
+def failure_reason(error: Exception) -> str:
+    """FastF1 reports a refused or empty lap feed only as "data not loaded"; say what that means."""
+    if type(error).__name__ == "DataNotLoadedError":
+        return "the live-timing feed sent no laps; it now asks for a Formula 1 account"
+    return str(error)
+
+
+def season_laps(year: int, sessions: str = "race-only", cache_dir: str = ".fastf1-cache",
+                max_events: int | None = None, max_failures: int = 2) -> tuple[pd.DataFrame, list[str], bool]:
+    """Laps of a season's finished events: ``(laps, failures, stopped early)``.
+
+    Stops after ``max_failures`` failed sessions in a row, because a refused
+    login fails every session alike. FastF1's own log is silenced; the reasons
+    come back in ``failures``. Never raises for a missing or refusing feed.
+    ``sessions="all"`` uses full session names in the ids, as
+    ``materialize_fastf1.py`` does; ``"race-only"`` keeps the short ``_R``.
+    """
+    if sessions not in {"all", "race-only"}:
+        raise ValueError("sessions must be 'all' or 'race-only'")
+    try:
+        import fastf1
+    except ImportError:
+        return pd.DataFrame(), ["FastF1 is not installed"], True
+    fastf1.set_log_level("CRITICAL")
+    try:
+        _enable_cache(cache_dir)
+        schedule = fastf1.get_event_schedule(year, include_testing=False)
+    except Exception as error:  # noqa: BLE001 - reported to the caller
+        return pd.DataFrame(), [f"{year} calendar: {error}"], True
+    finished = pd.to_datetime(schedule["EventDate"]).lt(pd.Timestamp.now().normalize())
+    frames, failures, in_a_row = [], [], 0
+    for _, event in schedule[finished].head(max_events if max_events is not None else len(schedule)).iterrows():
+        names = ["R"]
+        if sessions == "all":
+            names = [str(event[column]) for column in schedule.columns
+                     if re.fullmatch(r"Session\d+", column) and str(event[column]).strip() not in {"", "None", "nan"}]
+        for name in names:
+            try:
+                frames.append(load_session(year, int(event["RoundNumber"]), name, cache_dir))
+                in_a_row = 0
+            except Exception as error:  # noqa: BLE001 - one bad session must not end the season
+                failures.append(f"{year} round {event['RoundNumber']} {name}: {failure_reason(error)}")
+                in_a_row += 1
+                if in_a_row >= max_failures:
+                    return (pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()), failures, True
+    return (pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()), failures, False
+
+
 def download_cache(
     years: list[int],
     cache_dir: str = ".fastf1-cache",

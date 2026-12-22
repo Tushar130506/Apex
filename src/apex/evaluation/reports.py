@@ -18,6 +18,7 @@ from apex.evaluation.metrics import group_mae, interval_coverage, mae, rmse
 from apex.evaluation.splits import season_split
 from apex.features.lap_features import FEATURES, build_features
 from apex.models.pace import ConformalPace, GBMPace, NaivePrevLap, StintMedianBaseline
+from apex.schemas.contracts import REAL_SOURCES
 from apex.strategy.pace_model import ParametricPace
 
 ID_COLS = ["split", "season", "session_id", "track", "driver", "lap_no", "compound", "tyre_age"]
@@ -39,7 +40,7 @@ def _score(rows: pd.DataFrame, models: list, cp: ConformalPace, split: str) -> p
 
 def train_run(laps: pd.DataFrame, train_years, val_years, test_years, run_name: str, runs_dir="runs",
               pred_dir="data/predictions", alpha: float = 0.1, seed: int = 0, allow_fixture: bool = False) -> dict:
-    allowed = {"fastf1_real"} | ({"test_fixture"} if allow_fixture else set())
+    allowed = REAL_SOURCES | ({"test_fixture"} if allow_fixture else set())
     if not set(laps.source.unique()) <= allowed:
         raise ValueError(f"training refuses sources {sorted(set(laps.source.unique()) - allowed)}")
     f = build_features(laps)
