@@ -22,12 +22,15 @@ class RaceState:
     base_pace: float         # session base pace (s), see ParametricPace.estimate_base
     available_compounds: tuple = DRY
     compounds_used: tuple = ()   # dry compounds already run earlier in the race
+    # Safety car or VSC out now: this lap and the next ``neutralised_laps - 1``
+    # are run slow and a stop on them costs ``sc_pit_loss_factor`` of the pit loss.
+    neutralised_laps: int = 0
 
     def __post_init__(self):
         if self.total_laps < 1 or not 1 <= self.lap <= self.total_laps:
             raise ValueError(f"lap must be between 1 and total_laps ({self.total_laps}), got {self.lap}")
-        if self.tyre_age < 0 or self.fuel_kg < 0:
-            raise ValueError("tyre_age and fuel_kg must be non-negative")
+        if self.tyre_age < 0 or self.fuel_kg < 0 or self.neutralised_laps < 0:
+            raise ValueError("tyre_age, fuel_kg and neutralised_laps must be non-negative")
         compound = str(self.compound).strip().upper()
         if compound not in DRY:
             raise ValueError(f"compound must be one of {DRY}; wet running is not modelled (got {self.compound!r})")
@@ -176,6 +179,12 @@ def draw(n: int, st: RaceState, a: Assumptions, seed: int = 0) -> dict:
                 sc_start=np.where(sc_start >= 0, sc_start, -10**6))
 
 
+def _under_sc(lap: int, st: RaceState, a: Assumptions, d: dict) -> np.ndarray:
+    """Per draw: is this lap neutralised (a drawn safety car, or the one known to be out now)?"""
+    drawn = (lap >= d["sc_start"]) & (lap < d["sc_start"] + a.sc_laps)
+    return drawn | (lap < st.lap + st.neutralised_laps)
+
+
 def _hazard_chance(st: RaceState, a: Assumptions) -> float:
     """Chance of at least one safety car in the remaining laps under a hazard table."""
     hazard = dict(a.sc_hazard_by_lap)
@@ -194,7 +203,7 @@ def simulate(s: Strategy, st: RaceState, pace: ParametricPace, a: Assumptions, d
     stops = dict(s.stops)
     for i, lap in enumerate(range(st.lap, st.total_laps + 1)):
         t = st.base_pace + pace.rel(comp, age, fuel, d["deg_mult"][:, stint]) + d["noise"][:, i]
-        under_sc = (lap >= d["sc_start"]) & (lap < d["sc_start"] + a.sc_laps)
+        under_sc = _under_sc(lap, st, a, d)
         t = np.where(under_sc, st.base_pace * a.sc_slowdown, t)
         if lap in stops:
             loss = d["pit_loss"][:, stint] * np.where(under_sc, a.sc_pit_loss_factor, 1.0)
@@ -221,7 +230,7 @@ class _SharedStints:
         self.fuel = [st.fuel_kg]
         for _ in self.laps:
             self.fuel.append(max(0.0, self.fuel[-1] - pace.burn_kg_per_lap))
-        self.under_sc = [(lap >= d["sc_start"]) & (lap < d["sc_start"] + a.sc_laps) for lap in self.laps]
+        self.under_sc = [_under_sc(lap, st, a, d) for lap in self.laps]
         self.runs: dict[tuple, np.ndarray] = {}
 
     def _run(self, stint: int, compound: str, first_lap: int, age: int) -> np.ndarray:

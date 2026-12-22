@@ -324,3 +324,43 @@ def test_shared_stints_give_the_same_times_as_driving_each_plan(assumptions):
     assert len(plans) > 100
     for plan in plans:
         np.testing.assert_allclose(shared.total(plan), simulate(plan, state, pace, assumptions, draws), rtol=1e-12)
+
+
+def test_neutralised_now_runs_the_known_laps_slow_and_discounts_a_stop_under_it():
+    from dataclasses import replace
+    from apex.strategy.race_simulator import draw, simulate
+    a = Assumptions(sc_prob_per_race_remaining=0.0, pit_loss_sd=0.0)
+    green = RaceState(20, 22, "MEDIUM", 10, 5.0, 90.0, compounds_used=("HARD",))
+    neutral = replace(green, neutralised_laps=3)   # laps 20, 21 and 22 behind the safety car
+    d = draw(40, neutral, a, seed=1)
+    slow = 3 * 90.0 * a.sc_slowdown
+    np.testing.assert_allclose(simulate(Strategy(), neutral, PACE, a, d), slow)
+    np.testing.assert_allclose(simulate(Strategy(((20, "SOFT"),)), neutral, PACE, a, d),
+                               slow + a.pit_loss_mean * a.sc_pit_loss_factor)
+    # Without the neutralisation the stop costs the full pit loss and laps are raced.
+    assert simulate(Strategy(((20, "SOFT"),)), green, PACE, a, d).min() > 3 * 80 + a.pit_loss_mean - 1
+    assert not np.allclose(simulate(Strategy(), green, PACE, a, d), slow)
+
+
+def test_neutralised_now_ends_after_the_known_laps():
+    from dataclasses import replace
+    from apex.strategy.race_simulator import draw, simulate
+    a = Assumptions(sc_prob_per_race_remaining=0.0, pit_loss_sd=0.0)
+    state = RaceState(20, 40, "MEDIUM", 10, 30.0, 90.0, neutralised_laps=2)
+    d = draw(30, state, a, seed=2)
+    # A stop on the third lap (22) is after the neutralisation: full pit loss.
+    inside = simulate(Strategy(((21, "HARD"),)), state, PACE, a, d)
+    outside = simulate(Strategy(((22, "HARD"),)), state, PACE, a, d)
+    assert (outside - inside).mean() > 0.5 * a.pit_loss_mean * (1 - a.sc_pit_loss_factor)
+    with pytest.raises(ValueError):
+        replace(state, neutralised_laps=-1)
+
+
+@pytest.mark.parametrize("assumptions", [Assumptions(), Assumptions(max_stint_laps=20)])
+def test_shared_stints_match_driving_each_plan_when_neutralised_now(assumptions):
+    from apex.strategy.race_simulator import _SharedStints, candidates, draw, simulate
+    state = RaceState(10, 45, "MEDIUM", 6, 20.0, 90.0, neutralised_laps=4)
+    pace, draws = ParametricPace(), draw(50, state, assumptions, seed=3)
+    shared = _SharedStints(state, pace, assumptions, draws)
+    for plan in candidates(state, assumptions):
+        np.testing.assert_allclose(shared.total(plan), simulate(plan, state, pace, assumptions, draws), rtol=1e-12)
