@@ -252,7 +252,8 @@ The eventual champion was the favourite at 83% of them, with a mean
 probability of 79% (63% with 19+ races left, 91% with six or fewer). By
 season: 100% and 97% in 2023, 100% and 98% in 2024, 50% and 46% in 2025,
 83% and 77% in 2026 (Antonelli was favourite from round 5 on). Four seasons
-is a small sample, and 2023 had a dominant champion. The title simulation
+is a small sample, and the 2023 and 2024 champions were favourite at every
+checkpoint. The title simulation
 does not model sprint points: a checkpoint's current points leave out the
 sprints already held and no future sprint is simulated, although the
 clinched/eliminated bound allows a sprint at every remaining round.
