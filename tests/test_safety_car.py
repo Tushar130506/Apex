@@ -120,3 +120,54 @@ def test_age_threshold_fit_separates_old_sets():
     pitted = np.array([0, 0, 0, 1, 1, 1, 0, 1])
     k = fit_age_threshold(age, pitted)
     assert 7 <= k <= 15
+
+
+def test_logistic_fit_recovers_known_coefficients():
+    from apex.strategy.safety_car import fit_logistic
+    rng = np.random.default_rng(0)
+    x = np.column_stack([rng.normal(10, 5, 4000), rng.integers(0, 2, 4000)])
+    p = 1 / (1 + np.exp(-(-2.0 + 0.2 * x[:, 0] - 1.0 * x[:, 1])))
+    model = fit_logistic(x, rng.random(4000) < p)
+    assert model.intercept == pytest.approx(-2.0, abs=0.3)
+    assert model.coef == pytest.approx((0.2, -1.0), abs=0.15)
+    assert ((model.predict_proba(x) > 0) & (model.predict_proba(x) < 1)).all()
+
+
+def _score_module():
+    import importlib.util
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    import sys
+    sys.path.insert(0, str(root / "scripts"))
+    spec = importlib.util.spec_from_file_location("safety_car_decisions", root / "scripts" / "safety_car_decisions.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _rows(gain_signal: float, seed: int = 0) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    n = 1600
+    rows = pd.DataFrame({
+        "season": rng.choice([2023, 2024, 2025, 2026], n), "race_id": [f"r{i}" for i in rng.integers(0, 80, n)],
+        "event_id": [f"e{i}" for i in rng.integers(0, 120, n)], "kind": rng.choice(["SC", "VSC"], n),
+        "driver": rng.choice(list("ABCDEFGHIJ"), n), "tyre_age": rng.integers(0, 30, n),
+        "stops_made": rng.integers(0, 3, n), "fraction_left": rng.random(n), "gain_s": rng.normal(0, 5, n),
+    })
+    rows["is_sc"] = rows["kind"].eq("SC").astype(int)
+    z = gain_signal * rows["gain_s"] + 0.05 * rows["tyre_age"] - 1.0
+    rows["pitted"] = (rng.random(n) < 1 / (1 + np.exp(-z))).astype(int)
+    return rows
+
+
+def test_scoring_verdicts_follow_the_pre_registered_rule():
+    module = _score_module()
+    informative, _ = module.score(_rows(gain_signal=1.0), [2023, 2024])
+    assert informative["verdicts"]["adds_information_established"]
+    assert informative["verdicts"]["better_than_simple_rules_established"]
+    assert informative["test"]["rows"] + informative["train"]["rows"] == 1600
+    useless, scored = module.score(_rows(gain_signal=0.0), [2023, 2024])
+    assert not useless["verdicts"]["better_than_simple_rules_established"]
+    assert "not established" in useless["verdicts"]["better_than_simple_rules"]
+    assert {f"p_{name}" for name in module.METHODS} <= set(scored.columns)
+    assert useless["best_baseline_by_test_log_loss"] in module.BASELINES

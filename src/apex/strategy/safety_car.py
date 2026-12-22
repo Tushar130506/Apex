@@ -157,17 +157,39 @@ def fit_age_threshold(age: np.ndarray, y: np.ndarray) -> int:
     return best
 
 
-def fit_logistic(x: np.ndarray, y: np.ndarray):
-    """Unregularised logistic regression (features standardised for the solver)."""
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.pipeline import make_pipeline
-    from sklearn.preprocessing import StandardScaler
+@dataclass(frozen=True)
+class Logistic:
+    """P(pit) = 1 / (1 + exp(-(intercept + x . coef))), coefficients on the raw feature scale."""
+    intercept: float
+    coef: tuple[float, ...]
 
-    model = make_pipeline(StandardScaler(), LogisticRegression(penalty=None, max_iter=5000))
-    return model.fit(np.asarray(x, float), np.asarray(y, int))
+    def predict_proba(self, x: np.ndarray) -> np.ndarray:
+        z = self.intercept + np.asarray(x, float) @ np.asarray(self.coef)
+        return 1.0 / (1.0 + np.exp(-z))
+
+
+def fit_logistic(x: np.ndarray, y: np.ndarray) -> Logistic:
+    """Unregularised logistic regression by maximum likelihood (scipy; features standardised for the solver)."""
+    from scipy.optimize import minimize
+
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    mean, scale = x.mean(axis=0), x.std(axis=0)
+    scale = np.where(scale > 0, scale, 1.0)
+    design = np.column_stack([np.ones(len(x)), (x - mean) / scale])
+
+    def loss(beta):
+        z = design @ beta
+        value = np.sum(np.logaddexp(0.0, z) - y * z)
+        gradient = design.T @ (1.0 / (1.0 + np.exp(-z)) - y)
+        return value, gradient
+
+    beta = minimize(loss, np.zeros(design.shape[1]), jac=True, method="BFGS",
+                    options={"gtol": 1e-8, "maxiter": 10000}).x
+    coef = beta[1:] / scale
+    return Logistic(float(beta[0] - coef @ mean), tuple(float(value) for value in coef))
 
 
 __all__ = [
     "Period", "neutralised_periods", "lap_starts", "driver_windows", "state_at", "stopped_in_window",
-    "log_loss_rows", "brier_rows", "branch_rates", "rule_probability", "fit_age_threshold", "fit_logistic",
+    "log_loss_rows", "brier_rows", "branch_rates", "rule_probability", "fit_age_threshold", "Logistic", "fit_logistic",
 ]

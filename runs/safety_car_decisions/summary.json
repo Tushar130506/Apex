@@ -1,0 +1,357 @@
+{
+  "protocol": "Events are the safety-car (track status 4) and VSC (6, 7) periods of the dry\nraces of 2023-2026 that scripts/validate_strategy.py accepts (no wet tyres,\nno red flag with tyre changes), from OpenF1 race control\n(``track_status_segments``) and lap start times. Drivers: classified\nfinishers on the lead lap when the period starts, with at least 5 laps left\nafter that lap and a real plan from ``actual_plans`` (Jolpica pit laps plus\nOpenF1 stints). Outcome: a tyre change with its in-lap inside the driver's\nneutralised window (the lap they were on when it started to the last lap\nthey started before it ended).\n\nThe simulator is set up for the race exactly as validate_strategy.py does\n(``race_setup``: pace, compounds and pit loss from earlier races only;\nuntuned: wear scale 1, no stop cost) and started from each driver's real\nstate at that lap with the neutralisation known to last k more laps, k the\nmedian length (leader's laps) of earlier periods of the same kind (4 laps,\nthe simulator's default, before any). Gain = best expected time with no stop\nin those k laps minus best expected time pitting this lap.",
+  "scoring_rule": "Scoring rule (fixed in docs/plans/2026-12-22-safety-car-strategy.md before\nany result): fit on 2023-2024, test on 2025-2026; methods (a) always pit,\n(b) pit if no stop yet, (c) pit if set age >= k, (d) logistic on set age,\nstops made, fraction of race left and SC vs VSC, (e) pit if gain > 0,\n(f) logistic on gain, (g) logistic on gain plus (d)'s features. Yes/no rules\nget, for log loss and Brier, the training pit rate of each of their two\nanswers (add-one smoothed); accuracy takes the rule's own answer, and p >= 0.5\nfor the logistic fits. (c)'s k minimises training log loss. 95% intervals\nresample races (2000 rounds, seed 0).",
+  "extraction": {
+    "skipped_races": {
+      "2023_3": "red flag (tyres changed during the stoppage)",
+      "2023_6": "wet tyres used",
+      "2023_13": "wet tyres used",
+      "2023_19": "red flag (tyres changed during the stoppage)",
+      "2023_20": "red flag (tyres changed during the stoppage)",
+      "2024_4": "red flag (tyres changed during the stoppage)",
+      "2024_8": "wet or mixed conditions",
+      "2024_9": "wet or mixed conditions",
+      "2024_12": "wet tyres used",
+      "2024_21": "wet tyres used",
+      "2025_1": "wet or mixed conditions",
+      "2025_12": "wet or mixed conditions",
+      "2025_13": "wet tyres used",
+      "2026_5": "wet tyres used",
+      "2026_6": "red flag (tyres changed during the stoppage)",
+      "2026_12": "red flag (tyres changed during the stoppage)",
+      "2026_13": "red flag (tyres changed during the stoppage)",
+      "2026_16": "wet tyres used",
+      "2026_19": "red flag (tyres changed during the stoppage)",
+      "2026_20": "wet or mixed conditions"
+    },
+    "dropped_drivers": {
+      "not classified": 202,
+      "lapped when the period started": 121,
+      "no matched plan (left out by actual_plans)": 40,
+      "lead lap unknown (start time missing)": 44,
+      "fewer than 5 laps left": 20,
+      "no legal plan pitting now or staying out": 18
+    },
+    "periods": 83,
+    "periods_used": 66,
+    "periods_excluded": {
+      "began on the opening lap": 10,
+      "no eligible driver": 6,
+      "no lap timing at the start": 1
+    },
+    "vsc_turned_into_sc": 3,
+    "periods_used_with_default_k": 2
+  },
+  "train_seasons": [
+    2023,
+    2024
+  ],
+  "train": {
+    "rows": 437,
+    "races": 17,
+    "events": 26,
+    "sc_events": 14,
+    "vsc_events": 12,
+    "sc_rows": 240,
+    "vsc_rows": 197,
+    "drivers": 25,
+    "pit_rate": 0.3684210526315789,
+    "pit_rate_sc": 0.4375,
+    "pit_rate_vsc": 0.28426395939086296,
+    "simulator_says_pit_rate": 0.4782608695652174
+  },
+  "test": {
+    "rows": 591,
+    "races": 24,
+    "events": 40,
+    "sc_events": 14,
+    "vsc_events": 26,
+    "sc_rows": 216,
+    "vsc_rows": 375,
+    "drivers": 25,
+    "pit_rate": 0.3333333333333333,
+    "pit_rate_sc": 0.5231481481481481,
+    "pit_rate_vsc": 0.224,
+    "simulator_says_pit_rate": 0.4686971235194585
+  },
+  "fitted": {
+    "c_set_age_k": 6,
+    "logistic_coefficients": {
+      "d_logistic_state": {
+        "intercept": -3.614241754384897,
+        "tyre_age": 0.1983243583375104,
+        "stops_made": -0.3902123402761086,
+        "fraction_left": 0.901820749862528,
+        "is_sc": 1.3568845876368305
+      },
+      "f_logistic_gain": {
+        "intercept": -0.9065649921171396,
+        "gain_s": 0.1721450950692864
+      },
+      "g_logistic_gain_state": {
+        "intercept": -1.7716607928598829,
+        "gain_s": 0.08402278438586615,
+        "tyre_age": 0.12919499508621446,
+        "stops_made": -0.5780814792343308,
+        "fraction_left": -0.6208375306640705,
+        "is_sc": 0.9830905990585076
+      }
+    }
+  },
+  "test_scores": {
+    "a_always_pit": {
+      "label": "(a) always pit",
+      "log_loss": {
+        "mean": 0.6392889638728178,
+        "ci95_low": 0.5927593356412675,
+        "ci95_high": 0.6926838511993877
+      },
+      "brier": {
+        "mean": 0.22349579616820855,
+        "ci95_low": 0.20077325008707675,
+        "ci95_high": 0.24957096233410003
+      },
+      "accuracy": {
+        "mean": 0.3333333333333333,
+        "ci95_low": 0.246592483510578,
+        "ci95_high": 0.432872445914432
+      }
+    },
+    "b_no_stop_yet": {
+      "label": "(b) pit if no stop made yet",
+      "log_loss": {
+        "mean": 0.6364396331853629,
+        "ci95_low": 0.5880042025619313,
+        "ci95_high": 0.695027010746611
+      },
+      "brier": {
+        "mean": 0.22281395724144828,
+        "ci95_low": 0.2003660043027179,
+        "ci95_high": 0.24974559568984822
+      },
+      "accuracy": {
+        "mean": 0.5583756345177665,
+        "ci95_low": 0.4342664584959667,
+        "ci95_high": 0.671072720724946
+      }
+    },
+    "c_set_age": {
+      "label": "(c) pit if set age >= k",
+      "log_loss": {
+        "mean": 0.5710679465674532,
+        "ci95_low": 0.5092289142539193,
+        "ci95_high": 0.6265979183351833
+      },
+      "brier": {
+        "mean": 0.1999193445941015,
+        "ci95_low": 0.17374055168800812,
+        "ci95_high": 0.22261702721700286
+      },
+      "accuracy": {
+        "mean": 0.6057529610829103,
+        "ci95_low": 0.5180283957845433,
+        "ci95_high": 0.70795555125582
+      }
+    },
+    "d_logistic_state": {
+      "label": "(d) logistic: set age, stops, race left, SC/VSC",
+      "log_loss": {
+        "mean": 0.4815086967279263,
+        "ci95_low": 0.397724145190868,
+        "ci95_high": 0.5592399066217979
+      },
+      "brier": {
+        "mean": 0.15409689411460856,
+        "ci95_low": 0.12239890997338691,
+        "ci95_high": 0.18516634154615627
+      },
+      "accuracy": {
+        "mean": 0.7800338409475466,
+        "ci95_low": 0.7179997744893796,
+        "ci95_high": 0.8415154691569786
+      }
+    },
+    "e_simulator_decision": {
+      "label": "(e) simulator: pit if gain > 0",
+      "log_loss": {
+        "mean": 0.5373149656199298,
+        "ci95_low": 0.44379967774835516,
+        "ci95_high": 0.6253379183230615
+      },
+      "brier": {
+        "mean": 0.1801663048916708,
+        "ci95_low": 0.14182601802416073,
+        "ci95_high": 0.21518211893247777
+      },
+      "accuracy": {
+        "mean": 0.7225042301184433,
+        "ci95_low": 0.6480767167381974,
+        "ci95_high": 0.8043149291916917
+      }
+    },
+    "f_logistic_gain": {
+      "label": "(f) logistic on simulator gain",
+      "log_loss": {
+        "mean": 0.53309094280779,
+        "ci95_low": 0.42376118067038204,
+        "ci95_high": 0.648897235804366
+      },
+      "brier": {
+        "mean": 0.17257005405436518,
+        "ci95_low": 0.13023277283044188,
+        "ci95_high": 0.21693154104938617
+      },
+      "accuracy": {
+        "mean": 0.7681895093062606,
+        "ci95_low": 0.6949008634473937,
+        "ci95_high": 0.84496624156039
+      }
+    },
+    "g_logistic_gain_state": {
+      "label": "(g) logistic on gain + (d) features",
+      "log_loss": {
+        "mean": 0.4636234879148616,
+        "ci95_low": 0.3742695110764537,
+        "ci95_high": 0.5550400930461996
+      },
+      "brier": {
+        "mean": 0.14822398500796397,
+        "ci95_low": 0.11362706754073572,
+        "ci95_high": 0.1857413860383847
+      },
+      "accuracy": {
+        "mean": 0.7783417935702199,
+        "ci95_low": 0.711167580888783,
+        "ci95_high": 0.8441362742956977
+      }
+    }
+  },
+  "best_baseline_by_test_log_loss": "d_logistic_state",
+  "paired_minus_best_baseline": {
+    "a_always_pit": {
+      "log_loss": {
+        "mean": 0.15778026714489138,
+        "ci95_low": 0.06383577018006721,
+        "ci95_high": 0.26813779296140644
+      },
+      "brier": {
+        "mean": 0.06939890205360005,
+        "ci95_low": 0.03153404374080869,
+        "ci95_high": 0.11510715248764027
+      },
+      "accuracy": {
+        "mean": -0.4467005076142132,
+        "ci95_low": -0.5609863072314935,
+        "ci95_high": -0.3281545813106796
+      }
+    },
+    "b_no_stop_yet": {
+      "log_loss": {
+        "mean": 0.15493093645743664,
+        "ci95_low": 0.06977166424292103,
+        "ci95_high": 0.25129987339960824
+      },
+      "brier": {
+        "mean": 0.06871706312683978,
+        "ci95_low": 0.03536896782784557,
+        "ci95_high": 0.10719397391759979
+      },
+      "accuracy": {
+        "mean": -0.22165820642978004,
+        "ci95_low": -0.35705871085145097,
+        "ci95_high": -0.10756630238062095
+      }
+    },
+    "c_set_age": {
+      "log_loss": {
+        "mean": 0.0895592498395268,
+        "ci95_low": 0.014532613629281491,
+        "ci95_high": 0.16504748691684248
+      },
+      "brier": {
+        "mean": 0.04582245047949298,
+        "ci95_low": 0.013459597925416237,
+        "ci95_high": 0.07842876760717436
+      },
+      "accuracy": {
+        "mean": -0.17428087986463622,
+        "ci95_low": -0.27671357486496345,
+        "ci95_high": -0.0699597514379343
+      }
+    },
+    "e_simulator_decision": {
+      "log_loss": {
+        "mean": 0.055806268892003526,
+        "ci95_low": -0.03010105539808923,
+        "ci95_high": 0.13146372103328288
+      },
+      "brier": {
+        "mean": 0.026069410777062256,
+        "ci95_low": -0.006401774427763115,
+        "ci95_high": 0.05275904833914257
+      },
+      "accuracy": {
+        "mean": -0.05752961082910321,
+        "ci95_low": -0.12425908858439703,
+        "ci95_high": 0.016506645445337826
+      }
+    },
+    "f_logistic_gain": {
+      "log_loss": {
+        "mean": 0.05158224607986366,
+        "ci95_low": -0.04529259867576034,
+        "ci95_high": 0.14771144451400542
+      },
+      "brier": {
+        "mean": 0.018473159939756626,
+        "ci95_low": -0.014873427383504275,
+        "ci95_high": 0.047731929364937184
+      },
+      "accuracy": {
+        "mean": -0.011844331641285956,
+        "ci95_low": -0.051924826689774696,
+        "ci95_high": 0.036640744847595524
+      }
+    },
+    "g_logistic_gain_state": {
+      "log_loss": {
+        "mean": -0.017885208813064688,
+        "ci95_low": -0.056874235152059444,
+        "ci95_high": 0.02477842644624323
+      },
+      "brier": {
+        "mean": -0.00587290910664457,
+        "ci95_low": -0.018344766518595235,
+        "ci95_high": 0.008290947482840759
+      },
+      "accuracy": {
+        "mean": -0.001692047377326565,
+        "ci95_low": -0.03215018660951845,
+        "ci95_high": 0.02531645569620253
+      }
+    }
+  },
+  "paired_g_minus_d": {
+    "log_loss": {
+      "mean": -0.017885208813064688,
+      "ci95_low": -0.056874235152059444,
+      "ci95_high": 0.02477842644624323
+    },
+    "brier": {
+      "mean": -0.00587290910664457,
+      "ci95_low": -0.018344766518595235,
+      "ci95_high": 0.008290947482840759
+    },
+    "accuracy": {
+      "mean": -0.001692047377326565,
+      "ci95_low": -0.03215018660951845,
+      "ci95_high": 0.02531645569620253
+    }
+  },
+  "verdicts": {
+    "adds_information": "That the simulator adds information is not established: the paired 95% interval of (g) minus (d) test log loss is not entirely below zero.",
+    "better_than_simple_rules": "That the simulator is better than simple rules is not established: the paired 95% interval of (f) minus the best of (a)-(d), (d) logistic: set age, stops, race left, SC/VSC, test log loss is not entirely below zero.",
+    "adds_information_established": false,
+    "better_than_simple_rules_established": false
+  }
+}
