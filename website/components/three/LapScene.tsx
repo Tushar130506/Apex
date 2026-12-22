@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Track } from "@/lib/data";
 import { lapTimeline, normaliseOutline, positionAt } from "@/lib/trackMotion";
 import { wearAt } from "@/lib/wear";
-import { lapsBehind, paceShade } from "@/lib/field";
+import { lapsBehind, teamToken } from "@/lib/field";
 import { disposeTree } from "./car";
 import { canUseWebGL, useReducedMotion } from "./useReducedMotion";
 
@@ -102,14 +102,16 @@ export default function LapScene({ track, lapSeconds = 9, onLap, selected = null
       trail.frustumCulled = false;
       scene.add(trail);
 
-      // one dot per team, shaded fastest (sodium) to slowest (steel)
+      // one dot per team, in the team's colour token from globals.css
       const teams = track.field.teams;
+      const css = getComputedStyle(document.documentElement);
+      const colourOf = (team: string) => css.getPropertyValue(teamToken(team)).trim() || css.getPropertyValue("--haze").trim();
       const dotGeo = new T.SphereGeometry(0.17, 20, 14);
       const ringGeo = new T.TorusGeometry(0.34, 0.035, 8, 32);
       const ringMat = new T.MeshBasicMaterial({ color: 0xe8eef1 });
       const dots = teams.map((_, i) => {
-        const c = new T.Color(0xf0b43c).lerp(new T.Color(0x4a7aa6), paceShade(i, teams.length));
-        const m = new T.Mesh(dotGeo, new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.35, roughness: 0.4 }));
+        const c = new T.Color(colourOf(teams[i].team));
+        const m = new T.Mesh(dotGeo, new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.25, roughness: 0.4 }));
         const ring = new T.Mesh(ringGeo, ringMat);
         ring.rotation.x = Math.PI / 2;
         ring.visible = false;

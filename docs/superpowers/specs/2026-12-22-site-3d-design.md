@@ -19,7 +19,7 @@ real track outlines with APEX's measured tyre wear.
   sources credited (f1-circuits, MIT).
 - Team replay (user request, 2026-12-22): one dot per team, spaced by each team's
   measured race pace (`pace_gap_pct`) in the latest race at that circuit from
-  `runs/race_pace/teams.csv`; dots shaded by pace order, not team colours; no pit
+  `runs/race_pace/teams.csv`; dots in approximate team colours (CSS tokens --team-*), user's choice; no pit
   stops, traffic or safety cars, said on the page.
 - Numbers and outlines come from `website/data/tracks.json`, exported by
   `scripts/export_site_data.py` from `data/reference/f1-circuits.geojson`,

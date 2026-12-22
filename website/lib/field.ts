@@ -9,7 +9,7 @@ export function lapsBehind(teams: FieldTeam[], laps: number): number[] {
   return teams.map((t) => (laps * (t.gap_pct - best)) / 100);
 }
 
-/** Colour mix for a team by pace order: 0 for the fastest, 1 for the slowest. */
-export function paceShade(index: number, count: number): number {
-  return count > 1 ? index / (count - 1) : 0;
+/** The CSS custom property holding a team's colour, e.g. "--team-red-bull-racing". */
+export function teamToken(team: string): string {
+  return `--team-${team.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 }

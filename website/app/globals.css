@@ -15,6 +15,19 @@
   --sodium: #f0b43c;
   --steel: #4a7aa6;
   --verdict-yes: #6fd3b8;
+
+  /* Team colours for the replay dots (approximate public team colours). */
+  --team-alpine: #0093cc;
+  --team-aston-martin: #229971;
+  --team-audi: #bb0a30;
+  --team-cadillac: #f2f2f2;
+  --team-ferrari: #e8002d;
+  --team-haas-f1-team: #b6babd;
+  --team-mclaren: #ff8000;
+  --team-mercedes: #27f4d2;
+  --team-racing-bulls: #6692ff;
+  --team-red-bull-racing: #3671c6;
+  --team-williams: #64c4ff;
 }
 
 @theme inline {

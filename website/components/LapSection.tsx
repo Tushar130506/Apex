@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import Section from "./Section";
 import { TRACK_IDS, tracks, type TrackId } from "@/lib/data";
-import { paceShade } from "@/lib/field";
+import { teamToken } from "@/lib/field";
 import { wearAt, wearPath } from "@/lib/wear";
 import { TrackOutline } from "./three/LapScene";
 
@@ -23,9 +23,9 @@ const SHORT: Record<TrackId, string> = {
 
 const AXES = { x0: 34, x1: 300, y0: 132, y1: 10, maxSeconds: 3.5, laps: 30 };
 
-/** Fastest team sodium, slowest steel: the same mix the 3D dots use. */
-function shade(i: number, n: number) {
-  return `color-mix(in oklab, var(--sodium), var(--steel) ${Math.round(paceShade(i, n) * 100)}%)`;
+/** The team's colour token, grey if a team is missing from globals.css. */
+function teamColour(team: string) {
+  return `var(${teamToken(team)}, var(--haze))`;
 }
 
 export default function LapSection() {
@@ -131,7 +131,7 @@ export default function LapSection() {
                     onClick={() => setPicked(picked === i ? null : i)}
                     className="flex w-full items-center gap-2.5 rounded px-2 py-1.5 text-left text-sm text-chalk transition-[color,background-color,transform] hover:bg-asphalt-raised active:translate-y-px focus-visible:outline-2 focus-visible:outline-sodium aria-pressed:bg-asphalt-raised"
                   >
-                    <span aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ background: shade(i, teams.length) }} />
+                    <span aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ background: teamColour(t.team) }} />
                     <span className="min-w-0 flex-1 truncate">{t.team}</span>
                     <span className="tabular-nums text-haze">
                       {t.gap_pct <= 0 ? "" : "+"}{t.gap_pct.toFixed(2)}%
@@ -147,7 +147,7 @@ export default function LapSection() {
         </div>
       </div>
       <p className="mt-8 max-w-3xl text-sm text-haze">
-        Track outlines: f1-circuits by Tomislav Bacinger (MIT). Dots are coloured by pace order, not team colours.
+        Track outlines: f1-circuits by Tomislav Bacinger (MIT). Dots use approximate team colours; teams with similar colours are told apart by picking them in the list.
       </p>
     </Section>
   );

@@ -66,7 +66,9 @@ describe("track motion", () => {
   });
 });
 
-import { lapsBehind, paceShade } from "./field";
+import { lapsBehind, teamToken } from "./field";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
 describe("field replay", () => {
   const teams = tracks.losail.field.teams;
@@ -78,8 +80,11 @@ describe("field replay", () => {
     expect(after[i]).toBeCloseTo((50 * (teams[i].gap_pct - teams[0].gap_pct)) / 100, 9);
     for (let k = 1; k < after.length; k++) expect(after[k]).toBeGreaterThanOrEqual(after[k - 1]);
   });
-  it("shades fastest to slowest", () => {
-    expect(paceShade(0, 11)).toBe(0);
-    expect(paceShade(10, 11)).toBe(1);
+  it("has a colour token for every team in the data", () => {
+    const css = readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
+    expect(teamToken("Red Bull Racing")).toBe("--team-red-bull-racing");
+    for (const t of Object.values(tracks)) for (const team of t.field.teams) {
+      expect(css, team.team).toMatch(new RegExp(`${teamToken(team.team)}:\\s*#[0-9a-f]{6};`));
+    }
   });
 });
