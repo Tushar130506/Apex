@@ -9,7 +9,7 @@ describe("HeadlineResults", () => {
       [/winner log loss/i, ["1.124", "1.484"]],
       [/winner accuracy/i, ["62.0%", "56.2%", "+5.8 pts"]],
       [/top three/i, ["92.0%"]],
-      [/championship favourite/i, ["82.9%"]],
+      [/championship favourite/i, ["82.8%"]],
     ];
     for (const [name, figures] of cards) {
       const card = screen.getByRole("article", { name });
@@ -17,10 +17,10 @@ describe("HeadlineResults", () => {
     }
   });
 
-  it("says three seasons is a small sample", () => {
+  it("says four seasons is a small sample", () => {
     render(<HeadlineResults />);
     expect(
-      screen.getByText(/3 seasons is a small sample, and one had a dominant champion/),
+      screen.getByText(/4 seasons is a small sample, and one had a dominant champion/),
     ).toBeTruthy();
   });
 

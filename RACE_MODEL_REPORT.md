@@ -242,18 +242,22 @@ kept in `runs/race_order_walk_forward_temperature/`
 ### Championship checkpoints
 
 `python scripts/walk_forward_championship.py` forecasts the title before every
-race of 2023-2026 (89 checkpoints) using only earlier races; rounds on the
-calendar that the feature table does not reach yet (2026 rounds 20-23) are
-simulated too. Only finished seasons are scored: 2023-2025, 70 checkpoints.
+race of 2023-2026 (93 checkpoints) using only earlier races, and scores every
+checkpoint now that all four seasons are finished.
 The champion they are scored against counts Grand Prix and sprint points,
 with level points split by countback (most wins, then most second places);
 it is the official champion in every season (Verstappen 2023-2024, Norris
-2025, 423 to Verstappen's 421).
+2025, 423 to Verstappen's 421; Antonelli 2026).
 The eventual champion was the favourite at 83% of them, with a mean
-probability of 80% (74% with 19+ races left, 88% with six or fewer). Three
-seasons is a small sample, and 2023 had a dominant champion. (An earlier
-version also scored 2026 against the points leader after round 19, as if
-the season had ended there: 82% and 79% over 89 checkpoints.)
+probability of 79% (63% with 19+ races left, 91% with six or fewer). By
+season: 100% and 97% in 2023, 100% and 98% in 2024, 50% and 46% in 2025,
+83% and 77% in 2026 (Antonelli was favourite from round 5 on). Four seasons
+is a small sample, and 2023 had a dominant champion. The title simulation
+does not model sprint points: a checkpoint's current points leave out the
+sprints already held and no future sprint is simulated, although the
+clinched/eliminated bound allows a sprint at every remaining round.
+(Before 2026 ended, only 2023-2025 were scored: 70 checkpoints, favourite
+at 83%, mean probability 80%.)
 
 ## Over- and underfitting
 

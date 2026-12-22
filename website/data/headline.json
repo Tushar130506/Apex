@@ -24,12 +24,13 @@
   },
   "winner_in_top_three": 0.91971,
   "championship": {
-    "checkpoints": 70,
+    "checkpoints": 93,
     "seasons": [
       2023,
       2024,
-      2025
+      2025,
+      2026
     ],
-    "champion_was_favourite": 0.82857
+    "champion_was_favourite": 0.82796
   }
 }

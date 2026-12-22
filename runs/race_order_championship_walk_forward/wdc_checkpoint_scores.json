@@ -1,33 +1,34 @@
 {
-  "checkpoints": 70,
+  "checkpoints": 93,
   "seasons": [
     2023,
     2024,
-    2025
+    2025,
+    2026
   ],
-  "champion_was_favourite": 0.8285714285714286,
-  "mean_champion_probability": 0.8011428571428573,
-  "champion_log_loss": 0.3177359618499721,
+  "champion_was_favourite": 0.8279569892473119,
+  "mean_champion_probability": 0.7945591397849463,
+  "champion_log_loss": 0.38950966186429226,
   "by_phase": {
     "1-6 left": {
-      "checkpoints": 18,
-      "champion_was_favourite": 0.8888888888888888,
-      "mean_champion_probability": 0.8829722222222222
+      "checkpoints": 24,
+      "champion_was_favourite": 0.9166666666666666,
+      "mean_champion_probability": 0.9122291666666668
     },
     "7-12 left": {
-      "checkpoints": 18,
-      "champion_was_favourite": 0.7777777777777778,
-      "mean_champion_probability": 0.8020555555555555
+      "checkpoints": 24,
+      "champion_was_favourite": 0.8333333333333334,
+      "mean_champion_probability": 0.8411249999999999
     },
     "13-18 left": {
-      "checkpoints": 18,
-      "champion_was_favourite": 0.7777777777777778,
-      "mean_champion_probability": 0.7730555555555555
+      "checkpoints": 24,
+      "champion_was_favourite": 0.8333333333333334,
+      "mean_champion_probability": 0.7786041666666668
     },
     "19+ left": {
-      "checkpoints": 16,
-      "champion_was_favourite": 0.875,
-      "mean_champion_probability": 0.73965625
+      "checkpoints": 21,
+      "champion_was_favourite": 0.7142857142857143,
+      "mean_champion_probability": 0.6250952380952381
     }
   }
 }

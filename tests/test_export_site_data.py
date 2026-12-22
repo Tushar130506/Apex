@@ -26,8 +26,8 @@ def test_headline_matches_readme(tmp_path):
     assert d["established"] is True
     assert round(h["winner_accuracy"]["model"] * 100, 1) == 62.0
     assert round(h["winner_in_top_three"] * 100, 1) == 92.0
-    assert h["championship"]["checkpoints"] == 70
-    assert h["championship"]["seasons"] == [2023, 2024, 2025]
+    assert h["championship"]["checkpoints"] == 93
+    assert h["championship"]["seasons"] == [2023, 2024, 2025, 2026]
 
 
 def test_pole_sitter_difference_is_model_minus_pole(tmp_path):
