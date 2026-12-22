@@ -144,3 +144,33 @@ def test_summary_reports_first_stop_error_against_last_year_paired():
     assert block["simulator_untuned"]["mean"] == pytest.approx(0.0)
     assert block["simulator_untuned"]["drivers"] == 4 and block["simulator_untuned"]["races"] == 2
     assert block["simulator_tuned"]["ci95_low"] <= block["simulator_tuned"]["mean"] <= block["simulator_tuned"]["ci95_high"]
+
+
+def test_race_setup_uses_earlier_races_only():
+    from pathlib import Path
+    from apex.features.form_features import race_order
+    from apex.strategy.validation import race_setup
+
+    root = Path(__file__).resolve().parents[1]
+    measured = pd.read_csv(root / "runs/race_pace/races.csv")
+    measured["_order"] = race_order(measured["race_id"])
+    target = measured[measured["race_id"].eq("2025_1")].iloc[0]
+    asked = []
+
+    def pits_of(race_id):
+        asked.append(race_id)
+        return pd.DataFrame({"pit_lane_s": [30.0, 32.0, 34.0, 90.0]})
+
+    pace, pit_loss, same = race_setup(measured, None, target["_order"], target["circuit"], pits_of)
+    assert pit_loss == 32.0   # the red-flag wait is left out
+    assert asked == same["race_id"].tolist() and asked and all(measured.set_index("race_id").loc[asked, "_order"] < target["_order"])
+    assert (same["circuit"] == target["circuit"]).all()
+    # Changing later races changes nothing.
+    later = measured["_order"].ge(target["_order"])
+    shifted = measured.copy()
+    shifted.loc[later, "deg_s_per_lap"] += 1.0
+    pace2, _, _ = race_setup(shifted, None, target["_order"], target["circuit"], pits_of)
+    assert pace2.deg == pace.deg and pace2.fit_provenance == pace.fit_provenance
+    # No earlier race at the circuit and no pit stops: the default pit loss.
+    _, default_loss, _ = race_setup(measured, None, target["_order"], "nowhere", lambda race_id: None)
+    assert default_loss == 22.0

@@ -35,11 +35,8 @@ import pandas as pd
 
 sys.path.insert(0, "src")
 from apex.features.form_features import race_order
-from apex.features.compound_pace import compound_table
-from apex.features.race_pace import circuit_table
 from apex.ingestion.jolpica import race_laps, races
 from apex.ingestion.openf1 import race_sessions, stints
-from apex.strategy.pace_model import ParametricPace
 from apex.strategy.race_simulator import Assumptions
 from apex.strategy.regulations import max_stint_laps
 from apex.strategy.choice_model import STOP_COUNTS
@@ -47,7 +44,7 @@ from apex.strategy.validation import (
     actual_plans,
     best_plan,
     match_sessions,
-    pit_loss_estimate,
+    race_setup,
     red_flag_race,
 )
 
@@ -168,28 +165,7 @@ def main() -> None:
             skipped[race_id] = "no usable driver plans"
             continue
 
-        earlier = measured[measured["_order"].lt(target["_order"])]
-        table = circuit_table(earlier).set_index("circuit")
-        if circuit in table.index:
-            row = table.loc[circuit]
-            pace = ParametricPace.from_race_pace(
-                float(row["progress_s_per_lap"]), float(row["deg_s_per_lap"]), float(row["deg_quad_s_per_lap2"]),
-                provenance=f"race_pace:{circuit}:{int(row['races'])}races_before",
-            )
-        else:
-            pace = ParametricPace()
-        if compounds is not None:
-            earlier_compounds = compounds[compounds["_order"].lt(target["_order"])]
-            if not earlier_compounds.empty:
-                found = compound_table(earlier_compounds, circuit)
-                pace = pace.with_compounds(
-                    {"SOFT": found["offset_SOFT"], "HARD": found["offset_HARD"]},
-                    {"SOFT": found["deg_diff_SOFT"], "HARD": found["deg_diff_HARD"]},
-                    provenance=f"{pace.fit_provenance}+compounds:{found['races']}races_before",
-                )
-        same_circuit = earlier[earlier["circuit"].eq(circuit)].sort_values("_order")
-        pit_frames = [frame for frame in (pits_of(rid) for rid in same_circuit["race_id"]) if frame is not None]
-        pit_loss = pit_loss_estimate(pd.concat(pit_frames)) if pit_frames else pit_loss_estimate(data["pits"].iloc[:0])
+        pace, pit_loss, same_circuit = race_setup(measured, compounds, target["_order"], circuit, pits_of)
         assumptions = Assumptions(pit_loss_mean=pit_loss, max_stint_laps=max_stint_laps(race_id))
 
         # Baseline: what lead-lap finishers did at this circuit last time.

@@ -152,6 +152,52 @@ def pit_loss_estimate(pit_stops: pd.DataFrame) -> float:
     return float(times.median()) if not times.empty else DEFAULT_PIT_LOSS_S
 
 
+def race_setup(
+    measured: pd.DataFrame,
+    compounds: pd.DataFrame | None,
+    target_order: int,
+    circuit: str,
+    pits_of,
+) -> tuple[ParametricPace, float, pd.DataFrame]:
+    """Pace model and pit loss for one race, from earlier races only.
+
+    ``measured`` is ``runs/race_pace/races.csv`` and ``compounds``
+    ``runs/compound_pace/races.csv`` (or None for the generic compounds), both
+    with an ``_order`` column (:func:`apex.features.form_features.race_order`).
+    The circuit's wear and race progress come from rows before the target,
+    the compound offsets from all earlier races, and the pit loss is the median
+    pit-lane time at the circuit in earlier races (``pits_of(race_id)`` gives a
+    race's pit stops, or None). Returns the pace model, the pit loss and the
+    earlier races at the circuit, oldest first.
+    """
+    from apex.features.compound_pace import compound_table
+    from apex.features.race_pace import circuit_table
+
+    earlier = measured[measured["_order"].lt(target_order)]
+    table = circuit_table(earlier).set_index("circuit")
+    if circuit in table.index:
+        row = table.loc[circuit]
+        pace = ParametricPace.from_race_pace(
+            float(row["progress_s_per_lap"]), float(row["deg_s_per_lap"]), float(row["deg_quad_s_per_lap2"]),
+            provenance=f"race_pace:{circuit}:{int(row['races'])}races_before",
+        )
+    else:
+        pace = ParametricPace()
+    if compounds is not None:
+        earlier_compounds = compounds[compounds["_order"].lt(target_order)]
+        if not earlier_compounds.empty:
+            found = compound_table(earlier_compounds, circuit)
+            pace = pace.with_compounds(
+                {"SOFT": found["offset_SOFT"], "HARD": found["offset_HARD"]},
+                {"SOFT": found["deg_diff_SOFT"], "HARD": found["deg_diff_HARD"]},
+                provenance=f"{pace.fit_provenance}+compounds:{found['races']}races_before",
+            )
+    same_circuit = earlier[earlier["circuit"].eq(circuit)].sort_values("_order")
+    pit_frames = [frame for frame in (pits_of(rid) for rid in same_circuit["race_id"]) if frame is not None]
+    pit_loss = pit_loss_estimate(pd.concat(pit_frames) if pit_frames else pd.DataFrame({"pit_lane_s": []}))
+    return pace, pit_loss, same_circuit
+
+
 def best_plan(
     pace: ParametricPace,
     total_laps: int,
@@ -216,6 +262,7 @@ __all__ = [
     "best_plan",
     "match_sessions",
     "pit_loss_estimate",
+    "race_setup",
     "red_flag_race",
     "three_stop_candidates",
 ]
