@@ -12,7 +12,7 @@ import re
 import pandas as pd
 
 from apex.features.form_features import race_order
-from apex.models.forecast import add_upcoming_race, append_results, predict_race
+from apex.models.forecast import add_upcoming_race, append_missing_results, predict_race
 from apex.models.race_order import later_calibration_record
 
 PIT_LANE = 0
@@ -112,7 +112,7 @@ def forecast_and_save(
 ) -> tuple[pd.DataFrame, dict]:
     """Forecast one unrun race and write ``race_forecast.{parquet,csv}`` and ``summary.json``."""
     for path in extra_results:
-        table = append_results(table, pd.read_csv(path))
+        table = append_missing_results(table, pd.read_csv(path))
     table = add_upcoming_race(table, race_id, track, entries)
     forecast = predict_race(table, race_id, calibration_races=calibration_races, seed=seed)
     forecast["team"] = forecast["team_canonical"]

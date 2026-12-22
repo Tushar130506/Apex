@@ -18,7 +18,9 @@ def test_committed_results_load():
     season = reporting.season_forecast()
     assert season is not None and season.season == 2026 and not season.drivers.empty
     accuracy = reporting.model_accuracy()
-    assert accuracy is not None and accuracy.overall["races"] == 133
+    table = pd.read_parquet(ROOT / "runs" / "walk_forward_championship" / "input_features.parquet")
+    scored = table.loc[table["season"].ge(2021), "race_id"].nunique()   # grows with every appended round
+    assert accuracy is not None and accuracy.overall["races"] == scored >= 137
     low, high = accuracy.versus_pole_interval_points
     assert low < accuracy.versus_pole_accuracy_points < high
     assert not reporting.feature_tests().empty
