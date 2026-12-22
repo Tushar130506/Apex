@@ -29,6 +29,8 @@ INPUTS = {
     "fit": "fit_diagnostics/summary.json",
     "race_pace": "race_pace/circuits.csv",
     "layouts": "track_layout/layouts.csv",
+    "pace_races": "race_pace/races.csv",
+    "pace_teams": "race_pace/teams.csv",
 }
 
 REFERENCE = Path(__file__).resolve().parents[1] / "data" / "reference"
@@ -211,7 +213,24 @@ def _outline(coordinates: list) -> list[list[float]]:
     return out
 
 
-def _tracks(geojson: dict, pace: pd.DataFrame, layouts: pd.DataFrame) -> dict:
+def _field(circuit: str, races: pd.DataFrame, teams: pd.DataFrame) -> dict:
+    """Each team's measured race pace in the latest race at ``circuit``, fastest first."""
+    at = races[races["circuit"] == circuit].sort_values(["season", "race_id"])
+    if at.empty:
+        raise KeyError(f"no race-pace race for {circuit}")
+    last = at.iloc[-1]
+    rows = teams[teams["race_id"] == last["race_id"]].sort_values("pace_gap_pct")
+    return {
+        "race_id": last["race_id"],
+        "season": int(last["season"]),
+        "teams": [
+            {"team": r.team, "gap_pct": float(r.pace_gap_pct), "deg_rel": float(r.deg_rel_s_per_lap)}
+            for r in rows.itertuples()
+        ],
+    }
+
+
+def _tracks(geojson: dict, pace: pd.DataFrame, layouts: pd.DataFrame, races: pd.DataFrame, teams: pd.DataFrame) -> dict:
     features = {f["properties"]["id"]: f for f in geojson["features"]}
     pace, layouts = pace.set_index("circuit"), layouts.set_index("circuit")
     tracks = {}
@@ -232,6 +251,7 @@ def _tracks(geojson: dict, pace: pd.DataFrame, layouts: pd.DataFrame) -> dict:
             "deg20": float(p["deg_at_20_laps_s"]),
             "deg20_range": p["deg_at_20_laps_range"],
             "outline": _outline(features[feature_id]["geometry"]["coordinates"]),
+            "field": _field(circuit, races, teams),
         }
     return tracks
 
@@ -263,6 +283,8 @@ def export_site_data(runs: Path, out: Path, reference: Path = REFERENCE) -> dict
             load("outlines"),
             _read_table(paths["race_pace"], ("circuit", "track", "deg_at_20_laps_range")),
             _read_table(paths["layouts"], ("circuit", "name")),
+            _read_table(paths["pace_races"], ("race_id", "track", "circuit", "mixed_conditions")),
+            _read_table(paths["pace_teams"], ("race_id", "team", "mixed_conditions")),
         ),
     }
     payloads = {stem: _round(payload) for stem, payload in payloads.items()}

@@ -1,4 +1,5 @@
 import { headline } from "@/lib/data";
+import HeroAirflow from "./three/HeroAirflow";
 import { DASHBOARD_URL, GITHUB_URL, REPORT_URL } from "@/lib/links";
 
 /**
@@ -41,9 +42,10 @@ const buttonBase =
 
 export default function Hero() {
   return (
-    <header id="top" className="relative overflow-hidden">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20 md:grid-cols-[1.2fr_1fr]">
-        <div>
+    <header id="top" className="relative overflow-hidden md:min-h-[44rem]">
+      <HeroAirflow fallback={<RacingLine />} />
+      <div className="pointer-events-none relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20 md:grid-cols-[1.2fr_1fr]">
+        <div className="pointer-events-auto">
           <h1 className="font-display text-[clamp(5rem,22vw,11rem)] font-extrabold leading-[0.85] tracking-tight text-chalk">
             APEX
           </h1>
@@ -82,10 +84,10 @@ export default function Hero() {
             ) : null}
           </div>
         </div>
-        <div className="mx-auto w-full max-w-[15rem] sm:max-w-sm md:max-w-none">
-          <RacingLine />
-        </div>
       </div>
+      <p className="relative mx-auto max-w-6xl px-5 pb-6 text-right text-xs text-haze sm:px-8 md:absolute md:inset-x-0 md:bottom-0">
+        Airflow is an illustration of ideal flow around a generic car, not CFD. Drag to turn the car.
+      </p>
     </header>
   );
 }

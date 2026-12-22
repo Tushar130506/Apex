@@ -145,3 +145,14 @@ def test_missing_track_outline_names_the_circuit(tmp_path):
     with pytest.raises(KeyError, match="monza"):
         export_site_data(RUNS, tmp_path / "out", reference=reference)
     assert not (tmp_path / "out").exists()
+
+
+def test_tracks_carry_the_field_from_the_latest_race(tmp_path):
+    tracks = export_site_data(RUNS, tmp_path)["tracks"]
+    field = tracks["losail"]["field"]
+    assert field["race_id"] == "2026_22" and field["season"] == 2026
+    teams = field["teams"]
+    assert len(teams) == 11
+    assert teams[0] == {"team": "Mercedes", "gap_pct": -1.8505, "deg_rel": 0.0543}
+    assert [t["gap_pct"] for t in teams] == sorted(t["gap_pct"] for t in teams)
+    assert tracks["bahrain"]["field"]["race_id"] == "2025_4"

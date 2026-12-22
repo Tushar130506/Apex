@@ -5,6 +5,7 @@ export type SectionId =
   | "calibration"
   | "example"
   | "championship"
+  | "laps"
   | "strategy"
   | "checks"
   | "how"

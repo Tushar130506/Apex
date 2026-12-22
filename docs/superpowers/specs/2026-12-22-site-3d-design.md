@@ -17,6 +17,10 @@ real track outlines with APEX's measured tyre wear.
   for show), lap counter, tyre loss vs new from the race-pace study, 30-lap wear
   chart with the other circuits in grey, lost-by-lap-20 and range across races,
   sources credited (f1-circuits, MIT).
+- Team replay (user request, 2026-12-22): one dot per team, spaced by each team's
+  measured race pace (`pace_gap_pct`) in the latest race at that circuit from
+  `runs/race_pace/teams.csv`; dots shaded by pace order, not team colours; no pit
+  stops, traffic or safety cars, said on the page.
 - Numbers and outlines come from `website/data/tracks.json`, exported by
   `scripts/export_site_data.py` from `data/reference/f1-circuits.geojson`,
   `runs/race_pace/circuits.csv`, `runs/track_layout/layouts.csv`; CI drift check

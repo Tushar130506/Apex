@@ -9,6 +9,7 @@ import ChecksSection from "@/components/ChecksSection";
 import HowItWorks from "@/components/HowItWorks";
 import Limitations from "@/components/Limitations";
 import RaceForecastSection from "@/components/RaceForecastSection";
+import LapSection from "@/components/LapSection";
 
 export default function Home() {
   return (
@@ -20,6 +21,7 @@ export default function Home() {
         <CalibrationSection />
         <RaceForecastSection />
         <ChampionshipSection />
+        <LapSection />
         <StrategySection />
         <ChecksSection />
         <HowItWorks />

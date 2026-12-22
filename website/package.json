@@ -2,7 +2,9 @@
   "name": "website",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,10 +13,12 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@types/three": "^0.188.0",
     "next": "15.5.31",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "recharts": "^3.11.3"
+    "recharts": "^3.11.3",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

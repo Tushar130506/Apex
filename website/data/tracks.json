@@ -970,7 +970,68 @@
         -448.5,
         314.8
       ]
-    ]
+    ],
+    "field": {
+      "race_id": "2026_22",
+      "season": 2026,
+      "teams": [
+        {
+          "team": "Mercedes",
+          "gap_pct": -1.8505,
+          "deg_rel": 0.0543
+        },
+        {
+          "team": "Red Bull Racing",
+          "gap_pct": -1.399,
+          "deg_rel": 0.0
+        },
+        {
+          "team": "McLaren",
+          "gap_pct": -1.3822,
+          "deg_rel": 0.0084
+        },
+        {
+          "team": "Ferrari",
+          "gap_pct": -1.255,
+          "deg_rel": -0.0021
+        },
+        {
+          "team": "Racing Bulls",
+          "gap_pct": -0.0939,
+          "deg_rel": -0.0014
+        },
+        {
+          "team": "Audi",
+          "gap_pct": 0.0,
+          "deg_rel": -0.0122
+        },
+        {
+          "team": "Alpine",
+          "gap_pct": 0.1665,
+          "deg_rel": -0.0205
+        },
+        {
+          "team": "Haas F1 Team",
+          "gap_pct": 0.4791,
+          "deg_rel": 0.0133
+        },
+        {
+          "team": "Williams",
+          "gap_pct": 0.9563,
+          "deg_rel": -0.0086
+        },
+        {
+          "team": "Aston Martin",
+          "gap_pct": 1.675,
+          "deg_rel": 0.0561
+        },
+        {
+          "team": "Cadillac",
+          "gap_pct": 2.6045,
+          "deg_rel": 0.0938
+        }
+      ]
+    }
   },
   "bahrain": {
     "name": "Bahrain International Circuit",
@@ -1943,7 +2004,63 @@
         -359.7,
         72.8
       ]
-    ]
+    ],
+    "field": {
+      "race_id": "2025_4",
+      "season": 2025,
+      "teams": [
+        {
+          "team": "McLaren",
+          "gap_pct": -0.9901,
+          "deg_rel": -0.0345
+        },
+        {
+          "team": "Ferrari",
+          "gap_pct": -0.4406,
+          "deg_rel": 0.013
+        },
+        {
+          "team": "Mercedes",
+          "gap_pct": -0.2214,
+          "deg_rel": 0.0199
+        },
+        {
+          "team": "Alpine",
+          "gap_pct": -0.1476,
+          "deg_rel": 0.0106
+        },
+        {
+          "team": "Red Bull Racing",
+          "gap_pct": -0.1264,
+          "deg_rel": -0.0049
+        },
+        {
+          "team": "Haas F1 Team",
+          "gap_pct": 0.1264,
+          "deg_rel": 0.0049
+        },
+        {
+          "team": "Racing Bulls",
+          "gap_pct": 0.3933,
+          "deg_rel": -0.0253
+        },
+        {
+          "team": "Williams",
+          "gap_pct": 0.4785,
+          "deg_rel": 0.0378
+        },
+        {
+          "team": "Audi",
+          "gap_pct": 0.6418,
+          "deg_rel": -0.0248
+        },
+        {
+          "team": "Aston Martin",
+          "gap_pct": 0.8074,
+          "deg_rel": -0.0106
+        }
+      ]
+    }
   },
   "suzuka": {
     "name": "Suzuka International Racing Course",
@@ -2916,7 +3033,68 @@
         666.4,
         118.2
       ]
-    ]
+    ],
+    "field": {
+      "race_id": "2026_3",
+      "season": 2026,
+      "teams": [
+        {
+          "team": "Mercedes",
+          "gap_pct": -1.6998,
+          "deg_rel": 0.0028
+        },
+        {
+          "team": "McLaren",
+          "gap_pct": -1.4702,
+          "deg_rel": -0.0007
+        },
+        {
+          "team": "Ferrari",
+          "gap_pct": -1.374,
+          "deg_rel": 0.002
+        },
+        {
+          "team": "Red Bull Racing",
+          "gap_pct": -0.3249,
+          "deg_rel": -0.012
+        },
+        {
+          "team": "Alpine",
+          "gap_pct": -0.2918,
+          "deg_rel": 0.0014
+        },
+        {
+          "team": "Haas F1 Team",
+          "gap_pct": 0.0,
+          "deg_rel": 0.0085
+        },
+        {
+          "team": "Racing Bulls",
+          "gap_pct": 0.0504,
+          "deg_rel": -0.0023
+        },
+        {
+          "team": "Audi",
+          "gap_pct": 0.1711,
+          "deg_rel": -0.0282
+        },
+        {
+          "team": "Williams",
+          "gap_pct": 0.5929,
+          "deg_rel": -0.0223
+        },
+        {
+          "team": "Cadillac",
+          "gap_pct": 1.8354,
+          "deg_rel": 0.0
+        },
+        {
+          "team": "Aston Martin",
+          "gap_pct": 2.1514,
+          "deg_rel": 0.0096
+        }
+      ]
+    }
   },
   "monza": {
     "name": "Autodromo Nazionale Monza",
@@ -3889,7 +4067,68 @@
         -417.3,
         511.3
       ]
-    ]
+    ],
+    "field": {
+      "race_id": "2026_13",
+      "season": 2026,
+      "teams": [
+        {
+          "team": "Mercedes",
+          "gap_pct": -1.1367,
+          "deg_rel": -0.0064
+        },
+        {
+          "team": "Ferrari",
+          "gap_pct": -0.642,
+          "deg_rel": 0.0093
+        },
+        {
+          "team": "McLaren",
+          "gap_pct": -0.6187,
+          "deg_rel": -0.0034
+        },
+        {
+          "team": "Red Bull Racing",
+          "gap_pct": -0.4971,
+          "deg_rel": 0.0026
+        },
+        {
+          "team": "Racing Bulls",
+          "gap_pct": -0.0325,
+          "deg_rel": 0.0099
+        },
+        {
+          "team": "Alpine",
+          "gap_pct": 0.0,
+          "deg_rel": -0.0168
+        },
+        {
+          "team": "Audi",
+          "gap_pct": 0.429,
+          "deg_rel": -0.0055
+        },
+        {
+          "team": "Haas F1 Team",
+          "gap_pct": 0.6394,
+          "deg_rel": 0.0219
+        },
+        {
+          "team": "Williams",
+          "gap_pct": 0.6497,
+          "deg_rel": 0.0
+        },
+        {
+          "team": "Cadillac",
+          "gap_pct": 2.2853,
+          "deg_rel": -0.0012
+        },
+        {
+          "team": "Aston Martin",
+          "gap_pct": 2.3978,
+          "deg_rel": 0.0291
+        }
+      ]
+    }
   },
   "silverstone": {
     "name": "Silverstone Circuit",
@@ -4862,6 +5101,67 @@
         44.2,
         -767.8
       ]
-    ]
+    ],
+    "field": {
+      "race_id": "2026_9",
+      "season": 2026,
+      "teams": [
+        {
+          "team": "Mercedes",
+          "gap_pct": -1.6883,
+          "deg_rel": -0.015
+        },
+        {
+          "team": "Ferrari",
+          "gap_pct": -1.6095,
+          "deg_rel": 0.0128
+        },
+        {
+          "team": "Red Bull Racing",
+          "gap_pct": -0.9797,
+          "deg_rel": 0.025
+        },
+        {
+          "team": "McLaren",
+          "gap_pct": -0.9713,
+          "deg_rel": 0.0
+        },
+        {
+          "team": "Racing Bulls",
+          "gap_pct": -0.3201,
+          "deg_rel": -0.0006
+        },
+        {
+          "team": "Audi",
+          "gap_pct": 0.0,
+          "deg_rel": -0.0084
+        },
+        {
+          "team": "Alpine",
+          "gap_pct": 0.1934,
+          "deg_rel": -0.0244
+        },
+        {
+          "team": "Haas F1 Team",
+          "gap_pct": 0.9222,
+          "deg_rel": -0.0117
+        },
+        {
+          "team": "Williams",
+          "gap_pct": 1.0153,
+          "deg_rel": 0.0092
+        },
+        {
+          "team": "Cadillac",
+          "gap_pct": 1.7216,
+          "deg_rel": 0.0026
+        },
+        {
+          "team": "Aston Martin",
+          "gap_pct": 3.1907,
+          "deg_rel": 0.0057
+        }
+      ]
+    }
   }
 }

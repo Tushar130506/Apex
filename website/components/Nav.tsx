@@ -6,6 +6,7 @@ export const NAV_ITEMS: { id: SectionId; label: string }[] = [
   { id: "calibration", label: "Calibration" },
   { id: "example", label: "Example race" },
   { id: "championship", label: "Championship" },
+  { id: "laps", label: "Replay" },
   { id: "strategy", label: "Strategy" },
   { id: "checks", label: "Model checks" },
   { id: "how", label: "How it works" },
