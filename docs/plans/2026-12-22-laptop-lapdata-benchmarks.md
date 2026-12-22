@@ -79,3 +79,13 @@ season hub shows the benchmark and the scored forecasts.
 
 ## Status
 - [ ] 1  - [ ] 2  - [ ] 3  - [ ] 4  - [ ] 5  - [ ] 6  - [ ] 7
+
+## Addition: averaging with the closest rivals (rule fixed 22 December 2026, before scoring)
+
+The benchmark could not separate APEX from logistic regression and random
+forest. One test: the plain average (equal weights) of the calibrated win
+probabilities of APEX, logistic regression and random forest, on all 137
+races. **Adopt only if** the paired 95% interval of the winner log-loss
+difference from APEX is wholly below zero. No other weights, members or
+pooling rule will be tried. The members were seen individually first, so even
+a pass would need confirming on 2027 races.

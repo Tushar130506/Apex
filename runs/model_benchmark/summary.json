@@ -1,0 +1,1915 @@
+{
+  "question": "Is APEX better than the kinds of F1 prediction model that are publicly available?",
+  "protocol": {
+    "races": 137,
+    "first_race": "2021_1",
+    "last_race": "2026_23",
+    "warmup_races": 39,
+    "refit": "before every race, on all earlier races",
+    "seed": 0,
+    "interval": "paired race bootstrap, 10000 draws, 95%",
+    "difference": "APEX minus model; for log loss lower is better, otherwise higher"
+  },
+  "metrics": {
+    "winner_accuracy": {
+      "label": "Winner accuracy",
+      "higher_is_better": true
+    },
+    "winner_in_top_three": {
+      "label": "Winner in top 3",
+      "higher_is_better": true
+    },
+    "winner_log_loss": {
+      "label": "Winner log loss",
+      "higher_is_better": false
+    },
+    "podium_overlap": {
+      "label": "Podium overlap",
+      "higher_is_better": true
+    },
+    "finish_order_spearman": {
+      "label": "Finish-order Spearman",
+      "higher_is_better": true
+    }
+  },
+  "apex": {
+    "id": "apex",
+    "name": "APEX",
+    "overall": {
+      "races": 137,
+      "winner_accuracy": 0.6204379562043796,
+      "winner_in_top_three": 0.9197080291970803,
+      "winner_log_loss": 1.124046400601609,
+      "podium_overlap": 0.6812652068126519,
+      "finish_order_spearman": 0.6826081316502068
+    },
+    "by_season": {
+      "2021": {
+        "races": 22,
+        "winner_accuracy": 0.5454545454545454,
+        "winner_in_top_three": 0.9090909090909091,
+        "winner_log_loss": 1.4873124517301053,
+        "podium_overlap": 0.6969696969696968,
+        "finish_order_spearman": 0.676600592390066
+      },
+      "2022": {
+        "races": 22,
+        "winner_accuracy": 0.5454545454545454,
+        "winner_in_top_three": 0.8181818181818182,
+        "winner_log_loss": 1.2319867745800337,
+        "podium_overlap": 0.6666666666666665,
+        "finish_order_spearman": 0.6059694691273637
+      },
+      "2023": {
+        "races": 22,
+        "winner_accuracy": 0.8636363636363636,
+        "winner_in_top_three": 1.0,
+        "winner_log_loss": 0.39775039533372086,
+        "podium_overlap": 0.712121212121212,
+        "finish_order_spearman": 0.6679311916154022
+      },
+      "2024": {
+        "races": 24,
+        "winner_accuracy": 0.5,
+        "winner_in_top_three": 0.8333333333333334,
+        "winner_log_loss": 1.5909698411629254,
+        "podium_overlap": 0.6527777777777778,
+        "finish_order_spearman": 0.752485380116959
+      },
+      "2025": {
+        "races": 24,
+        "winner_accuracy": 0.625,
+        "winner_in_top_three": 1.0,
+        "winner_log_loss": 0.9916020142647092,
+        "podium_overlap": 0.736111111111111,
+        "finish_order_spearman": 0.6709273182957394
+      },
+      "2026": {
+        "races": 23,
+        "winner_accuracy": 0.6521739130434783,
+        "winner_in_top_three": 0.9565217391304348,
+        "winner_log_loss": 1.01902350765184,
+        "podium_overlap": 0.6231884057971014,
+        "finish_order_spearman": 0.7149731176196205
+      }
+    },
+    "season_2026": {
+      "races": 23,
+      "winner_accuracy": 0.6521739130434783,
+      "winner_in_top_three": 0.9565217391304348,
+      "winner_log_loss": 1.01902350765184,
+      "podium_overlap": 0.6231884057971014,
+      "finish_order_spearman": 0.7149731176196205
+    },
+    "podium_overlap_picking_by_podium_probability": 0.6836982968369829
+  },
+  "models": [
+    {
+      "id": "pole_sitter",
+      "name": "Pole-sitter",
+      "kind": "rule",
+      "uses": "starting grid",
+      "settings": "drivers ranked by grid slot",
+      "probabilities": "calibrated",
+      "log_loss_by_calibration": {
+        "uncalibrated": 1.525133865206064,
+        "calibrated": 1.5187072481573956
+      },
+      "overall": {
+        "races": 137,
+        "winner_accuracy": 0.5620437956204379,
+        "winner_in_top_three": 0.8613138686131386,
+        "winner_log_loss": 1.5187072481573956,
+        "podium_overlap": 0.6642335766423357,
+        "finish_order_spearman": 0.6329938619955155
+      },
+      "season_2026": {
+        "races": 23,
+        "winner_accuracy": 0.6521739130434783,
+        "winner_in_top_three": 0.8695652173913043,
+        "winner_log_loss": 1.3560337319929119,
+        "podium_overlap": 0.5942028985507246,
+        "finish_order_spearman": 0.6516338104239805
+      },
+      "by_season": {
+        "2021": {
+          "races": 22,
+          "winner_accuracy": 0.5,
+          "winner_in_top_three": 0.8181818181818182,
+          "winner_log_loss": 1.7020479862236833,
+          "podium_overlap": 0.6969696969696968,
+          "finish_order_spearman": 0.6464570517202096
+        },
+        "2022": {
+          "races": 22,
+          "winner_accuracy": 0.45454545454545453,
+          "winner_in_top_three": 0.8181818181818182,
+          "winner_log_loss": 1.84793069643668,
+          "podium_overlap": 0.6363636363636362,
+          "finish_order_spearman": 0.5254044201412622
+        },
+        "2023": {
+          "races": 22,
+          "winner_accuracy": 0.6363636363636364,
+          "winner_in_top_three": 0.8636363636363636,
+          "winner_log_loss": 1.447718873489511,
+          "podium_overlap": 0.6363636363636364,
+          "finish_order_spearman": 0.5822624743677374
+        },
+        "2024": {
+          "races": 24,
+          "winner_accuracy": 0.4583333333333333,
+          "winner_in_top_three": 0.8333333333333334,
+          "winner_log_loss": 1.698385739988151,
+          "podium_overlap": 0.6666666666666666,
+          "finish_order_spearman": 0.7297932330827067
+        },
+        "2025": {
+          "races": 24,
+          "winner_accuracy": 0.6666666666666666,
+          "winner_in_top_three": 0.9583333333333334,
+          "winner_log_loss": 1.090146381946389,
+          "podium_overlap": 0.75,
+          "finish_order_spearman": 0.6511173767752715
+        },
+        "2026": {
+          "races": 23,
+          "winner_accuracy": 0.6521739130434783,
+          "winner_in_top_three": 0.8695652173913043,
+          "winner_log_loss": 1.3560337319929119,
+          "podium_overlap": 0.5942028985507246,
+          "finish_order_spearman": 0.6516338104239805
+        }
+      },
+      "versus_apex": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.058394160583941604,
+          "ci95_low": -0.021897810218978103,
+          "ci95_high": 0.1386861313868613,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.058394160583941604,
+          "ci95_low": 0.014598540145985401,
+          "ci95_high": 0.10948905109489052,
+          "verdict": "APEX better"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.39466084755578607,
+          "ci95_low": -0.5995031802784346,
+          "ci95_high": -0.21198655388400975,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.0170316301703163,
+          "ci95_low": -0.0145985401459854,
+          "ci95_high": 0.04866180048661801,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.049614269654691234,
+          "ci95_low": 0.03004153693717575,
+          "ci95_high": 0.06981200494817723,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2021_2025": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.07017543859649122,
+          "ci95_low": -0.017543859649122806,
+          "ci95_high": 0.15789473684210525,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.05263157894736842,
+          "ci95_low": 0.0,
+          "ci95_high": 0.10526315789473684,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.4062921136429653,
+          "ci95_low": -0.622479637047499,
+          "ci95_high": -0.20931921585481425,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.014619883040935673,
+          "ci95_low": -0.02046783625730994,
+          "ci95_high": 0.04970760233918129,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.04684518313327175,
+          "ci95_low": 0.026208943411159483,
+          "ci95_high": 0.06857054917996744,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2026": {
+        "winner_accuracy": {
+          "apex_minus_model": -0.0,
+          "ci95_low": -0.17391304347826086,
+          "ci95_high": 0.17391304347826086,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.08695652173913043,
+          "ci95_low": 0.0,
+          "ci95_high": 0.21739130434782608,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.33701022434107175,
+          "ci95_low": -0.8731532349641953,
+          "ci95_high": 0.10242613504028034,
+          "verdict": "not established"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.02898550724637681,
+          "ci95_low": -0.043478260869565216,
+          "ci95_high": 0.10144927536231885,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.06333930719563989,
+          "ci95_low": 0.018999337146785204,
+          "ci95_high": 0.11695676724032111,
+          "verdict": "APEX better"
+        }
+      }
+    },
+    {
+      "id": "championship_leader",
+      "name": "Championship leader",
+      "kind": "rule",
+      "uses": "standings before the race (Grand Prix points)",
+      "settings": "drivers ranked by points; last season's final standings before round 1",
+      "probabilities": "uncalibrated",
+      "log_loss_by_calibration": {
+        "uncalibrated": 1.7249186755299044,
+        "calibrated": 1.736266308635018
+      },
+      "overall": {
+        "races": 137,
+        "winner_accuracy": 0.44525547445255476,
+        "winner_in_top_three": 0.7956204379562044,
+        "winner_log_loss": 1.7249186755299044,
+        "podium_overlap": 0.5717761557177615,
+        "finish_order_spearman": 0.6116786441161327
+      },
+      "season_2026": {
+        "races": 23,
+        "winner_accuracy": 0.391304347826087,
+        "winner_in_top_three": 0.6956521739130435,
+        "winner_log_loss": 1.7576507646983786,
+        "podium_overlap": 0.4927536231884059,
+        "finish_order_spearman": 0.6678859892470479
+      },
+      "by_season": {
+        "2021": {
+          "races": 22,
+          "winner_accuracy": 0.36363636363636365,
+          "winner_in_top_three": 0.8636363636363636,
+          "winner_log_loss": 1.701315657595407,
+          "podium_overlap": 0.6212121212121211,
+          "finish_order_spearman": 0.6391660970608339
+        },
+        "2022": {
+          "races": 22,
+          "winner_accuracy": 0.5454545454545454,
+          "winner_in_top_three": 0.7727272727272727,
+          "winner_log_loss": 1.8233298016586057,
+          "podium_overlap": 0.5454545454545454,
+          "finish_order_spearman": 0.5553429027113238
+        },
+        "2023": {
+          "races": 22,
+          "winner_accuracy": 0.8636363636363636,
+          "winner_in_top_three": 0.9545454545454546,
+          "winner_log_loss": 0.9380127329627386,
+          "podium_overlap": 0.5454545454545454,
+          "finish_order_spearman": 0.6005126452494873
+        },
+        "2024": {
+          "races": 24,
+          "winner_accuracy": 0.375,
+          "winner_in_top_three": 0.625,
+          "winner_log_loss": 2.1065491713002342,
+          "podium_overlap": 0.5555555555555555,
+          "finish_order_spearman": 0.6657268170426064
+        },
+        "2025": {
+          "races": 24,
+          "winner_accuracy": 0.16666666666666666,
+          "winner_in_top_three": 0.875,
+          "winner_log_loss": 1.9646762758150036,
+          "podium_overlap": 0.6666666666666666,
+          "finish_order_spearman": 0.5404448621553885
+        },
+        "2026": {
+          "races": 23,
+          "winner_accuracy": 0.391304347826087,
+          "winner_in_top_three": 0.6956521739130435,
+          "winner_log_loss": 1.7576507646983786,
+          "podium_overlap": 0.4927536231884059,
+          "finish_order_spearman": 0.6678859892470479
+        }
+      },
+      "versus_apex": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.17518248175182483,
+          "ci95_low": 0.08759124087591241,
+          "ci95_high": 0.26277372262773724,
+          "verdict": "APEX better"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.12408759124087591,
+          "ci95_low": 0.05091240875912674,
+          "ci95_high": 0.20437956204379562,
+          "verdict": "APEX better"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.6008722749282953,
+          "ci95_low": -0.7648974238005524,
+          "ci95_high": -0.43393001736400716,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.10948905109489052,
+          "ci95_low": 0.07055961070559612,
+          "ci95_high": 0.14841849148418493,
+          "verdict": "APEX better"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.07092948753407421,
+          "ci95_low": 0.054541313831013016,
+          "ci95_high": 0.0875589127170079,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2021_2025": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.15789473684210525,
+          "ci95_low": 0.06140350877192982,
+          "ci95_high": 0.2543859649122807,
+          "verdict": "APEX better"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.09649122807017543,
+          "ci95_low": 0.017543859649122806,
+          "ci95_high": 0.17543859649122806,
+          "verdict": "APEX better"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.5730796030974218,
+          "ci95_low": -0.7500679581136146,
+          "ci95_high": -0.3976821586443736,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.10526315789473684,
+          "ci95_low": 0.06432748538011697,
+          "ci95_high": 0.14619883040935674,
+          "verdict": "APEX better"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.07573978806665788,
+          "ci95_low": 0.05717555951281713,
+          "ci95_high": 0.09454337598381918,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2026": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.2608695652173913,
+          "ci95_low": 0.0,
+          "ci95_high": 0.5217391304347826,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.2608695652173913,
+          "ci95_low": 0.043478260869565216,
+          "ci95_high": 0.4782608695652174,
+          "verdict": "APEX better"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.7386272570465383,
+          "ci95_low": -1.2026303854300706,
+          "ci95_high": -0.2918919787787952,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.13043478260869568,
+          "ci95_low": 0.028985507246376805,
+          "ci95_high": 0.2463768115942029,
+          "verdict": "APEX better"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.047087128372572624,
+          "ci95_low": 0.01880416370019395,
+          "ci95_high": 0.077627476493261,
+          "verdict": "APEX better"
+        }
+      }
+    },
+    {
+      "id": "last_winner",
+      "name": "Winner of the last race",
+      "kind": "rule",
+      "uses": "previous race result",
+      "settings": "drivers ranked by the previous finish",
+      "probabilities": "uncalibrated",
+      "log_loss_by_calibration": {
+        "uncalibrated": 2.0718886787504327,
+        "calibrated": 2.0763986281839637
+      },
+      "overall": {
+        "races": 137,
+        "winner_accuracy": 0.3722627737226277,
+        "winner_in_top_three": 0.6788321167883211,
+        "winner_log_loss": 2.0718886787504327,
+        "podium_overlap": 0.5109489051094891,
+        "finish_order_spearman": 0.4682786565964839
+      },
+      "season_2026": {
+        "races": 23,
+        "winner_accuracy": 0.30434782608695654,
+        "winner_in_top_three": 0.6521739130434783,
+        "winner_log_loss": 2.143892030002481,
+        "podium_overlap": 0.5072463768115941,
+        "finish_order_spearman": 0.5127292367367983
+      },
+      "by_season": {
+        "2021": {
+          "races": 22,
+          "winner_accuracy": 0.3181818181818182,
+          "winner_in_top_three": 0.6363636363636364,
+          "winner_log_loss": 2.254042169846685,
+          "podium_overlap": 0.5454545454545453,
+          "finish_order_spearman": 0.4921394395078606
+        },
+        "2022": {
+          "races": 22,
+          "winner_accuracy": 0.4090909090909091,
+          "winner_in_top_three": 0.6363636363636364,
+          "winner_log_loss": 2.36011359576611,
+          "podium_overlap": 0.5151515151515151,
+          "finish_order_spearman": 0.3962292093871041
+        },
+        "2023": {
+          "races": 22,
+          "winner_accuracy": 0.7272727272727273,
+          "winner_in_top_three": 0.9090909090909091,
+          "winner_log_loss": 1.3614782734939455,
+          "podium_overlap": 0.5303030303030303,
+          "finish_order_spearman": 0.431077694235589
+        },
+        "2024": {
+          "races": 24,
+          "winner_accuracy": 0.16666666666666666,
+          "winner_in_top_three": 0.4583333333333333,
+          "winner_log_loss": 2.478033191733172,
+          "podium_overlap": 0.4166666666666667,
+          "finish_order_spearman": 0.538251879699248
+        },
+        "2025": {
+          "races": 24,
+          "winner_accuracy": 0.3333333333333333,
+          "winner_in_top_three": 0.7916666666666666,
+          "winner_log_loss": 1.816770284866993,
+          "podium_overlap": 0.5555555555555555,
+          "finish_order_spearman": 0.43398078529657474
+        },
+        "2026": {
+          "races": 23,
+          "winner_accuracy": 0.30434782608695654,
+          "winner_in_top_three": 0.6521739130434783,
+          "winner_log_loss": 2.143892030002481,
+          "podium_overlap": 0.5072463768115941,
+          "finish_order_spearman": 0.5127292367367983
+        }
+      },
+      "versus_apex": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.24817518248175183,
+          "ci95_low": 0.15328467153284672,
+          "ci95_high": 0.34306569343065696,
+          "verdict": "APEX better"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.24087591240875914,
+          "ci95_low": 0.15328467153284672,
+          "ci95_high": 0.3284671532846715,
+          "verdict": "APEX better"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.9478422781488237,
+          "ci95_low": -1.156797223930025,
+          "ci95_high": -0.7413508072863486,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.170316301703163,
+          "ci95_low": 0.1192214111922141,
+          "ci95_high": 0.22141119221411193,
+          "verdict": "APEX better"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.21432947505372296,
+          "ci95_low": 0.18575778273906685,
+          "ci95_high": 0.2436005232998251,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2021_2025": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.22807017543859648,
+          "ci95_low": 0.13157894736842105,
+          "ci95_high": 0.32456140350877194,
+          "verdict": "APEX better"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.22807017543859648,
+          "ci95_low": 0.14035087719298245,
+          "ci95_high": 0.32456140350877194,
+          "verdict": "APEX better"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.9121264569502113,
+          "ci95_low": -1.142945746086948,
+          "ci95_high": -0.6927258308781016,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.18128654970760233,
+          "ci95_low": 0.12565789473684313,
+          "ci95_high": 0.23976608187134504,
+          "verdict": "APEX better"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.21676779668469418,
+          "ci95_low": 0.1835216879919096,
+          "ci95_high": 0.24918667282240686,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2026": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.34782608695652173,
+          "ci95_low": 0.13043478260869565,
+          "ci95_high": 0.5652173913043478,
+          "verdict": "APEX better"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.30434782608695654,
+          "ci95_low": 0.08695652173913043,
+          "ci95_high": 0.5217391304347826,
+          "verdict": "APEX better"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -1.1248685223506414,
+          "ci95_low": -1.7123554674330934,
+          "ci95_high": -0.6232357298206833,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.11594202898550723,
+          "ci95_low": -0.014492753623188397,
+          "ci95_high": 0.24637681159420288,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.20224388088282239,
+          "ci95_low": 0.1468575847592861,
+          "ci95_high": 0.2597402597402597,
+          "verdict": "APEX better"
+        }
+      }
+    },
+    {
+      "id": "elo",
+      "name": "Driver + constructor Elo",
+      "kind": "rating",
+      "uses": "earlier results only (does not see qualifying)",
+      "settings": "pairwise, start 1500, step chosen from (16.0, 32.0, 64.0, 128.0, 256.0, 512.0) on earlier races only",
+      "probabilities": "calibrated",
+      "log_loss_by_calibration": {
+        "uncalibrated": 1.791755275886479,
+        "calibrated": 1.6381642500763272
+      },
+      "overall": {
+        "races": 137,
+        "winner_accuracy": 0.3722627737226277,
+        "winner_in_top_three": 0.7737226277372263,
+        "winner_log_loss": 1.6381642500763272,
+        "podium_overlap": 0.5474452554744526,
+        "finish_order_spearman": 0.6070148106193471
+      },
+      "season_2026": {
+        "races": 23,
+        "winner_accuracy": 0.13043478260869565,
+        "winner_in_top_three": 0.6956521739130435,
+        "winner_log_loss": 1.9917363827833996,
+        "podium_overlap": 0.46376811594202894,
+        "finish_order_spearman": 0.6522230132816145
+      },
+      "by_season": {
+        "2021": {
+          "races": 22,
+          "winner_accuracy": 0.36363636363636365,
+          "winner_in_top_three": 0.8181818181818182,
+          "winner_log_loss": 1.9840937121692712,
+          "podium_overlap": 0.606060606060606,
+          "finish_order_spearman": 0.6449305080884028
+        },
+        "2022": {
+          "races": 22,
+          "winner_accuracy": 0.3181818181818182,
+          "winner_in_top_three": 0.7272727272727273,
+          "winner_log_loss": 1.7285381347621602,
+          "podium_overlap": 0.5757575757575757,
+          "finish_order_spearman": 0.5725791752107541
+        },
+        "2023": {
+          "races": 22,
+          "winner_accuracy": 0.8636363636363636,
+          "winner_in_top_three": 0.9545454545454546,
+          "winner_log_loss": 0.6172668587243174,
+          "podium_overlap": 0.5303030303030303,
+          "finish_order_spearman": 0.5740031897926634
+        },
+        "2024": {
+          "races": 24,
+          "winner_accuracy": 0.3333333333333333,
+          "winner_in_top_three": 0.6666666666666666,
+          "winner_log_loss": 1.8642240399533867,
+          "podium_overlap": 0.5277777777777777,
+          "finish_order_spearman": 0.6707393483709273
+        },
+        "2025": {
+          "races": 24,
+          "winner_accuracy": 0.25,
+          "winner_in_top_three": 0.7916666666666666,
+          "winner_log_loss": 1.6091423738804522,
+          "podium_overlap": 0.5833333333333334,
+          "finish_order_spearman": 0.5270363408521302
+        },
+        "2026": {
+          "races": 23,
+          "winner_accuracy": 0.13043478260869565,
+          "winner_in_top_three": 0.6956521739130435,
+          "winner_log_loss": 1.9917363827833996,
+          "podium_overlap": 0.46376811594202894,
+          "finish_order_spearman": 0.6522230132816145
+        }
+      },
+      "versus_apex": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.24817518248175183,
+          "ci95_low": 0.16058394160583941,
+          "ci95_high": 0.3357664233576642,
+          "verdict": "APEX better"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.145985401459854,
+          "ci95_low": 0.072992700729927,
+          "ci95_high": 0.22627737226277372,
+          "verdict": "APEX better"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.5141178494747178,
+          "ci95_low": -0.6606535460398252,
+          "ci95_high": -0.36979208496354243,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.13381995133819954,
+          "ci95_low": 0.09002433090024331,
+          "ci95_high": 0.17518248175182483,
+          "verdict": "APEX better"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.07559332103085965,
+          "ci95_low": 0.05919685848735108,
+          "ci95_high": 0.09234199557200609,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2021_2025": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.19298245614035087,
+          "ci95_low": 0.09649122807017543,
+          "ci95_high": 0.2894736842105263,
+          "verdict": "APEX better"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.12280701754385964,
+          "ci95_low": 0.043859649122807015,
+          "ci95_high": 0.20175438596491227,
+          "verdict": "APEX better"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.42159429166675866,
+          "ci95_low": -0.5775857799218966,
+          "ci95_high": -0.26575574369443417,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.12865497076023394,
+          "ci95_low": 0.0847953216374269,
+          "ci95_high": 0.17251461988304098,
+          "verdict": "APEX better"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.07818449632854066,
+          "ci95_low": 0.06009755749021677,
+          "ci95_high": 0.09617420744844567,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2026": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.5217391304347826,
+          "ci95_low": 0.30434782608695654,
+          "ci95_high": 0.7391304347826086,
+          "verdict": "APEX better"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.2608695652173913,
+          "ci95_low": 0.043478260869565216,
+          "ci95_high": 0.4782608695652174,
+          "verdict": "APEX better"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.9727128751315594,
+          "ci95_low": -1.2715487273503923,
+          "ci95_high": -0.6687119209864197,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.15942028985507245,
+          "ci95_low": 0.05797101449275361,
+          "ci95_high": 0.2753623188405797,
+          "verdict": "APEX better"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.06275010433800604,
+          "ci95_low": 0.027839835023199866,
+          "ci95_high": 0.10320992806815116,
+          "verdict": "APEX better"
+        }
+      }
+    },
+    {
+      "id": "grid_model",
+      "name": "Grid-only Plackett-Luce",
+      "kind": "probability",
+      "uses": "starting grid",
+      "settings": "one input, log grid slot, l2 0.01",
+      "probabilities": "uncalibrated",
+      "log_loss_by_calibration": {
+        "uncalibrated": 1.4840956527211677,
+        "calibrated": 1.4863378655495991
+      },
+      "overall": {
+        "races": 137,
+        "winner_accuracy": 0.5620437956204379,
+        "winner_in_top_three": 0.8613138686131386,
+        "winner_log_loss": 1.4840956527211677,
+        "podium_overlap": 0.6642335766423357,
+        "finish_order_spearman": 0.6329938619955155
+      },
+      "season_2026": {
+        "races": 23,
+        "winner_accuracy": 0.6521739130434783,
+        "winner_in_top_three": 0.8695652173913043,
+        "winner_log_loss": 1.3021004504968865,
+        "podium_overlap": 0.5942028985507246,
+        "finish_order_spearman": 0.6516338104239805
+      },
+      "by_season": {
+        "2021": {
+          "races": 22,
+          "winner_accuracy": 0.5,
+          "winner_in_top_three": 0.8181818181818182,
+          "winner_log_loss": 1.6587497174445602,
+          "podium_overlap": 0.6969696969696968,
+          "finish_order_spearman": 0.6464570517202096
+        },
+        "2022": {
+          "races": 22,
+          "winner_accuracy": 0.45454545454545453,
+          "winner_in_top_three": 0.8181818181818182,
+          "winner_log_loss": 1.8051474388683197,
+          "podium_overlap": 0.6363636363636362,
+          "finish_order_spearman": 0.5254044201412622
+        },
+        "2023": {
+          "races": 22,
+          "winner_accuracy": 0.6363636363636364,
+          "winner_in_top_three": 0.8636363636363636,
+          "winner_log_loss": 1.3985539544509746,
+          "podium_overlap": 0.6363636363636364,
+          "finish_order_spearman": 0.5822624743677374
+        },
+        "2024": {
+          "races": 24,
+          "winner_accuracy": 0.4583333333333333,
+          "winner_in_top_three": 0.8333333333333334,
+          "winner_log_loss": 1.6441482807263268,
+          "podium_overlap": 0.6666666666666666,
+          "finish_order_spearman": 0.7297932330827067
+        },
+        "2025": {
+          "races": 24,
+          "winner_accuracy": 0.6666666666666666,
+          "winner_in_top_three": 0.9583333333333334,
+          "winner_log_loss": 1.1224712869639561,
+          "podium_overlap": 0.75,
+          "finish_order_spearman": 0.6511173767752715
+        },
+        "2026": {
+          "races": 23,
+          "winner_accuracy": 0.6521739130434783,
+          "winner_in_top_three": 0.8695652173913043,
+          "winner_log_loss": 1.3021004504968865,
+          "podium_overlap": 0.5942028985507246,
+          "finish_order_spearman": 0.6516338104239805
+        }
+      },
+      "versus_apex": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.058394160583941604,
+          "ci95_low": -0.021897810218978103,
+          "ci95_high": 0.1386861313868613,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.058394160583941604,
+          "ci95_low": 0.014598540145985401,
+          "ci95_high": 0.10948905109489052,
+          "verdict": "APEX better"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.3600492521195585,
+          "ci95_low": -0.5440765112410474,
+          "ci95_high": -0.19360076383074956,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.0170316301703163,
+          "ci95_low": -0.0145985401459854,
+          "ci95_high": 0.04866180048661801,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.049614269654691234,
+          "ci95_low": 0.03004153693717575,
+          "ci95_high": 0.06981200494817723,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2021_2025": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.07017543859649122,
+          "ci95_low": -0.017543859649122806,
+          "ci95_high": 0.15789473684210525,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.05263157894736842,
+          "ci95_low": 0.0,
+          "ci95_high": 0.10526315789473684,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.375578753113539,
+          "ci95_low": -0.5681106545431023,
+          "ci95_high": -0.18748986133867,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.014619883040935673,
+          "ci95_low": -0.02046783625730994,
+          "ci95_high": 0.04970760233918129,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.04684518313327175,
+          "ci95_low": 0.026208943411159483,
+          "ci95_high": 0.06857054917996744,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2026": {
+        "winner_accuracy": {
+          "apex_minus_model": -0.0,
+          "ci95_low": -0.17391304347826086,
+          "ci95_high": 0.17391304347826086,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.08695652173913043,
+          "ci95_low": 0.0,
+          "ci95_high": 0.21739130434782608,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.2830769428450462,
+          "ci95_low": -0.708352217352802,
+          "ci95_high": 0.07064062244550033,
+          "verdict": "not established"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.02898550724637681,
+          "ci95_low": -0.043478260869565216,
+          "ci95_high": 0.10144927536231885,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.06333930719563989,
+          "ci95_low": 0.018999337146785204,
+          "ci95_high": 0.11695676724032111,
+          "verdict": "APEX better"
+        }
+      }
+    },
+    {
+      "id": "logistic_regression",
+      "name": "Logistic regression",
+      "kind": "classifier",
+      "uses": "eight common inputs",
+      "settings": "standardised, scikit-learn default l2 (C=1); ridge (alpha 1) for the finishing order",
+      "probabilities": "calibrated",
+      "log_loss_by_calibration": {
+        "uncalibrated": 1.2030008203946283,
+        "calibrated": 1.1760503526992518
+      },
+      "overall": {
+        "races": 137,
+        "winner_accuracy": 0.6058394160583942,
+        "winner_in_top_three": 0.8759124087591241,
+        "winner_log_loss": 1.1760503526992518,
+        "podium_overlap": 0.6788321167883211,
+        "finish_order_spearman": 0.6829723106126587
+      },
+      "season_2026": {
+        "races": 23,
+        "winner_accuracy": 0.6086956521739131,
+        "winner_in_top_three": 0.8695652173913043,
+        "winner_log_loss": 1.1353257770611598,
+        "podium_overlap": 0.6231884057971014,
+        "finish_order_spearman": 0.7031399602288072
+      },
+      "by_season": {
+        "2021": {
+          "races": 22,
+          "winner_accuracy": 0.5909090909090909,
+          "winner_in_top_three": 0.8181818181818182,
+          "winner_log_loss": 1.5663682369403547,
+          "podium_overlap": 0.6818181818181818,
+          "finish_order_spearman": 0.6851105035315561
+        },
+        "2022": {
+          "races": 22,
+          "winner_accuracy": 0.45454545454545453,
+          "winner_in_top_three": 0.8636363636363636,
+          "winner_log_loss": 1.321469245913153,
+          "podium_overlap": 0.6515151515151515,
+          "finish_order_spearman": 0.6026543631806789
+        },
+        "2023": {
+          "races": 22,
+          "winner_accuracy": 0.9090909090909091,
+          "winner_in_top_three": 1.0,
+          "winner_log_loss": 0.4287644463126478,
+          "podium_overlap": 0.6666666666666665,
+          "finish_order_spearman": 0.6648325358851674
+        },
+        "2024": {
+          "races": 24,
+          "winner_accuracy": 0.5,
+          "winner_in_top_three": 0.75,
+          "winner_log_loss": 1.5921270070113465,
+          "podium_overlap": 0.6805555555555555,
+          "finish_order_spearman": 0.7645572263993317
+        },
+        "2025": {
+          "races": 24,
+          "winner_accuracy": 0.5833333333333334,
+          "winner_in_top_three": 0.9583333333333334,
+          "winner_log_loss": 0.9929214515609632,
+          "podium_overlap": 0.7638888888888888,
+          "finish_order_spearman": 0.6703529657477025
+        },
+        "2026": {
+          "races": 23,
+          "winner_accuracy": 0.6086956521739131,
+          "winner_in_top_three": 0.8695652173913043,
+          "winner_log_loss": 1.1353257770611598,
+          "podium_overlap": 0.6231884057971014,
+          "finish_order_spearman": 0.7031399602288072
+        }
+      },
+      "versus_apex": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.014598540145985401,
+          "ci95_low": -0.029197080291970802,
+          "ci95_high": 0.058394160583941604,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.043795620437956206,
+          "ci95_low": 0.0,
+          "ci95_high": 0.08759124087591241,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.05200395209764275,
+          "ci95_low": -0.1198882094966476,
+          "ci95_high": 0.015295053703457993,
+          "verdict": "not established"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.002433090024330901,
+          "ci95_low": -0.017031630170316305,
+          "ci95_high": 0.021897810218978107,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": -0.00036417896245186543,
+          "ci95_low": -0.008195110008945215,
+          "ci95_high": 0.0074612559571803775,
+          "verdict": "not established"
+        }
+      },
+      "versus_apex_2021_2025": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.008771929824561403,
+          "ci95_low": -0.043859649122807015,
+          "ci95_high": 0.06140350877192982,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.03508771929824561,
+          "ci95_low": -0.008771929824561403,
+          "ci95_high": 0.08771929824561403,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.03903148456984827,
+          "ci95_low": -0.11768585653874544,
+          "ci95_high": 0.03568456678555282,
+          "verdict": "not established"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.002923976608187133,
+          "ci95_low": -0.02046783625730994,
+          "ci95_high": 0.02631578947368421,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": -0.0028250450688123902,
+          "ci95_low": -0.011838862507145068,
+          "ci95_high": 0.005735885767049202,
+          "verdict": "not established"
+        }
+      },
+      "versus_apex_2026": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.043478260869565216,
+          "ci95_low": 0.0,
+          "ci95_high": 0.13043478260869565,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.08695652173913043,
+          "ci95_low": 0.0,
+          "ci95_high": 0.21739130434782608,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.11630226940931968,
+          "ci95_low": -0.27374662656912135,
+          "ci95_high": 0.017038316886647465,
+          "verdict": "not established"
+        },
+        "podium_overlap": {
+          "apex_minus_model": -2.413528314402514e-18,
+          "ci95_low": -0.05797101449275363,
+          "ci95_high": 0.05797101449275362,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.011833157390813346,
+          "ci95_low": -0.002209510716126966,
+          "ci95_high": 0.02803623597574447,
+          "verdict": "not established"
+        }
+      }
+    },
+    {
+      "id": "random_forest",
+      "name": "Random forest",
+      "kind": "classifier",
+      "uses": "eight common inputs",
+      "settings": "300 trees, min_samples_leaf 5, sqrt features",
+      "probabilities": "calibrated",
+      "log_loss_by_calibration": {
+        "uncalibrated": 1.1967454420728723,
+        "calibrated": 1.1742769897719711
+      },
+      "overall": {
+        "races": 137,
+        "winner_accuracy": 0.6204379562043796,
+        "winner_in_top_three": 0.9197080291970803,
+        "winner_log_loss": 1.1742769897719711,
+        "podium_overlap": 0.6642335766423357,
+        "finish_order_spearman": 0.6709535660795912
+      },
+      "season_2026": {
+        "races": 23,
+        "winner_accuracy": 0.5652173913043478,
+        "winner_in_top_three": 0.9565217391304348,
+        "winner_log_loss": 1.0140133741692712,
+        "podium_overlap": 0.6521739130434782,
+        "finish_order_spearman": 0.7088846880907372
+      },
+      "by_season": {
+        "2021": {
+          "races": 22,
+          "winner_accuracy": 0.5,
+          "winner_in_top_three": 0.8636363636363636,
+          "winner_log_loss": 1.60529304832505,
+          "podium_overlap": 0.6666666666666665,
+          "finish_order_spearman": 0.6718045112781955
+        },
+        "2022": {
+          "races": 22,
+          "winner_accuracy": 0.5,
+          "winner_in_top_three": 0.9090909090909091,
+          "winner_log_loss": 1.364158950478906,
+          "podium_overlap": 0.6666666666666665,
+          "finish_order_spearman": 0.5938026885395307
+        },
+        "2023": {
+          "races": 22,
+          "winner_accuracy": 0.9090909090909091,
+          "winner_in_top_three": 1.0,
+          "winner_log_loss": 0.5532746049992677,
+          "podium_overlap": 0.6818181818181817,
+          "finish_order_spearman": 0.6596605149236728
+        },
+        "2024": {
+          "races": 24,
+          "winner_accuracy": 0.5416666666666666,
+          "winner_in_top_three": 0.7916666666666666,
+          "winner_log_loss": 1.609970071350414,
+          "podium_overlap": 0.5972222222222222,
+          "finish_order_spearman": 0.7322890559732663
+        },
+        "2025": {
+          "races": 24,
+          "winner_accuracy": 0.7083333333333334,
+          "winner_in_top_three": 1.0,
+          "winner_log_loss": 0.8922655415327484,
+          "podium_overlap": 0.7222222222222222,
+          "finish_order_spearman": 0.6535609857978278
+        },
+        "2026": {
+          "races": 23,
+          "winner_accuracy": 0.5652173913043478,
+          "winner_in_top_three": 0.9565217391304348,
+          "winner_log_loss": 1.0140133741692712,
+          "podium_overlap": 0.6521739130434782,
+          "finish_order_spearman": 0.7088846880907372
+        }
+      },
+      "versus_apex": {
+        "winner_accuracy": {
+          "apex_minus_model": -0.0,
+          "ci95_low": -0.06569343065693431,
+          "ci95_high": 0.06569343065693431,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": -0.0,
+          "ci95_low": -0.043795620437956206,
+          "ci95_high": 0.043795620437956206,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.05023058917036193,
+          "ci95_low": -0.12355151327009023,
+          "ci95_high": 0.02023180740503619,
+          "verdict": "not established"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.017031630170316305,
+          "ci95_low": -0.007299270072992699,
+          "ci95_high": 0.04136253041362531,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.011654565570615604,
+          "ci95_low": 0.0036843491767993594,
+          "ci95_high": 0.019703873297970402,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2021_2025": {
+        "winner_accuracy": {
+          "apex_minus_model": -0.017543859649122806,
+          "ci95_low": -0.08771929824561403,
+          "ci95_high": 0.05263157894736842,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": -0.0,
+          "ci95_low": -0.043859649122807015,
+          "ci95_high": 0.043859649122807015,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.06137564724946204,
+          "ci95_low": -0.14128459974362012,
+          "ci95_high": 0.017116637988094645,
+          "verdict": "not established"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.02631578947368421,
+          "ci95_low": 0.0,
+          "ci95_high": 0.05263157894736843,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.012777557929912493,
+          "ci95_low": 0.0034999230532471474,
+          "ci95_high": 0.0218903069076199,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2026": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.08695652173913043,
+          "ci95_low": -0.08695652173913043,
+          "ci95_high": 0.2608695652173913,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": -0.0,
+          "ci95_low": -0.13043478260869565,
+          "ci95_high": 0.13043478260869565,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": 0.005010133482568991,
+          "ci95_low": -0.18825833270030295,
+          "ci95_high": 0.1717262926281516,
+          "verdict": "not established"
+        },
+        "podium_overlap": {
+          "apex_minus_model": -0.028985507246376815,
+          "ci95_low": -0.08695652173913043,
+          "ci95_high": 0.028985507246376815,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.006088429528883197,
+          "ci95_low": -0.0075614366729678684,
+          "ci95_high": 0.01895269192055581,
+          "verdict": "not established"
+        }
+      }
+    },
+    {
+      "id": "gradient_boosting",
+      "name": "Gradient boosting",
+      "kind": "classifier",
+      "uses": "eight common inputs",
+      "settings": "scikit-learn defaults: 100 trees, depth 3, learning rate 0.1",
+      "probabilities": "uncalibrated",
+      "log_loss_by_calibration": {
+        "uncalibrated": 1.265512935682058,
+        "calibrated": 1.301218215506795
+      },
+      "overall": {
+        "races": 137,
+        "winner_accuracy": 0.5547445255474452,
+        "winner_in_top_three": 0.927007299270073,
+        "winner_log_loss": 1.265512935682058,
+        "podium_overlap": 0.6374695863746958,
+        "finish_order_spearman": 0.664241523285436
+      },
+      "season_2026": {
+        "races": 23,
+        "winner_accuracy": 0.6086956521739131,
+        "winner_in_top_three": 0.9565217391304348,
+        "winner_log_loss": 1.0111903522979182,
+        "podium_overlap": 0.6231884057971013,
+        "finish_order_spearman": 0.7047111678491642
+      },
+      "by_season": {
+        "2021": {
+          "races": 22,
+          "winner_accuracy": 0.3181818181818182,
+          "winner_in_top_three": 0.8636363636363636,
+          "winner_log_loss": 1.8584280802679591,
+          "podium_overlap": 0.6363636363636362,
+          "finish_order_spearman": 0.6602870813397129
+        },
+        "2022": {
+          "races": 22,
+          "winner_accuracy": 0.45454545454545453,
+          "winner_in_top_three": 0.9090909090909091,
+          "winner_log_loss": 1.429121326444443,
+          "podium_overlap": 0.6212121212121211,
+          "finish_order_spearman": 0.5594326725905673
+        },
+        "2023": {
+          "races": 22,
+          "winner_accuracy": 0.8181818181818182,
+          "winner_in_top_three": 1.0,
+          "winner_log_loss": 0.5883665098504979,
+          "podium_overlap": 0.606060606060606,
+          "finish_order_spearman": 0.6613237639553429
+        },
+        "2024": {
+          "races": 24,
+          "winner_accuracy": 0.5416666666666666,
+          "winner_in_top_three": 0.8333333333333334,
+          "winner_log_loss": 1.7565424768859572,
+          "podium_overlap": 0.5972222222222222,
+          "finish_order_spearman": 0.7413533834586467
+        },
+        "2025": {
+          "races": 24,
+          "winner_accuracy": 0.5833333333333334,
+          "winner_in_top_three": 1.0,
+          "winner_log_loss": 0.9454468531642952,
+          "podium_overlap": 0.736111111111111,
+          "finish_order_spearman": 0.6507205513784461
+        },
+        "2026": {
+          "races": 23,
+          "winner_accuracy": 0.6086956521739131,
+          "winner_in_top_three": 0.9565217391304348,
+          "winner_log_loss": 1.0111903522979182,
+          "podium_overlap": 0.6231884057971013,
+          "finish_order_spearman": 0.7047111678491642
+        }
+      },
+      "versus_apex": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.06569343065693431,
+          "ci95_low": 0.0,
+          "ci95_high": 0.13138686131386862,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": -0.0072992700729927005,
+          "ci95_low": -0.043795620437956206,
+          "ci95_high": 0.029197080291970802,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.14146653508044893,
+          "ci95_low": -0.23916225777046451,
+          "ci95_high": -0.046723420010609085,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.0437956204379562,
+          "ci95_low": 0.0121654501216545,
+          "ci95_high": 0.0754257907542579,
+          "verdict": "APEX better"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.018366608364771008,
+          "ci95_low": 0.009266794550497292,
+          "ci95_high": 0.027624354841403725,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2021_2025": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.07017543859649122,
+          "ci95_low": -0.008771929824561403,
+          "ci95_high": 0.14912280701754385,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": -0.008771929824561403,
+          "ci95_low": -0.043859649122807015,
+          "ci95_high": 0.02631578947368421,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.17158840244878695,
+          "ci95_low": -0.28514496804062206,
+          "ci95_high": -0.06428349707245926,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.05263157894736842,
+          "ci95_low": 0.017543859649122806,
+          "ci95_high": 0.08771929824561403,
+          "verdict": "APEX better"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.020001758782922204,
+          "ci95_low": 0.0094992964868311,
+          "ci95_high": 0.030374236028668136,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2026": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.043478260869565216,
+          "ci95_low": -0.08695652173913043,
+          "ci95_high": 0.17391304347826086,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": -0.0,
+          "ci95_low": -0.13043478260869565,
+          "ci95_high": 0.13043478260869565,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": 0.007833155353921976,
+          "ci95_low": -0.15522579095289973,
+          "ci95_high": 0.16539758590915316,
+          "verdict": "not established"
+        },
+        "podium_overlap": {
+          "apex_minus_model": -2.413528314402514e-18,
+          "ci95_low": -0.07246376811594203,
+          "ci95_high": 0.07246376811594202,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.010261949770456389,
+          "ci95_low": -0.005941128814474747,
+          "ci95_high": 0.026415928117251387,
+          "verdict": "not established"
+        }
+      }
+    },
+    {
+      "id": "lambdarank",
+      "name": "LightGBM LambdaRank",
+      "kind": "ranker",
+      "uses": "all APEX feature columns",
+      "settings": "200 trees, 15 leaves, learning rate 0.05, default exponential gain",
+      "probabilities": "uncalibrated",
+      "log_loss_by_calibration": {
+        "uncalibrated": 1.2483800424288634,
+        "calibrated": 1.275115624012293
+      },
+      "overall": {
+        "races": 137,
+        "winner_accuracy": 0.6058394160583942,
+        "winner_in_top_three": 0.8832116788321168,
+        "winner_log_loss": 1.2483800424288634,
+        "podium_overlap": 0.6545012165450123,
+        "finish_order_spearman": 0.6709585264045835
+      },
+      "season_2026": {
+        "races": 23,
+        "winner_accuracy": 0.6956521739130435,
+        "winner_in_top_three": 0.9130434782608695,
+        "winner_log_loss": 1.0463770095444587,
+        "podium_overlap": 0.6086956521739129,
+        "finish_order_spearman": 0.7023543564186288
+      },
+      "by_season": {
+        "2021": {
+          "races": 22,
+          "winner_accuracy": 0.5454545454545454,
+          "winner_in_top_three": 0.8181818181818182,
+          "winner_log_loss": 1.805640208068567,
+          "podium_overlap": 0.6666666666666665,
+          "finish_order_spearman": 0.6629300524037366
+        },
+        "2022": {
+          "races": 22,
+          "winner_accuracy": 0.45454545454545453,
+          "winner_in_top_three": 0.8636363636363636,
+          "winner_log_loss": 1.329784447447465,
+          "podium_overlap": 0.6666666666666665,
+          "finish_order_spearman": 0.5962292093871041
+        },
+        "2023": {
+          "races": 22,
+          "winner_accuracy": 0.8636363636363636,
+          "winner_in_top_three": 1.0,
+          "winner_log_loss": 0.5243800215005094,
+          "podium_overlap": 0.6515151515151515,
+          "finish_order_spearman": 0.6512645249487354
+        },
+        "2024": {
+          "races": 24,
+          "winner_accuracy": 0.4166666666666667,
+          "winner_in_top_three": 0.7916666666666666,
+          "winner_log_loss": 1.6972382266404604,
+          "podium_overlap": 0.6527777777777777,
+          "finish_order_spearman": 0.7446637426900584
+        },
+        "2025": {
+          "races": 24,
+          "winner_accuracy": 0.6666666666666666,
+          "winner_in_top_three": 0.9166666666666666,
+          "winner_log_loss": 1.0713322608123659,
+          "podium_overlap": 0.6805555555555555,
+          "finish_order_spearman": 0.6610797827903091
+        },
+        "2026": {
+          "races": 23,
+          "winner_accuracy": 0.6956521739130435,
+          "winner_in_top_three": 0.9130434782608695,
+          "winner_log_loss": 1.0463770095444587,
+          "podium_overlap": 0.6086956521739129,
+          "finish_order_spearman": 0.7023543564186288
+        }
+      },
+      "versus_apex": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.014598540145985401,
+          "ci95_low": -0.043795620437956206,
+          "ci95_high": 0.072992700729927,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.0364963503649635,
+          "ci95_low": 0.0,
+          "ci95_high": 0.08029197080291971,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.12433364182725416,
+          "ci95_low": -0.20378505241337921,
+          "ci95_high": -0.04835259106614935,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.026763990267639905,
+          "ci95_low": 0.0,
+          "ci95_high": 0.05352798053527981,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.011649605245623203,
+          "ci95_low": 0.0036756577618709736,
+          "ci95_high": 0.020171030704194768,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2021_2025": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.02631578947368421,
+          "ci95_low": -0.043859649122807015,
+          "ci95_high": 0.09649122807017543,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.03508771929824561,
+          "ci95_low": -0.008771929824561403,
+          "ci95_high": 0.08771929824561403,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.1438998104105578,
+          "ci95_low": -0.2354031065740067,
+          "ci95_high": -0.05575801503873742,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.029239766081871347,
+          "ci95_low": 0.0,
+          "ci95_high": 0.058479532163742694,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.01145407378094357,
+          "ci95_low": 0.0017455370883348597,
+          "ci95_high": 0.02156284351228947,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2026": {
+        "winner_accuracy": {
+          "apex_minus_model": -0.043478260869565216,
+          "ci95_low": -0.13043478260869565,
+          "ci95_high": 0.0,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.043478260869565216,
+          "ci95_low": 0.0,
+          "ci95_high": 0.13043478260869565,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.027353501892618846,
+          "ci95_low": -0.13929502131073376,
+          "ci95_high": 0.10533154794407365,
+          "verdict": "not established"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.014492753623188404,
+          "ci95_low": -0.05797101449275363,
+          "ci95_high": 0.08695652173913043,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.01261876120099182,
+          "ci95_low": 0.0012275059534038756,
+          "ci95_high": 0.024255517639260555,
+          "verdict": "APEX better"
+        }
+      }
+    },
+    {
+      "id": "lambdarank_linear",
+      "name": "LightGBM LambdaRank (linear gain)",
+      "kind": "ranker",
+      "uses": "all APEX feature columns",
+      "settings": "as above, but every finishing place counts equally",
+      "probabilities": "calibrated",
+      "log_loss_by_calibration": {
+        "uncalibrated": 1.3946785160812503,
+        "calibrated": 1.354646894725105
+      },
+      "overall": {
+        "races": 137,
+        "winner_accuracy": 0.5255474452554745,
+        "winner_in_top_three": 0.8759124087591241,
+        "winner_log_loss": 1.354646894725105,
+        "podium_overlap": 0.6447688564476886,
+        "finish_order_spearman": 0.6683353677173516
+      },
+      "season_2026": {
+        "races": 23,
+        "winner_accuracy": 0.5652173913043478,
+        "winner_in_top_three": 0.9130434782608695,
+        "winner_log_loss": 1.2472880503369594,
+        "podium_overlap": 0.6086956521739129,
+        "finish_order_spearman": 0.6990646404635064
+      },
+      "by_season": {
+        "2021": {
+          "races": 22,
+          "winner_accuracy": 0.4090909090909091,
+          "winner_in_top_three": 0.7272727272727273,
+          "winner_log_loss": 1.8491583056132332,
+          "podium_overlap": 0.6363636363636362,
+          "finish_order_spearman": 0.6594326725905671
+        },
+        "2022": {
+          "races": 22,
+          "winner_accuracy": 0.45454545454545453,
+          "winner_in_top_three": 0.9090909090909091,
+          "winner_log_loss": 1.3264315473820716,
+          "podium_overlap": 0.6969696969696968,
+          "finish_order_spearman": 0.5812941444520393
+        },
+        "2023": {
+          "races": 22,
+          "winner_accuracy": 0.8181818181818182,
+          "winner_in_top_three": 1.0,
+          "winner_log_loss": 0.5591276607603477,
+          "podium_overlap": 0.6818181818181818,
+          "finish_order_spearman": 0.6533264980633402
+        },
+        "2024": {
+          "races": 24,
+          "winner_accuracy": 0.2916666666666667,
+          "winner_in_top_three": 0.75,
+          "winner_log_loss": 1.9037868869174936,
+          "podium_overlap": 0.5416666666666666,
+          "finish_order_spearman": 0.7372807017543859
+        },
+        "2025": {
+          "races": 24,
+          "winner_accuracy": 0.625,
+          "winner_in_top_three": 0.9583333333333334,
+          "winner_log_loss": 1.210180367956045,
+          "podium_overlap": 0.7083333333333334,
+          "finish_order_spearman": 0.6716478696741853
+        },
+        "2026": {
+          "races": 23,
+          "winner_accuracy": 0.5652173913043478,
+          "winner_in_top_three": 0.9130434782608695,
+          "winner_log_loss": 1.2472880503369594,
+          "podium_overlap": 0.6086956521739129,
+          "finish_order_spearman": 0.6990646404635064
+        }
+      },
+      "versus_apex": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.0948905109489051,
+          "ci95_low": 0.029197080291970802,
+          "ci95_high": 0.16058394160583941,
+          "verdict": "APEX better"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.043795620437956206,
+          "ci95_low": -0.0072992700729927005,
+          "ci95_high": 0.0948905109489051,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.23060049412349554,
+          "ci95_low": -0.34181235305030355,
+          "ci95_high": -0.12589748344526472,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.0364963503649635,
+          "ci95_low": 0.007299270072992699,
+          "ci95_high": 0.06812652068126519,
+          "verdict": "APEX better"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.014272763932855132,
+          "ci95_low": 0.005116301724855404,
+          "ci95_high": 0.02371814518697713,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2021_2025": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.09649122807017543,
+          "ci95_low": 0.017543859649122806,
+          "ci95_high": 0.17543859649122806,
+          "verdict": "APEX better"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.043859649122807015,
+          "ci95_low": -0.008771929824561403,
+          "ci95_high": 0.10526315789473684,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.23107178257158903,
+          "ci95_low": -0.3591883499241034,
+          "ci95_high": -0.10925936903917463,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.04093567251461988,
+          "ci95_low": 0.008771929824561403,
+          "ci95_high": 0.07309941520467837,
+          "verdict": "APEX better"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.013942751615881809,
+          "ci95_low": 0.0032976630171921016,
+          "ci95_high": 0.024579101261926736,
+          "verdict": "APEX better"
+        }
+      },
+      "versus_apex_2026": {
+        "winner_accuracy": {
+          "apex_minus_model": 0.08695652173913043,
+          "ci95_low": 0.0,
+          "ci95_high": 0.21739130434782608,
+          "verdict": "not established"
+        },
+        "winner_in_top_three": {
+          "apex_minus_model": 0.043478260869565216,
+          "ci95_low": 0.0,
+          "ci95_high": 0.13043478260869565,
+          "verdict": "not established"
+        },
+        "winner_log_loss": {
+          "apex_minus_model": -0.2282645426851192,
+          "ci95_low": -0.3757318232966822,
+          "ci95_high": -0.08193404041330564,
+          "verdict": "APEX better"
+        },
+        "podium_overlap": {
+          "apex_minus_model": 0.014492753623188404,
+          "ci95_low": -0.07246376811594202,
+          "ci95_high": 0.10144927536231885,
+          "verdict": "not established"
+        },
+        "finish_order_spearman": {
+          "apex_minus_model": 0.015908477156114223,
+          "ci95_low": 0.00206221000171852,
+          "ci95_high": 0.02936194240542068,
+          "verdict": "APEX better"
+        }
+      }
+    }
+  ],
+  "verdict_counts": {
+    "APEX better": 31,
+    "not established": 19,
+    "APEX worse": 0
+  },
+  "verdict_counts_2026": {
+    "APEX better": 18,
+    "not established": 32,
+    "APEX worse": 0
+  },
+  "best_competitor_by_metric": {
+    "winner_accuracy": {
+      "id": "random_forest",
+      "value": 0.6204379562043796,
+      "apex_minus_model": -0.0,
+      "ci95_low": -0.06569343065693431,
+      "ci95_high": 0.06569343065693431,
+      "verdict": "not established"
+    },
+    "winner_in_top_three": {
+      "id": "gradient_boosting",
+      "value": 0.927007299270073,
+      "apex_minus_model": -0.0072992700729927005,
+      "ci95_low": -0.043795620437956206,
+      "ci95_high": 0.029197080291970802,
+      "verdict": "not established"
+    },
+    "winner_log_loss": {
+      "id": "random_forest",
+      "value": 1.1742769897719711,
+      "apex_minus_model": -0.05023058917036193,
+      "ci95_low": -0.12355151327009023,
+      "ci95_high": 0.02023180740503619,
+      "verdict": "not established"
+    },
+    "podium_overlap": {
+      "id": "logistic_regression",
+      "value": 0.6788321167883211,
+      "apex_minus_model": 0.002433090024330901,
+      "ci95_low": -0.017031630170316305,
+      "ci95_high": 0.021897810218978107,
+      "verdict": "not established"
+    },
+    "finish_order_spearman": {
+      "id": "logistic_regression",
+      "value": 0.6829723106126587,
+      "apex_minus_model": -0.00036417896245186543,
+      "ci95_low": -0.008195110008945215,
+      "ci95_high": 0.0074612559571803775,
+      "verdict": "not established"
+    }
+  },
+  "no_established_difference_on_any_metric": [
+    "logistic_regression"
+  ],
+  "notes": [
+    "The competitors are reimplementations of commonly published kinds of model with ordinary settings, not other people's code. A particular published project may do better or worse.",
+    "50 comparisons are made at 95% without correction, so a few verdicts could be chance. The comparisons are also correlated: same races, same APEX forecasts.",
+    "APEX's design was chosen on 2021-2025 races, which favours it there. 2026 is reported alone, but 23 races can only establish large differences.",
+    "The competitors were not tuned; tuning them could narrow the gap.",
+    "The competitors use APEX's cleaned data and form features, which is better input than many have.",
+    "The championship leader, last winner and Elo do not use the starting grid; the other models do.",
+    "For a rule, each driver's win probability is how often that rank of the rule won in earlier races.",
+    "For each competitor the better of its calibrated and uncalibrated log loss is used, chosen after the fact in its favour.",
+    "Standings count Grand Prix points only; sprint points are not in the feature table.",
+    "Classifiers use a separate winner classifier, podium classifier and finishing-position regressor."
+  ]
+}
