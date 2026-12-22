@@ -113,3 +113,35 @@ def test_season_drivers_sorted_by_expected_points(tmp_path):
     drivers = export_site_data(RUNS, tmp_path)["season"]["drivers"]
     expected = [d["expected_points"] for d in drivers]
     assert expected == sorted(expected, reverse=True)
+
+
+def test_tracks_have_outline_and_measured_wear(tmp_path):
+    tracks = export_site_data(RUNS, tmp_path)["tracks"]
+    assert list(tracks) == ["losail", "bahrain", "suzuka", "monza", "silverstone"]
+    losail = tracks["losail"]
+    assert losail["name"] == "Losail International Circuit"
+    assert losail["gp"] == "Qatar Grand Prix"
+    assert losail["races"] == 5
+    assert round(losail["deg20"], 2) == 0.69
+    assert losail["deg20_range"] == "-1.24 to 1.54"
+    assert round(losail["deg"] * 20 + losail["quad"] * 400, 2) == 0.68
+    assert len(losail["outline"]) == 240
+    # metres around the centre: a 5.38 km lap is a few km across, not degrees
+    xs = [p[0] for p in losail["outline"]]
+    assert 500 < max(xs) - min(xs) < 4000
+    length = sum(
+        ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
+        for a, b in zip(losail["outline"], losail["outline"][1:] + losail["outline"][:1])
+    )
+    assert abs(length / 1000 - losail["length_km"]) < 0.35
+
+
+def test_missing_track_outline_names_the_circuit(tmp_path):
+    reference = tmp_path / "reference"
+    reference.mkdir()
+    geo = json.loads((ROOT / "data" / "reference" / "f1-circuits.geojson").read_text())
+    geo["features"] = [f for f in geo["features"] if f["properties"]["id"] != "it-1922"]
+    (reference / "f1-circuits.geojson").write_text(json.dumps(geo))
+    with pytest.raises(KeyError, match="monza"):
+        export_site_data(RUNS, tmp_path / "out", reference=reference)
+    assert not (tmp_path / "out").exists()

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -26,7 +27,21 @@ INPUTS = {
     "season_table": "season_forecast_2026/driver_forecast.csv",
     "strategy": "strategy_validation/summary.json",
     "fit": "fit_diagnostics/summary.json",
+    "race_pace": "race_pace/circuits.csv",
+    "layouts": "track_layout/layouts.csv",
 }
+
+REFERENCE = Path(__file__).resolve().parents[1] / "data" / "reference"
+TRACK_OUTLINES = "f1-circuits.geojson"
+# Circuits shown in the site's lap view, in display order, with their f1-circuits ids.
+LAP_VIEW_CIRCUITS = {
+    "losail": "qa-2004",
+    "bahrain": "bh-2002",
+    "suzuka": "jp-1962",
+    "monza": "it-1922",
+    "silverstone": "gb-1948",
+}
+OUTLINE_POINTS = 240
 
 
 def _read_table(path: Path, text_columns: tuple[str, ...]) -> pd.DataFrame:
@@ -172,10 +187,60 @@ def _fit(summary: dict) -> dict:
     }
 
 
-def export_site_data(runs: Path, out: Path) -> dict[str, dict]:
+def _outline(coordinates: list) -> list[list[float]]:
+    """A closed lon/lat centreline as OUTLINE_POINTS evenly spaced points, in metres
+    east and south of its centre (south so that screen y grows downwards)."""
+    lat0 = sum(p[1] for p in coordinates) / len(coordinates)
+    lon0 = sum(p[0] for p in coordinates) / len(coordinates)
+    east = 111_320 * math.cos(math.radians(lat0))
+    points = [((p[0] - lon0) * east, (p[1] - lat0) * 110_540) for p in coordinates]
+    if points[0] == points[-1]:
+        points = points[:-1]
+    ring = points + points[:1]
+    distance = [0.0]
+    for a, b in zip(ring, ring[1:]):
+        distance.append(distance[-1] + math.dist(a, b))
+    total, out, j = distance[-1], [], 0
+    for k in range(OUTLINE_POINTS):
+        target = total * k / OUTLINE_POINTS
+        while distance[j + 1] < target:
+            j += 1
+        a, b = ring[j], ring[j + 1]
+        t = (target - distance[j]) / ((distance[j + 1] - distance[j]) or 1.0)
+        out.append([round(a[0] + (b[0] - a[0]) * t, 1), round(-(a[1] + (b[1] - a[1]) * t), 1)])
+    return out
+
+
+def _tracks(geojson: dict, pace: pd.DataFrame, layouts: pd.DataFrame) -> dict:
+    features = {f["properties"]["id"]: f for f in geojson["features"]}
+    pace, layouts = pace.set_index("circuit"), layouts.set_index("circuit")
+    tracks = {}
+    for circuit, feature_id in LAP_VIEW_CIRCUITS.items():
+        if feature_id not in features:
+            raise KeyError(f"no track outline {feature_id} for {circuit} in {TRACK_OUTLINES}")
+        if circuit not in pace.index or circuit not in layouts.index:
+            raise KeyError(f"no race-pace or layout row for {circuit}")
+        p, layout = pace.loc[circuit], layouts.loc[circuit]
+        tracks[circuit] = {
+            "name": layout["name"],
+            "gp": p["track"],
+            "races": int(p["races"]),
+            "length_km": float(layout["length_km"]),
+            "corners": int(layout["corners"]),
+            "deg": float(p["deg_s_per_lap"]),
+            "quad": float(p["deg_quad_s_per_lap2"]),
+            "deg20": float(p["deg_at_20_laps_s"]),
+            "deg20_range": p["deg_at_20_laps_range"],
+            "outline": _outline(features[feature_id]["geometry"]["coordinates"]),
+        }
+    return tracks
+
+
+def export_site_data(runs: Path, out: Path, reference: Path = REFERENCE) -> dict[str, dict]:
     """Write the site's JSON files into ``out`` and return the payloads by file stem."""
-    runs, out = Path(runs), Path(out)
+    runs, out, reference = Path(runs), Path(out), Path(reference)
     paths = {name: runs / relative for name, relative in INPUTS.items()}
+    paths["outlines"] = reference / TRACK_OUTLINES
     for path in paths.values():
         if not path.is_file():
             raise FileNotFoundError(str(path))
@@ -194,6 +259,11 @@ def export_site_data(runs: Path, out: Path) -> dict[str, dict]:
         "season": _season(load("season_summary"), _read_table(paths["season_table"], ("driver", "team", "title_status"))),
         "strategy": _strategy(load("strategy")),
         "fit": _fit(load("fit")),
+        "tracks": _tracks(
+            load("outlines"),
+            _read_table(paths["race_pace"], ("circuit", "track", "deg_at_20_laps_range")),
+            _read_table(paths["layouts"], ("circuit", "name")),
+        ),
     }
     payloads = {stem: _round(payload) for stem, payload in payloads.items()}
     out.mkdir(parents=True, exist_ok=True)
