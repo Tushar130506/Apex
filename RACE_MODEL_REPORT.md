@@ -599,10 +599,10 @@ compound figures (`runs/strategy_validation_generic_compounds/`).
 **Qatar 2026 (29 November, not among the validated races: the validation was
 run before it was in the race-pace table, and each target sees only earlier
 races, so adding it changes none of those results).** All eight lead-lap
-finishers stopped twice, six of them under the lap-11 safety car, because of
+finishers stopped twice, six of them under the lap-11 virtual safety car, because of
 the 27-lap limit; six ran medium, hard, hard. With the limit and measured
 compounds the simulator chose two stops for every driver (right), on laps 19
-and 39 against a real lap 11 driven by the safety car. Untuned it chose
+and 39 against a real lap 11 driven by the virtual safety car. Untuned it chose
 medium, hard, hard, the real sequence; tuned (wear x2.0, 15 s per stop) it
 chose softs for both stints. Without the limit it chose one stop (wrong).
 (`python scripts/check_race_strategy.py --race-id 2026_22 --circuit losail`,
