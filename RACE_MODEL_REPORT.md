@@ -679,12 +679,19 @@ Protocol:
   changed in the stoppage). Periods come from OpenF1 race control
   (`track_status_segments`): an SC from code 4 until the code changes, a VSC
   from 6 through its ending (7). A VSC that becomes a safety car is two
-  periods (3 cases). 83 periods; 17 left out: 10 began on the opening lap
+  periods (3 cases, all in training); the VSC window ends on the lap the SC
+  window starts, so 16 training stops count as a pit in both. Scoring them
+  differently moves (g) minus (d) between -0.024 and +0.004 and changes no
+  verdict. 83 periods; 17 left out: 10 began on the opening lap
   (a start or first-lap incident, where lap 1 timing is incomplete), 1 had
   no lap timing at its start, and 6 had no eligible driver (5 within 5 laps
   of the end; and Qatar 2025's lap-7 safety car, under which 16 of the 18
   classified finishers with a matched plan pitted, because no plan pitting
-  that lap on the simulator's two-lap grid meets the 25-lap stint limit). None ended in a red flag.
+  that lap on the simulator's two-lap grid meets the 25-lap stint limit). None ended in a red flag. That exclusion
+  favours the baselines: on a one-lap grid the simulator says pit for all 18
+  (gain about +12 s); adding them to the test set gives (f) minus (d)
+  +0.038 (-0.056 to +0.134) and (g) minus (d) -0.025 (-0.065 to +0.019),
+  verdicts unchanged.
 - Drivers: classified finishers on the lead lap when the period started
   (they finish that lap before the leader finishes the next one, from OpenF1
   lap start times), with at least 5 laps left after it, and a real plan from
@@ -703,7 +710,7 @@ Protocol:
   compounds already run, with the new `RaceState.neutralised_laps`: this lap
   and the next k-1 are slow and a stop on them costs `sc_pit_loss_factor`
   (0.45) of the pit loss. k is the median length (laps of the leader) of
-  earlier periods of the same kind: 3-4 laps for an SC, 2 for a VSC (the
+  earlier periods of the same kind: 3-4 laps for an SC, 1-2 for a VSC (the
   simulator's default 4 for the first period of each kind). Gain = best
   expected time with no stop in those k laps minus best expected time
   pitting this lap (300 draws, seed 0).
@@ -756,8 +763,10 @@ right for 83% of SC and 66% of VSC test decisions), but a regression on the
 same state, which learns that SC periods and older tyres mean stops, does as
 well or better, and the gain adds little on top (in (g) the gain's weight
 falls from 0.17 to 0.08 per second). The simulator over-calls stops (122
-false pits against 42 missed among 591 test decisions); it knows nothing of
-track position, which is what a stop under a short VSC usually costs.
+false pits against 42 missed among 591 test decisions), and 113 of the 122
+false pits are under a VSC: the simulator gives a VSC the same slowdown
+(1.35) and pit-loss factor (0.45) as a safety car, which overstates what a
+VSC stop saves. It also knows nothing of track position.
 Files: `runs/safety_car_decisions/` (`rows.csv` one row per driver decision
 with state, gain, outcome and every method's probability; `events.csv`
 every period and why any was left out; `summary.json` all figures, counts
