@@ -264,7 +264,237 @@ def strategy_validation(runs: Path = RUNS) -> StrategyValidation | None:
     )
 
 
+
+@dataclass(frozen=True)
+class SeasonFinal:
+    season: int
+    races: int
+    sprints: int
+    drivers: pd.DataFrame          # position, driver, team, points, wins
+    constructors: pd.DataFrame     # position, team, points, wins
+    matches_official: bool         # checked against the official totals and none differed
+
+
+def season_final(season: int, runs: Path = RUNS) -> SeasonFinal | None:
+    """Final standings of a finished season (``scripts/final_standings.py``)."""
+    folder = Path(runs) / f"season_final_{season}"
+    paths = [folder / name for name in ("summary.json", "drivers.csv", "constructors.csv")]
+    if not all(path.exists() for path in paths):
+        return None
+    summary = json.loads(paths[0].read_text(encoding="utf-8"))
+    checked = [summary.get(f"{kind}s_checked") for kind in ("driver", "constructor")]
+    different = [summary.get(f"{kind}s_different_from_official") for kind in ("driver", "constructor")]
+    tables = []
+    for path, columns in ((paths[1], ["position", "driver", "team", "points", "wins"]),
+                          (paths[2], ["position", "team", "points", "wins"])):
+        table = pd.read_csv(path)
+        tables.append(table[[column for column in columns if column in table]])
+    return SeasonFinal(
+        season=int(season), races=int(summary.get("races", 0)), sprints=int(summary.get("sprints", 0)),
+        drivers=tables[0], constructors=tables[1],
+        matches_official=all(checked) and all(item == [] for item in different),
+    )
+
+
+def latest_season_final(runs: Path = RUNS) -> SeasonFinal | None:
+    seasons = [int(path.name.rsplit("_", 1)[1]) for path in Path(runs).glob("season_final_*")
+               if path.name.rsplit("_", 1)[1].isdigit()]
+    return next((final for final in (season_final(year, runs) for year in sorted(seasons, reverse=True)) if final), None)
+
+
+def outlook_against_final(outlook: SeasonForecast, final: SeasonFinal) -> pd.DataFrame:
+    """The stored season forecast next to what happened, per driver."""
+    columns = ["driver", "current_points", "expected_final_points", "win_probability"]
+    before = outlook.drivers[[column for column in columns if column in outlook.drivers]]
+    table = final.drivers.merge(before, on="driver", how="left")
+    if "expected_final_points" in table:
+        table["forecast_error"] = table["expected_final_points"] - table["points"]
+    return table
+
+
+SAVED = {"qualifying": "Before qualifying", "race": "Between qualifying and the race", "": "Not shown to be pre-race"}
+
+
+def forecast_scorecard(runs: Path = RUNS) -> pd.DataFrame:
+    """Stored race forecasts against results (``scripts/score_forecasts.py``), oldest first.
+
+    ``saved`` says when git shows the file was committed. Only forecasts with
+    ``pre_race`` true count as forecasts.
+    """
+    path = Path(runs) / "forecast_scorecard" / "scorecard.csv"
+    if not path.exists():
+        return pd.DataFrame()
+    table = pd.read_csv(path)
+    for column in ("pre_race", "pre_qualifying", "winner_correct"):
+        table[column] = table[column].astype(str).str.lower().eq("true") if column in table else False
+    table["saved"] = [
+        SAVED["qualifying" if quali and race else "race" if race else ""]
+        for race, quali in zip(table["pre_race"], table["pre_qualifying"])
+    ]
+    order = table["race_id"].map(_order)
+    return table.assign(_order=order).sort_values(["_order", "forecast"]).drop(columns="_order").reset_index(drop=True)
+
+
+@dataclass(frozen=True)
+class ModelBenchmark:
+    races: int
+    first_race: str
+    last_race: str
+    labels: dict[str, str]         # metric key -> label
+    lower_is_better: list[str]     # metric keys where less is better
+    scores: pd.DataFrame           # model, uses, one column per metric; APEX first
+    verdicts: pd.DataFrame         # model, one column per metric: "APEX better", "not established", "APEX worse"
+    counts: dict[str, int]
+    level_with_apex: list[str]     # models with no established difference on any metric
+    notes: list[str]
+
+
+def model_benchmark(runs: Path = RUNS) -> ModelBenchmark | None:
+    """APEX against publicly available kinds of model (``scripts/benchmark_models.py``).
+
+    Returns None when the file is missing, being rewritten or has no models.
+    """
+    path = Path(runs) / "model_benchmark" / "summary.json"
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    models, apex = report.get("models") or [], report.get("apex") or {}
+    if not models or not apex.get("overall"):
+        return None
+    metrics = report.get("metrics") or {}
+    labels = {key: value.get("label", key) for key, value in metrics.items() if key in apex["overall"]}
+    scores = [{"model": apex.get("name", "APEX"), "uses": "grid, session pace, form",
+               **{key: apex["overall"].get(key) for key in labels}}]
+    verdicts = []
+    for model in models:
+        name = model.get("name", model.get("id"))
+        scores.append({"model": name, "uses": model.get("uses", ""),
+                       **{key: model.get("overall", {}).get(key) for key in labels}})
+        verdicts.append({"model": name, **{key: model.get("versus_apex", {}).get(key, {}).get("verdict", "")
+                                           for key in labels}})
+    names = {model.get("id"): model.get("name", model.get("id")) for model in models}
+    protocol = report.get("protocol") or {}
+    return ModelBenchmark(
+        races=int(apex["overall"].get("races") or protocol.get("races") or 0),
+        first_race=str(protocol.get("first_race", "")), last_race=str(protocol.get("last_race", "")),
+        labels=labels, lower_is_better=[key for key in labels if metrics[key].get("higher_is_better") is False],
+        scores=pd.DataFrame(scores), verdicts=pd.DataFrame(verdicts),
+        counts={str(key): int(value) for key, value in (report.get("verdict_counts") or {}).items()},
+        level_with_apex=[names.get(item, str(item))
+                         for item in report.get("no_established_difference_on_any_metric") or []],
+        notes=[str(note) for note in report.get("notes") or []],
+    )
+
+
+PREDICTION_COLUMNS = [
+    "race_id", "season", "track", "driver", "team", "team_canonical", "grid_position", "quali_rank",
+    "practice_rank", "driver_points_fast", "race_probability", "podium_probability", "points_probability",
+    "expected_position", "predicted_position", "finish_position", "classified", "status", "points",
+    "training_races", "training_through_race",
+]
+
+
+def race_predictions(runs: Path = RUNS) -> pd.DataFrame:
+    """The published race-order model's walk-forward predictions, one row per driver and race.
+
+    Each race was predicted by a model fitted on earlier races only
+    (``scripts/evaluate_race_model.py``); results sit next to them. Sorted by race.
+    """
+    path = Path(runs) / "race_order_walk_forward" / "race_predictions.parquet"
+    if not path.exists():
+        return pd.DataFrame(columns=["race_id", "season", "track", "driver"])
+    table = pd.read_parquet(path)
+    table = table[[column for column in PREDICTION_COLUMNS if column in table]].copy()
+    table["round"] = table["race_id"].str.split("_").str[1].astype(int)
+    return table.sort_values(["season", "round", "predicted_position"]).reset_index(drop=True)
+
+
+def grand_prix_points(predictions: pd.DataFrame, season: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(drivers, constructors) by Grand Prix points of a season. Sprint points are not in these files."""
+    rows = predictions[predictions["season"].eq(season)]
+    if rows.empty or "points" not in rows:
+        return pd.DataFrame(), pd.DataFrame()
+    rows = rows.assign(points=pd.to_numeric(rows["points"], errors="coerce").fillna(0),
+                       win=pd.to_numeric(rows["finish_position"], errors="coerce").eq(1))
+    tables = []
+    for key in ("driver", "team"):
+        table = (rows.groupby(key, as_index=False).agg(points=("points", "sum"), wins=("win", "sum"))
+                 .sort_values(["points", "wins"], ascending=False).reset_index(drop=True))
+        table.insert(0, "position", range(1, len(table) + 1))
+        tables.append(table)
+    return tables[0], tables[1]
+
+
+def title_odds(season: int, runs: Path = RUNS, top: int = 4) -> pd.DataFrame:
+    """Title probability before each race for the drivers who were ever most likely (walk-forward)."""
+    path = Path(runs) / "race_order_championship_walk_forward" / "wdc_checkpoints.parquet"
+    if not path.exists():
+        return pd.DataFrame()
+    table = pd.read_parquet(path, columns=["season", "before_race_id", "driver", "win_probability"])
+    table = table[table["season"].eq(season)]
+    table["round"] = table["before_race_id"].str.split("_").str[1].astype(int)
+    best = table.groupby("driver")["win_probability"].max().nlargest(top).index
+    return table[table["driver"].isin(best)].sort_values(["round", "driver"]).reset_index(drop=True)
+
+
+# --- lap tables ------------------------------------------------------------
+
+def with_session(laps: pd.DataFrame) -> pd.DataFrame:
+    """Adds ``race_id``, ``round`` and ``session`` from the session id."""
+    parts = laps["session_id"].astype(str).str.extract(r"^[a-z0-9]+_(\d{4})_(\d+)_(.+)$")
+    return laps.assign(race_id=parts[0] + "_" + parts[1],
+                       round=pd.to_numeric(parts[1], errors="coerce").fillna(0).astype(int),
+                       session=parts[2].fillna("Other"))
+
+
+def stints(laps: pd.DataFrame) -> pd.DataFrame:
+    """One row per driver and stint of one session: laps run, compound and median clean lap."""
+    laps = laps[laps["stint_id"].gt(0)]
+    if laps.empty:
+        return pd.DataFrame(columns=["driver", "stint_id", "compound", "first_lap", "last_lap", "laps",
+                                     "start_age", "median_lap_s"])
+    clean = laps["lap_time_s"].where(laps["valid"])
+    table = laps.assign(_clean=clean).groupby(["driver", "stint_id"], as_index=False).agg(
+        compound=("compound", "first"), first_lap=("lap_no", "min"), last_lap=("lap_no", "max"),
+        start_age=("tyre_age", "min"), median_lap_s=("_clean", "median"))
+    table["laps"] = table["last_lap"] - table["first_lap"] + 1
+    return table
+
+
+def round_summary(laps: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
+    """One row per round of a season's laps (:func:`with_session`): sessions, winner and race facts."""
+    race = laps[laps["session"].eq("Race")]
+    table = laps.groupby(["round", "race_id"], as_index=False).agg(
+        track=("track", "first"), sessions=("session", "nunique"), laps=("lap_no", "size"))
+    neutral = race["track_status"].astype(str).str.contains("[4567]")
+    facts = race.assign(_clean=race["lap_time_s"].where(race["valid"]), _neutral=neutral).groupby("race_id").agg(
+        race_laps=("lap_no", "max"), median_lap_s=("_clean", "median"), neutralised_pct=("_neutral", "mean"))
+    facts["neutralised_pct"] *= 100
+    used = race[race["stint_id"].gt(0)].groupby(["race_id", "driver"])["stint_id"].nunique() - 1
+    facts["stops_per_driver"] = used.groupby("race_id").mean()
+    table = table.merge(facts, left_on="race_id", right_index=True, how="left")
+    if not predictions.empty:
+        winners = predictions[predictions["finish_position"].eq(1)].set_index("race_id")["driver"]
+        favourites = predictions[predictions["predicted_position"].eq(1)].set_index("race_id")["driver"]
+        table["winner"], table["favourite"] = table["race_id"].map(winners), table["race_id"].map(favourites)
+    return table.sort_values("round").reset_index(drop=True)
+
+
 __all__ = [
+    "ModelBenchmark",
+    "SeasonFinal",
+    "forecast_scorecard",
+    "grand_prix_points",
+    "latest_season_final",
+    "model_benchmark",
+    "outlook_against_final",
+    "race_predictions",
+    "round_summary",
+    "season_final",
+    "stints",
+    "title_odds",
+    "with_session",
     "ModelAccuracy",
     "StrategyValidation",
     "RaceForecast",

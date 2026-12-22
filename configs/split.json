@@ -1,6 +1,6 @@
 {
-  "train_years": [2022, 2023],
+  "train_years": [2023],
   "val_years": [2024],
   "test_years": [2025],
-  "note": "Same ground-effect regulation era for all splits. 2026 is a new regulation era - treat it as out-of-domain, not as more training data."
+  "note": "Same ground-effect regulation era for all splits. Training starts in 2023 because OpenF1, the lap source that needs no account, does; add 2022 with FastF1 laps. 2026 is a new regulation era - treat it as out-of-domain, not as more training data."
 }

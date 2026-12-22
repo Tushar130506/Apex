@@ -1,0 +1,15 @@
+{
+  "run_name": "pace_openf1",
+  "train_years": [
+    2023
+  ],
+  "val_years": [
+    2024
+  ],
+  "test_years": [
+    2025
+  ],
+  "alpha": 0.1,
+  "seed": 0,
+  "python": "3.13.18"
+}

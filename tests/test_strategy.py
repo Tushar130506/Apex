@@ -308,3 +308,19 @@ def test_api_aero_rejects_non_physical_drag_and_lift():
     assert client.post("/aero/lap-delta", json=aero).status_code == 200
     for bad in (dict(cd=-1.0), dict(base_cd=0.0), dict(cl=-5.0), dict(base_cl=-5.0)):
         assert client.post("/aero/lap-delta", json={**aero, **bad}).status_code == 422, bad
+
+
+@pytest.mark.parametrize("assumptions", [
+    Assumptions(),
+    Assumptions(stop_cost_s=5.0, max_stint_laps=20),
+    Assumptions(sc_hazard_by_lap=((12, 0.5), (20, 0.3)), sc_prob_per_race_remaining=0.0),
+])
+def test_shared_stints_give_the_same_times_as_driving_each_plan(assumptions):
+    from apex.strategy.race_simulator import _SharedStints, candidates, draw, simulate
+    state = RaceState(10, 45, "MEDIUM", 6, 20.0, 90.0)   # fuel runs out before the end
+    pace, draws = ParametricPace(), draw(50, state, assumptions, seed=3)
+    shared = _SharedStints(state, pace, assumptions, draws)
+    plans = candidates(state, assumptions)
+    assert len(plans) > 100
+    for plan in plans:
+        np.testing.assert_allclose(shared.total(plan), simulate(plan, state, pace, assumptions, draws), rtol=1e-12)

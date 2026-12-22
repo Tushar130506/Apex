@@ -35,9 +35,12 @@ def main() -> None:
     parser.add_argument("--out", default=None)
     args = parser.parse_args()
 
+    features = pd.read_parquet(args.features)
+    if args.race_id in set(features["race_id"]):
+        parser.error(f"{args.race_id} has been run and is in the feature table; there is nothing left to forecast")
     entries = pd.read_csv(args.entries) if args.entries else None
     forecast, summary = forecast_and_save(
-        pd.read_parquet(args.features), args.race_id, args.track, entries,
+        features, args.race_id, args.track, entries,
         args.out or f"runs/forecast_{args.race_id}", extra_results=args.extra_results,
         calibration_races=args.calibration_races, seed=args.seed,
     )

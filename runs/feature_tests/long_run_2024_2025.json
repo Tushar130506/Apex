@@ -1,0 +1,35 @@
+{
+  "extra_columns": [
+    "long_run_gap_pct"
+  ],
+  "seasons": [
+    2024,
+    2025
+  ],
+  "races": 48,
+  "current": {
+    "log_loss": 1.2912859277138173,
+    "winner_accuracy": 0.5625
+  },
+  "with_extra": {
+    "log_loss": 1.2901138384140243,
+    "winner_accuracy": 0.5416666666666666
+  },
+  "log_loss_difference": {
+    "mean_difference": -0.0011720892997929468,
+    "ci95_low": -0.03142125819161236,
+    "ci95_high": 0.03139283755599661,
+    "probability_model_better": 0.5332
+  },
+  "by_season_log_loss": {
+    "2024": {
+      "current": 1.5909698411629254,
+      "with_extra": 1.5943127768486474
+    },
+    "2025": {
+      "current": 0.9916020142647092,
+      "with_extra": 0.9859148999794017
+    }
+  },
+  "verdict": "no measurable gain"
+}

@@ -62,7 +62,10 @@ def fetch(endpoint: str, retries: int = 4, cache_empty: bool = False, **params) 
         raise ValueError(f"unexpected OpenF1 answer for {url}: {str(data)[:200]}")
     if cache is not None and (data or cache_empty):
         cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps(data), encoding="utf-8")
+        # Write aside and rename, so an interrupted run never leaves half a file.
+        partial = cache.with_name(f"{cache.name}.{os.getpid()}.tmp")
+        partial.write_text(json.dumps(data), encoding="utf-8")
+        partial.replace(cache)
     return data
 
 

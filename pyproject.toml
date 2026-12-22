@@ -17,6 +17,9 @@ dashboard = ["streamlit>=1.50"]
 figures = ["matplotlib"]
 dev = ["pytest", "httpx"]
 
+[project.scripts]
+apex = "apex.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

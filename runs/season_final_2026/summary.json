@@ -1,0 +1,12 @@
+{
+  "season": 2026,
+  "races": 23,
+  "sprints": 6,
+  "source": "finishing positions scored by apex.models.points",
+  "driver_champion": "ANT",
+  "drivers_checked": 25,
+  "drivers_different_from_official": [],
+  "constructor_champion": "Mercedes",
+  "constructors_checked": 11,
+  "constructors_different_from_official": []
+}

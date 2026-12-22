@@ -1,0 +1,67 @@
+{
+  "note": "pre_race: git shows this exact file was committed before the race started. Averages cover those forecasts only, by mode: two forecasts of one race are not two results. Before qualifying the pole-sitter is not known, so pole_sitters_won is not a like-for-like comparison for pre-weekend forecasts.",
+  "pre_race": {
+    "post-qualifying": {
+      "forecasts": 1,
+      "races": [
+        "2026_22"
+      ],
+      "winners_correct": 0,
+      "pole_sitters_won": 0,
+      "mean_log_loss": 1.0550717940403558,
+      "mean_top3_overlap": 2.0,
+      "mean_podium_brier": 0.055287425087132955,
+      "mean_finish_order_spearman": 0.8769057029926597
+    },
+    "pre-weekend": {
+      "forecasts": 2,
+      "races": [
+        "2026_21",
+        "2026_22"
+      ],
+      "winners_correct": 1,
+      "pole_sitters_won": 1,
+      "mean_log_loss": 1.5604906957963092,
+      "mean_top3_overlap": 1.5,
+      "mean_podium_brier": 0.09856521343846508,
+      "mean_finish_order_spearman": 0.7809147374364767
+    }
+  },
+  "not_shown_to_be_pre_race": [
+    "forecast_2026_20"
+  ],
+  "seasons": {
+    "season_forecast_2026": {
+      "completed_races": 21,
+      "first_race_forecast": "2026_22",
+      "first_race_date": "2026-11-29T16:00:00+00:00",
+      "pre_race": true,
+      "sha256": "d5cf3245111c3176e235cabd8c03d9d79ea0329b6a20915f12feb1f9bf8a5601",
+      "committed_at": "2026-11-28T21:04:59+00:00",
+      "committed_at_source": "git",
+      "commit": "5475b57b8e6db744c3f57efe2ace2854e3c96a08",
+      "driver": {
+        "compared": 25,
+        "champion": "ANT",
+        "favourite": "ANT",
+        "favourite_probability": 1.0,
+        "points_mean_absolute_error": 3.7259559999999987,
+        "points_if_nothing_changed_error": 8.08,
+        "inside_5_to_95_percent_range": 25,
+        "outside_range": [],
+        "position_spearman": 0.9984615384615384
+      },
+      "constructor": {
+        "compared": 11,
+        "champion": "Mercedes",
+        "favourite": "Mercedes",
+        "favourite_probability": 1.0,
+        "points_mean_absolute_error": 6.788981818181818,
+        "points_if_nothing_changed_error": 18.363636363636363,
+        "inside_5_to_95_percent_range": 11,
+        "outside_range": [],
+        "position_spearman": 1.0
+      }
+    }
+  }
+}

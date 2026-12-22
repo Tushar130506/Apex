@@ -70,8 +70,13 @@ def decide(report: dict) -> dict:
 
 def compare(baseline: pd.DataFrame, candidate: pd.DataFrame) -> dict:
     before, after = per_race(baseline), per_race(candidate)
-    if set(before.index) != set(after.index):
+    # The published run gains races after the temperature run was stored; those are left out.
+    extra = after.index.difference(before.index)
+    order = race_order(pd.Series(after.index, index=after.index))
+    shared = order[order.index.isin(before.index)]
+    if len(before.index.difference(after.index)) or shared.empty or (order[extra] <= shared.max()).any():
         raise ValueError("the two prediction files do not score the same races")
+    candidate = candidate[~candidate["race_id"].isin(extra)]
     chronological = race_order(pd.Series(before.index)).argsort(kind="stable").to_numpy()
     before = before.iloc[chronological]
     after = after.reindex(before.index)
