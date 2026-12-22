@@ -62,6 +62,7 @@ the earlier winner classifier and is kept only for history.
 | No check for over- or underfitting | Done | 12 alternatives to the published settings (simpler and more complex, two neural networks and a neural blend), each refitted before every race: none is measurably better out of sample (see Over- and underfitting). |
 | Strategy simulator ignored stint limits (Qatar) | Fixed | Pirelli's maximum laps per set are enforced; Qatar 2026 goes from a wrong one-stop to the two stops every team made, and the 2025-2026 stop-count score from 67.6% to 71.4% (with the generic compound figures). |
 | Strategy simulator used guessed compound differences (soft 0.7 s/lap faster) | Fixed | Compound pace and wear measured in 76 dry races (soft 0.09 s/lap faster in races); first stop 2.4 laps closer to the real one (0.9 to 3.9) and measurably closer than repeating last year; compound choice 25% to 54%, not established; stop count no measurable change. |
+| Strategy simulator never checked on pit-or-stay-out under a safety car or VSC | Done, no gain established | 591 test decisions in 40 periods of 2025-2026 (fitted on 2023-2024): the simulator's call is no better than a logistic regression on tyre age, stops, race left and SC versus VSC, and adds no established information to it (see Pit or stay out under a safety car or VSC). |
 | Evaluation on 10 races | Fixed | 133 races (2021-2026), every one predicted from earlier races only, with bootstrap intervals. |
 
 Not fixable from this repository: fuel load is estimated, there is no archive
@@ -661,6 +662,106 @@ and simulated plan; `plan_times.csv` the best expected time at each stop
 count; `calibration_grid.csv` the 2024 tuning; `summary.json` the figures
 above). `--from-results` re-scores the stored results without simulating;
 `--generic-compounds` reproduces the earlier version.
+
+### Pit or stay out under a safety car or VSC
+
+Question: when a safety car (SC) or virtual safety car (VSC) comes out, does
+the simulator, set up from that moment with earlier races only, predict which
+drivers pit under it better than simple rules? The scoring rule below was
+written into `docs/plans/2026-12-22-safety-car-strategy.md` before any
+result was seen and was not changed after.
+(`python scripts/safety_car_decisions.py`, `apex.strategy.safety_car`.)
+
+Protocol:
+
+- Races: the dry races of 2023-2026 that the strategy validation accepts
+  (20 left out: 5 wet or mixed, 7 with wet tyres, 8 red-flagged with tyres
+  changed in the stoppage). Periods come from OpenF1 race control
+  (`track_status_segments`): an SC from code 4 until the code changes, a VSC
+  from 6 through its ending (7). A VSC that becomes a safety car is two
+  periods (3 cases). 83 periods; 17 left out: 10 began on the opening lap
+  (a start or first-lap incident, where lap 1 timing is incomplete), 1 had
+  no lap timing at its start, and 6 had no eligible driver (5 within 5 laps
+  of the end; and Qatar 2025's lap-7 safety car, under which 16 of the 18
+  classified finishers with a matched plan pitted, because no plan pitting
+  that lap on the simulator's two-lap grid meets the 25-lap stint limit). None ended in a red flag.
+- Drivers: classified finishers on the lead lap when the period started
+  (they finish that lap before the leader finishes the next one, from OpenF1
+  lap start times), with at least 5 laps left after it, and a real plan from
+  `actual_plans`. Left out over all periods: 202 not classified, 121 lapped,
+  44 with a missing lap start time, 20 with fewer than 5 laps left, 40
+  without a matched plan, 18 with no legal plan pitting that lap or staying
+  out.
+- Outcome: a tyre change whose in-lap (Jolpica pit lap matched to an OpenF1
+  stint) falls in the driver's window, from the lap they were on when the
+  period started to the last lap they started before it ended. Drive-throughs
+  and pit-lane passes on the same tyres are not stops.
+- Simulator: set up exactly as `validate_strategy.py` does (`race_setup`:
+  wear, progress, compound figures and pit loss from earlier races; the pit
+  losses match the stored validation to 0.005 s), untuned (wear x1, no stop
+  cost), started from the driver's real compound, set age, stops made and
+  compounds already run, with the new `RaceState.neutralised_laps`: this lap
+  and the next k-1 are slow and a stop on them costs `sc_pit_loss_factor`
+  (0.45) of the pit loss. k is the median length (laps of the leader) of
+  earlier periods of the same kind: 3-4 laps for an SC, 2 for a VSC (the
+  simulator's default 4 for the first period of each kind). Gain = best
+  expected time with no stop in those k laps minus best expected time
+  pitting this lap (300 draws, seed 0).
+- Methods, fitted on 2023-2024 and scored on 2025-2026: (a) always pit,
+  (b) pit if no stop made yet, (c) pit if set age >= k (k = 6 laps, by
+  training log loss), (d) logistic regression on set age, stops made,
+  fraction of the race left and SC versus VSC, (e) the simulator (pit if
+  gain > 0), (f) a logistic on the gain, (g) a logistic on the gain plus
+  (d)'s features. A yes/no rule's probability is its training pit rate for
+  each answer (add-one smoothed); accuracy takes its own answer, and p >= 0.5
+  for the logistic fits. Intervals resample races (2000 rounds, seed 0).
+- Training: 437 driver decisions in 26 periods (14 SC, 12 VSC) of 17 races;
+  36.8% pitted (SC 43.8%, VSC 28.4%). Test: 591 decisions in 40 periods
+  (14 SC, 26 VSC) of 24 races; 33.3% pitted (SC 52.3%, VSC 22.4%). The
+  simulator says pit for 46.9% of test decisions.
+
+| Method (test, 591 decisions) | Log loss | Brier | Accuracy |
+|---|---:|---:|---:|
+| (a) always pit | 0.639 (0.593 to 0.693) | 0.223 (0.201 to 0.250) | 33.3% (24.7 to 43.3) |
+| (b) pit if no stop made yet | 0.636 (0.588 to 0.695) | 0.223 (0.200 to 0.250) | 55.8% (43.4 to 67.1) |
+| (c) pit if set age >= 6 laps | 0.571 (0.509 to 0.627) | 0.200 (0.174 to 0.223) | 60.6% (51.8 to 70.8) |
+| (d) logistic: set age, stops, race left, SC/VSC | 0.482 (0.398 to 0.559) | 0.154 (0.122 to 0.185) | **78.0%** (71.8 to 84.2) |
+| (e) simulator: pit if gain > 0 | 0.537 (0.444 to 0.625) | 0.180 (0.142 to 0.215) | 72.3% (64.8 to 80.4) |
+| (f) logistic on simulator gain | 0.533 (0.424 to 0.649) | 0.173 (0.130 to 0.217) | 76.8% (69.5 to 84.5) |
+| (g) logistic on gain + (d) features | **0.464** (0.374 to 0.555) | **0.148** (0.114 to 0.186) | 77.8% (71.1 to 84.4) |
+
+Paired against the best baseline by test log loss, (d):
+
+| Method minus (d) | Log loss | Brier | Accuracy (points) |
+|---|---:|---:|---:|
+| (a) always pit | +0.158 (+0.064 to +0.268) | +0.069 (+0.032 to +0.115) | -44.7 (-56.1 to -32.8) |
+| (b) pit if no stop made yet | +0.155 (+0.070 to +0.251) | +0.069 (+0.035 to +0.107) | -22.2 (-35.7 to -10.8) |
+| (c) pit if set age >= 6 laps | +0.090 (+0.015 to +0.165) | +0.046 (+0.013 to +0.078) | -17.4 (-27.7 to -7.0) |
+| (e) simulator: pit if gain > 0 | +0.056 (-0.030 to +0.131) | +0.026 (-0.006 to +0.053) | -5.8 (-12.4 to +1.7) |
+| (f) logistic on simulator gain | +0.052 (-0.045 to +0.148) | +0.018 (-0.015 to +0.048) | -1.2 (-5.2 to +3.7) |
+| (g) logistic on gain + (d) features | -0.018 (-0.057 to +0.025) | -0.006 (-0.018 to +0.008) | -0.2 (-3.2 to +2.5) |
+
+Verdicts, as worded by the rule:
+
+- That the simulator adds information is not established: the paired 95%
+  interval of (g) minus (d) test log loss (-0.057 to +0.025) is not entirely
+  below zero.
+- That the simulator is better than simple rules is not established: (f)
+  scores worse than the best of (a)-(d), the logistic regression (d), by
+  +0.052 (-0.045 to +0.148).
+
+Reading: the simulator's call carries real signal (it beats "always pit",
+"pit if no stop yet" and the set-age rule on its own, and its answer is
+right for 83% of SC and 66% of VSC test decisions), but a regression on the
+same state, which learns that SC periods and older tyres mean stops, does as
+well or better, and the gain adds little on top (in (g) the gain's weight
+falls from 0.17 to 0.08 per second). The simulator over-calls stops (122
+false pits against 42 missed among 591 test decisions); it knows nothing of
+track position, which is what a stop under a short VSC usually costs.
+Files: `runs/safety_car_decisions/` (`rows.csv` one row per driver decision
+with state, gain, outcome and every method's probability; `events.csv`
+every period and why any was left out; `summary.json` all figures, counts
+and the verdicts). `--from-rows` re-scores the stored rows.
 
 ## Forecasts
 

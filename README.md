@@ -86,6 +86,16 @@ compound choice from 25% to 54% (+28.6 points, -2.0 to +55.6: not
 established). These changes were made after earlier versions had been
 scored on the test seasons; the report sets out that caveat.
 
+When a safety car or VSC comes out, the simulator (set up from earlier races,
+told the neutralisation lasts the median length of earlier ones) does not
+predict who pits better than a four-feature logistic regression on set age,
+stops made, race left and SC versus VSC: on 591 driver decisions in 40
+periods of 2025-2026 (fitted on 2023-2024), its gain alone scores log loss
+0.533 against 0.482, and adding it to the regression gives -0.018 (95%
+interval -0.057 to +0.025). By the rule fixed before the run, that it is
+"better than simple rules" or "adds information" is not established
+(`python scripts/safety_car_decisions.py`, `runs/safety_car_decisions/`).
+
 **Over- and underfitting: 13 model variants, each refitted before every race**
 
 ![Training against next-race loss per variant](docs/figures/fit_diagnostics.png)
@@ -160,7 +170,10 @@ repository with `streamlit_dashboard.py` as the main file; it installs
 - The strategy simulator models one car: no traffic, rivals' stops,
   safety-car timing or position-dependent stop cost. It never predicts three
   or more stops, its stop-count lead over simple rules is not established,
-  and its compound choice is no better than "always hard".
+  and its compound choice is no better than "always hard". Told that a
+  safety car or VSC is out, it does not predict who pits under it better
+  than a simple regression on tyre age and race state (not established
+  either way).
 - Fuel mass is estimated, not measured.
 - The aero module (CFD run sheets and a drag/downforce surrogate) is
   experimental: it has no CFD results yet and its lap-time estimate uses a
@@ -305,6 +318,11 @@ last year's stop counts (`runs/strategy_choice/`). On the test seasons it
 has the lowest log loss of the methods tried (0.808 against 0.846 for the
 tuned single answer), but the gain is not established and it is not used
 for recommendations.
+
+`python scripts/safety_car_decisions.py` checks the pit-or-stay-out call when
+a safety car or VSC comes out (2023-2026, fitted on 2023-2024, scored on
+2025-2026; `runs/safety_car_decisions/`, a few minutes once the OpenF1 and
+Jolpica pages are cached; `--from-rows` re-scores the stored rows).
 
 ### Rebuilding the data
 
@@ -525,6 +543,9 @@ Candidates proposed by the surrogate must be re-run in CFD.
   `RACE_MODEL_REPORT.md`): its first-stop timing is measurably closer than
   repeating last year, its stop-count lead over simple rules is not
   established, and its compound choice is no better than "always hard".
+  Its pit-or-stay-out call under a safety car or VSC is no better than a
+  logistic regression on tyre age, stops, race left and SC versus VSC, and
+  adds no established information to it (`runs/safety_car_decisions/`).
 
 ## Other documents
 
