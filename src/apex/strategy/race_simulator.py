@@ -129,6 +129,14 @@ def candidates(st: RaceState, a: Assumptions = Assumptions(), step: int = 3, max
     limit needs (``add_stops_for_limit``) and raises ValueError rather than
     return an illegal plan when the lap grid has none, or when more than
     MAX_SEARCH_STOPS stops would be needed.
+
+    A stint limit can pin a later stop to one exact lap (pit now on lap 7 of
+    57 with a 25-lap limit and the next stop must be lap 32), which a coarse
+    grid may skip (and a 1-stop plan may exist only off the grid, leaving
+    2-stop plans alone). So, with a limit, the laps the limit can pin a stop
+    to are tried as well, and a plan using them is added only where the grid
+    left a gap: a stop count with no plan, or a grid lap no plan stops first
+    at. Every other plan is the grid's, as before.
     """
     grid = list(range(st.lap, st.total_laps, step))
     out = []
@@ -139,16 +147,55 @@ def candidates(st: RaceState, a: Assumptions = Assumptions(), step: int = 3, max
                              f"at most {MAX_SEARCH_STOPS} are searched")
         max_stops = max(max_stops, needed)
     for n in range(0, max_stops + 1):
-        for laps in product(grid, repeat=n):
-            if list(laps) != sorted(set(laps)) or (n == 2 and laps[1] - laps[0] < 8):
-                continue
-            for comps in product(st.available_compounds, repeat=n):
-                s = Strategy(tuple(zip(laps, comps)))
-                if is_legal(s, st, a):
-                    out.append(s)
+        out += _legal_plans(st, a, [grid] * n)
+    if a.max_stint_laps is not None and step > 1:
+        out += _fill_grid_gaps(st, a, grid, out, max_stops)
     if not out and a.max_stint_laps is not None:
         raise ValueError(f"no plan on a {step}-lap grid keeps every set within {a.max_stint_laps} laps")
     return out or [Strategy()]
+
+
+def _legal_plans(st: RaceState, a: Assumptions, lap_choices: list) -> list[Strategy]:
+    """Legal plans whose i-th stop is on one of ``lap_choices[i]`` (stops in order, two stops 8+ laps apart)."""
+    n, out = len(lap_choices), []
+    for laps in product(*lap_choices):
+        if list(laps) != sorted(set(laps)) or (n == 2 and laps[1] - laps[0] < 8):
+            continue
+        for comps in product(st.available_compounds, repeat=n):
+            s = Strategy(tuple(zip(laps, comps)))
+            if is_legal(s, st, a):
+                out.append(s)
+    return out
+
+
+def _boundary_laps(st: RaceState, a: Assumptions) -> list[int]:
+    """Laps a stint limit can pin a stop to: the last lap the set on the car may run, and
+    the laps that leave exactly one, two or three full-length stints to the flag."""
+    last = st.lap - 1 + a.max_stint_laps - st.tyre_age
+    laps = {last} | {st.total_laps - j * a.max_stint_laps for j in range(1, MAX_SEARCH_STOPS + 1)}
+    return sorted(lap for lap in laps if st.lap <= lap < st.total_laps)
+
+
+def _fill_grid_gaps(st: RaceState, a: Assumptions, grid: list, found: list, max_stops: int) -> list[Strategy]:
+    """Plans that use the limit's boundary laps, kept only where the grid left a gap.
+
+    A plan is added if no plan in ``found`` has its number of stops, or if it
+    stops first on a grid lap no plan in ``found`` stops first at.
+    """
+    fine = sorted(set(grid) | set(_boundary_laps(st, a)))
+    if fine == grid:
+        return []
+    have = set(found)
+    stop_counts = {len(plan.stops) for plan in found}
+    first_laps = {plan.stops[0][0] for plan in found if plan.stops}
+    on_grid = set(grid)
+    out = []
+    for n in range(1, max_stops + 1):
+        for plan in _legal_plans(st, a, [fine] * n):
+            first = plan.stops[0][0]
+            if plan not in have and (n not in stop_counts or (first in on_grid and first not in first_laps)):
+                out.append(plan)
+    return out
 
 
 def draw(n: int, st: RaceState, a: Assumptions, seed: int = 0) -> dict:

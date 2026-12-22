@@ -182,6 +182,47 @@ def test_stint_limit_adds_stops_when_two_are_not_enough():
     assert options and all(len(plan.stops) == 3 and max(stint_lengths(plan, state)) <= 18 for plan in options)
 
 
+def test_stint_limit_keeps_a_pit_now_plan_whose_forced_next_stop_is_off_the_grid():
+    # Qatar 2025 shape: 57 laps, 25-lap limit, a 6-lap-old set at lap 7. Pitting
+    # now forces the next stop onto exactly lap 32 (new set laps 8-32, last set
+    # 33-57), which the odd-lap grid from lap 7 does not contain.
+    from apex.strategy.race_simulator import Assumptions, RaceState, candidates, is_legal
+
+    state = RaceState(7, 57, "MEDIUM", 6, 70.0, 90.0)
+    limited = Assumptions(max_stint_laps=25)
+    options = candidates(state, limited, step=2, max_stops=2)
+    pit_now = [plan for plan in options if plan.stops and plan.stops[0][0] == 7]
+    assert pit_now and {tuple(lap for lap, _ in plan.stops) for plan in pit_now} == {(7, 32)}
+    assert all(is_legal(plan, state, limited) for plan in options)
+    # First-stop laps the grid already serves keep their grid-only plans.
+    assert all(lap % 2 == 1 for plan in options if plan.stops[0][0] != 7 for lap, _ in plan.stops)
+
+
+def test_stint_limit_with_no_plan_on_the_grid_finds_the_pinned_first_stop():
+    # A 21-lap-old set at lap 4 may run to lap 7 at most, and two stops cover
+    # the race only with the first on exactly lap 7: not on the even-lap grid.
+    from apex.strategy.race_simulator import Assumptions, RaceState, candidates, is_legal
+
+    state = RaceState(4, 57, "MEDIUM", 21, 80.0, 90.0)
+    limited = Assumptions(max_stint_laps=25)
+    options = candidates(state, limited, step=2, max_stops=2)
+    assert options and all(is_legal(plan, state, limited) for plan in options)
+    assert {plan.stops[0][0] for plan in options} == {7}
+
+
+def test_stint_limit_keeps_a_one_stop_plan_whose_only_stop_lap_is_off_the_grid():
+    # A 1-lap-old set at lap 9 (57 laps, 25-lap limit) can run to lap 32 and
+    # the last set from 33: one stop works only on lap 32, off the odd-lap
+    # grid, which on its own offers two-stop plans only.
+    from apex.strategy.race_simulator import Assumptions, RaceState, candidates, stops_needed
+
+    state = RaceState(9, 57, "MEDIUM", 1, 70.0, 90.0)
+    limited = Assumptions(max_stint_laps=25)
+    assert stops_needed(state, limited) == 1
+    options = candidates(state, limited, step=2, max_stops=2)
+    assert {plan.stops[0][0] for plan in options if len(plan.stops) == 1} == {32}
+
+
 def test_api_takes_a_stint_limit():
     pytest.importorskip("fastapi")
     pytest.importorskip("httpx")

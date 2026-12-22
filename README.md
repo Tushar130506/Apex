@@ -89,10 +89,10 @@ scored on the test seasons; the report sets out that caveat.
 When a safety car or VSC comes out, the simulator (set up from earlier races,
 told the neutralisation lasts the median length of earlier ones) does not
 predict who pits better than a four-feature logistic regression on set age,
-stops made, race left and SC versus VSC: on 591 driver decisions in 40
+stops made, race left and SC versus VSC: on 609 driver decisions in 41
 periods of 2025-2026 (fitted on 2023-2024), its gain alone scores log loss
-0.533 against 0.482, and adding it to the regression gives -0.018 (95%
-interval -0.057 to +0.025). By the rule fixed before the run, that it is
+0.529 against 0.491, and adding it to the regression gives -0.025 (95%
+interval -0.065 to +0.019). By the rule fixed before the run, that it is
 "better than simple rules" or "adds information" is not established
 (`python scripts/safety_car_decisions.py`, `runs/safety_car_decisions/`).
 
