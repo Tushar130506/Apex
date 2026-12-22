@@ -18,20 +18,39 @@ baselines, with bootstrap confidence intervals.
 
 ## Results
 
-**Race winner, 133 races (2021-2026), each predicted from earlier races only**
+**Race winner, 137 races (2021-2026), each predicted from earlier races only**
 
 | | APEX | Baseline |
 |---|---:|---:|
-| Winner log loss (lower is better) | **1.130** | 1.483 (grid-only model) |
-| Winner picked correctly | 62.4% | 56.4% (pole-sitter) |
-| Winner in the top three picks | 91.7% | - |
+| Winner log loss (lower is better) | **1.124** | 1.484 (grid-only model) |
+| Winner picked correctly | 62.0% | 56.2% (pole-sitter) |
+| Winner in the top three picks | 92.0% | 86.1% (first three on the grid) |
 
-The log-loss gain over a grid-only model is solid (-0.354 per race, 95%
-interval -0.529 to -0.183). The accuracy edge over "pick the pole-sitter" is
-not statistically established (+6.0 points, 95% interval -1.5 to +14.3); in
-2026 the two tie at 13 of 19. In F1 the pole-sitter wins more than half the
+The log-loss gain over a grid-only model is solid (-0.360 per race, 95%
+interval -0.544 to -0.194). The accuracy edge over "pick the pole-sitter" is
+not statistically established (+5.8 points, 95% interval -2.2 to +13.9); in
+2026 the two tie at 15 of 23. In F1 the pole-sitter wins more than half the
 time, so the model's value is in calibrated probabilities for everyone, not
 in beating pole on the top pick.
+
+**Against the kinds of F1 model people publish, same races, same protocol**
+
+| Model | Winner picked | Winner in top 3 | Log loss | APEX's log loss is lower by (95% interval) |
+|---|---:|---:|---:|---|
+| **APEX** | 62.0% | 92.0% | **1.124** | |
+| Random forest | 62.0% | 92.0% | 1.174 | 0.050 (-0.020 to 0.124): not established |
+| Logistic regression | 60.6% | 87.6% | 1.176 | 0.052 (-0.015 to 0.120): not established |
+| LightGBM LambdaRank | 60.6% | 88.3% | 1.248 | 0.124 (0.048 to 0.204) |
+| Gradient boosting | 55.5% | 92.7% | 1.266 | 0.141 (0.047 to 0.239) |
+| Driver and team Elo | 37.2% | 77.4% | 1.638 | established |
+| Championship leader | 44.5% | 79.6% | 1.725 | established |
+
+No model is established as better than APEX on any of five measures, and APEX
+has the lowest log loss. But a calibrated logistic regression or random
+forest on APEX's own cleaned data comes close enough that 137 races cannot
+separate them. These are our own versions with ordinary settings, not other
+people's code. Reproduce with `apex benchmark`; all figures are in
+`runs/model_benchmark/`.
 
 ![Calibration of win and podium probabilities](docs/figures/calibration.png)
 
@@ -92,7 +111,7 @@ Details, protocol and limits: [`RACE_MODEL_REPORT.md`](RACE_MODEL_REPORT.md).
 
 | Step | What happens |
 |---|---|
-| Data | Official results, qualifying, lap times and pit stops from the [Jolpica API](https://github.com/jolpica/jolpica-f1); tyre stints from [OpenF1](https://openf1.org); practice and telemetry from [FastF1](https://docs.fastf1.dev/) when you import them. No account needed except FastF1 lap timing (F1TV). |
+| Data | Official results, qualifying, lap times and pit stops from the [Jolpica API](https://github.com/jolpica/jolpica-f1); tyre stints from [OpenF1](https://openf1.org); practice and lap times from [FastF1](https://docs.fastf1.dev/) with an F1 account, or from OpenF1 without one (2023 on). |
 | Features | Grid, qualifying gap, recent form of driver and team (exponentially weighted, prior races only), reliability, record at the circuit; team names joined across renames. |
 | Race model | Plackett-Luce (exploded logit) finish-order model: a linear and a gradient-boosted (LightGBM) version, blended, refitted before every race and weighted towards recent races. |
 | Model checks | Regularisation, tree size, training window, down-weighting of old races and a neural-network alternative checked against the published settings by next-race loss in walk-forward, not by fit to past races (`scripts/fit_diagnostics.py`); none is measurably better. |
@@ -106,17 +125,25 @@ model, so they are not in it.
 
 ## Try it
 
-```bash
-pip install -e ".[ml,app,dashboard,dev]"
+On your own computer (Windows, macOS or Linux; Python 3.10 or newer), in the
+project folder. Windows:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup_laptop.ps1
+.\.venv\Scripts\apex start
 ```
 
-```bash
-streamlit run streamlit_dashboard.py
-```
+macOS or Linux:
 
 ```bash
-python scripts/race_weekend.py --race-id 2026_22
+bash setup_laptop.sh
+.venv/bin/apex start
 ```
+
+That opens the dashboard at <http://localhost:8501> and the API at
+<http://localhost:8000/docs>. [`docs/LAPTOP.md`](docs/LAPTOP.md) has the full
+guide: lap data without an account (`apex laps`), after a race weekend
+(`apex update`), forecasts (`apex forecast`) and troubleshooting.
 
 The dashboard's Season hub works on a fresh clone with no downloads. To host
 it, point [Streamlit Community Cloud](https://streamlit.io/cloud) at this
@@ -126,8 +153,8 @@ repository with `streamlit_dashboard.py` as the main file; it installs
 ## Limitations
 
 - The top pick only matches the pole-sitter; the gain is in probabilities.
-- No practice pace for races after the committed feature table (it needs an
-  F1TV account), no pre-race weather forecasts, no live timing feed.
+- No pre-race weather forecasts and no live timing feed. Lap data before
+  2023 needs an F1 account; from 2023 it comes from OpenF1 without one.
 - The strategy simulator models one car: no traffic, rivals' stops,
   safety-car timing or position-dependent stop cost. It never predicts three
   or more stops, its stop-count lead over simple rules is not established,
@@ -155,18 +182,18 @@ CI runs the same tests on every push (`.github/workflows/ci.yml`).
 
 ## Race model
 
-A Plackett-Luce finish-order model: 62.4% winner accuracy over 133
-walk-forward races against 56.4% for picking the pole-sitter, with calibrated
+A Plackett-Luce finish-order model: 62.0% winner accuracy over 137
+walk-forward races against 56.2% for picking the pole-sitter, with calibrated
 win probabilities. The accuracy edge is not statistically established; the
 gain in probability quality is. Results, protocol and limits are in
 `RACE_MODEL_REPORT.md`.
 
 The scripts below read `runs/walk_forward_championship/input_features.parquet`,
-a race-level feature table that is committed (2018 to 2026 round 19), so they
-run without downloading anything. Later 2026 races are in `data/manual/`
-(`2026_20.csv`, `2026_21.csv`: official results and qualifying times;
-`sprint_results_2026.csv`: the 2026 sprints) and are added with
-`--extra-results`.
+a race-level feature table that is committed (2018 to 2026 round 23, the full season), so they
+run without downloading anything. `python scripts/append_rounds.py` adds newly
+finished races to it from OpenF1 laps and official results, without an
+account. `data/manual/` holds official results per race and the 2026 sprints
+(`sprint_results_2026.csv`).
 
 By default the scripts write into `runs/`, over the committed results; pass
 `--out` to write somewhere else.
@@ -182,31 +209,24 @@ python scripts/walk_forward_championship.py
 ```
 
 ```bash
-# A race weekend in one command (no account needed): adds the completed races in
-# data/manual/, and after qualifying uses the real grid and qualifying times;
-# penalties as --grid ANT=6, a pit-lane start as --grid LEC=PIT
-python scripts/race_weekend.py --race-id 2026_22
+# A race weekend in one command (no account needed); after qualifying it uses
+# the real grid and qualifying times; penalties as --grid ANT=6, a pit-lane
+# start as --grid LEC=PIT; --track until the schedule is published
+python scripts/race_weekend.py --race-id 2027_1 --track "Australian Grand Prix"
 ```
 
-The steps it combines are also available on their own:
-`fetch_weekend.py --race-id 2026_22` writes the grid to
-`data/manual/2026_22_grid.csv`, and `predict_race.py` (below) forecasts with
-it through `--entries`.
+A race that has a result is refused, so stored forecasts stay as they were
+made; `python scripts/score_forecasts.py` scores them. The steps
+`race_weekend.py` combines are also available on their own:
+`fetch_weekend.py` writes the grid and `predict_race.py --entries` forecasts
+with it.
 
 ```bash
-# Forecast a race that has not been run (add --entries data/manual/2026_22_grid.csv after qualifying)
-python scripts/predict_race.py --race-id 2026_22 --track "Qatar Grand Prix" \
-  --extra-results data/manual/2026_20.csv data/manual/2026_21.csv
-```
-
-```bash
-# Remaining races and both championships, sprints included;
-# --driver/--team print each one's title chances
-python scripts/forecast_season.py --season 2026 \
-  --extra-results data/manual/2026_20.csv data/manual/2026_21.csv \
-  --remaining "2026_22=Qatar Grand Prix" "2026_23=Abu Dhabi Grand Prix" \
-  --sprint-results data/manual/sprint_results_2026.csv --sprint-rounds \
-  --driver VER NOR --team Ferrari
+# Remaining races and both championships, sprints included, once a season is
+# under way; --driver/--team print each one's title chances
+python scripts/forecast_season.py --season 2027 \
+  --remaining "2027_2=Chinese Grand Prix" "2027_3=Japanese Grand Prix" \
+  --sprint-rounds 2027_2 --driver VER NOR --team Ferrari
 ```
 
 The championship tables give each driver and team a title probability from
@@ -464,13 +484,10 @@ Candidates proposed by the surrogate must be re-run in CFD.
 
 - **Winner accuracy:** the race model does not reliably beat the pole-sitter
   on the top pick (2025: worse, 2026: equal).
-- **Missing data:** no pre-race weather forecasts and no practice pace
-  after 2026 round 19: the committed feature table ends there, and rounds 20
-  and 21 in `data/manual/` carry results and qualifying times only (practice
-  laps need an F1TV account). Sprint points count only when a sprint results
-  file is passed to `forecast_season.py`; the stored season forecast in
-  `runs/season_forecast_2026/` includes them. Sprint results are not used as
-  model features.
+- **Missing data:** no pre-race weather forecasts. Sprint points count only
+  when a sprint results file is passed to `forecast_season.py`. Sprint results
+  are not used as model features. Practice wetness (`practice_wet_lap_fraction`)
+  is 0 on every row of the committed table, so the model cannot use it.
 - **Circuit history:** each driver's record at a circuit follows the circuit
   (`data/reference/race_circuits.csv`), but the committed
   `prior_track_safety_car_lap_rate` was built per event name upstream and is
