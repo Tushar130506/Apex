@@ -215,3 +215,30 @@ def test_race_weekend_rejects_grid_with_pre_weekend():
     result = subprocess.run([sys.executable, str(ROOT / "scripts" / "race_weekend.py"), "--race-id", "2026_22",
                              "--pre-weekend", "--grid", "ANT=6"], capture_output=True, text=True, cwd=ROOT)
     assert result.returncode == 2 and "--pre-weekend" in result.stderr
+
+
+def test_classification_and_pit_stops_without_lap_pages(monkeypatch):
+    import apex.ingestion.jolpica as jolpica
+    result = {**RACE, "Results": [
+        {"position": "1", "positionText": "1", "laps": "57", "status": "Finished",
+         "Driver": _driver("VER", "max_verstappen"), "Constructor": {"name": "Red Bull"}},
+        {"position": "2", "positionText": "2", "laps": "56", "status": "+1 Lap",
+         "Driver": _driver("NOR", "norris"), "Constructor": {"name": "McLaren"}},
+        {"position": "3", "positionText": "R", "laps": "30", "status": "Retired",
+         "Driver": _driver("LEC", "leclerc"), "Constructor": {"name": "Ferrari"}},
+    ]}
+    pits = {**RACE, "PitStops": [{"driverId": "norris", "lap": "18", "stop": "1", "duration": "22.4"}]}
+    asked = []
+
+    def fake_races(path, cache_empty=False):
+        asked.append(path)
+        return [result] if path.endswith("results") else [pits]
+
+    monkeypatch.setattr(jolpica, "races", fake_races)
+    table, stops = jolpica.race_pit_stops(2026, 22)
+    assert table[["driver", "laps", "classified"]].values.tolist() == [["VER", 57, True], ["NOR", 56, True], ["LEC", 30, False]]
+    assert stops["driver"].tolist() == ["NOR"] and stops["lap_no"].tolist() == [18]
+    assert not any(path.endswith("laps") for path in asked)
+    monkeypatch.setattr(jolpica, "races", lambda path, cache_empty=False: [])
+    with pytest.raises(ValueError, match="no classification"):
+        jolpica.race_pit_stops(2026, 22)

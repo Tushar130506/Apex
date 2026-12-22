@@ -210,6 +210,30 @@ def race_laps(season: int, round_number: int) -> tuple[pd.DataFrame, pd.DataFram
     return lap_frame, pit_frame
 
 
+def race_pit_stops(season: int, round_number: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Classification and pit stops for one round, without the lap-time pages.
+
+    The classification has one row per driver: driver, laps completed,
+    status and ``classified`` (a numeric position text; "R", "D", "N" and the
+    like are not classified). A fraction of what :func:`race_laps` fetches.
+    """
+    results = races(f"{season}/{round_number}/results")
+    if not results:
+        raise ValueError(f"no classification for {season} round {round_number}")
+    codes = _driver_codes(results[0])
+    table = pd.DataFrame([
+        {
+            "driver": codes[row["Driver"]["driverId"]],
+            "laps": int(row.get("laps") or 0),
+            "status": row.get("status", ""),
+            "classified": str(row.get("positionText", "")).isdigit(),
+        }
+        for row in results[0].get("Results", [])
+    ], columns=["driver", "laps", "status", "classified"])
+    pits = races(f"{season}/{round_number}/pitstops")
+    return table, pit_stop_table(pits[0], codes) if pits else pit_stop_table({}, codes)
+
+
 __all__ = [
     "fetch",
     "lap_seconds",
@@ -218,5 +242,6 @@ __all__ = [
     "qualifying",
     "qualifying_table",
     "race_laps",
+    "race_pit_stops",
     "races",
 ]
