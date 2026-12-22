@@ -28,6 +28,12 @@
 >   finishing order. Caveats: our own versions, ordinary settings, APEX's
 >   cleaned features, 50 correlated comparisons without correction, and
 >   APEX's design was chosen on 2021-2025.
+> - **Practice long-run pace** (tested, rejected under a rule fixed beforehand):
+>   winner log loss 1.2913 to 1.2901 over 2024-2025, difference -0.001 (-0.031
+>   to +0.031); 2026, looked at once afterwards, +0.001 (-0.028 to +0.034).
+>   It tracks the finishing order (rank correlation 0.37 in 2024-2025) but
+>   less than qualifying does (0.71). `runs/feature_tests/long_run_*.json`,
+>   `scripts/long_run_study.py`.
 > - **Averaging APEX with those two** (one test, rule fixed beforehand): log
 >   loss 1.121 against 1.124, difference -0.003 (-0.037 to +0.029). Not adopted.
 
