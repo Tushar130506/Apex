@@ -207,6 +207,8 @@ export default function LapScene({ track, lapSeconds = 9, onLap, selected = null
         cv.removeEventListener("pointermove", move);
         cv.removeEventListener("pointerup", up);
         disposeTree(scene);
+        // free the context now, not at garbage collection, so remounts do not pile them up
+        renderer.forceContextLoss();
         renderer.dispose();
         cv.remove();
       };
