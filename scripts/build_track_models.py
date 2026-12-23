@@ -10,8 +10,10 @@ elevation, the lap's sector times give the sector starts, and the speed trace
 (``/v1/car_data``) gives detected corners (speed minima, not official
 numbering). APEX's pre-race win probabilities and the real podium come from
 runs/race_order_walk_forward/race_prediction_actual.csv. OpenF1 answers are
-cached under data/raw/openf1, so a rebuild makes no new requests. A race with
-no laps or no clean lap is listed under ``skipped`` with the reason.
+cached under data/raw/openf1, empty position and speed answers included (the
+races are finished, so empty is final), so a rebuild makes no new requests. A
+race with no APEX forecast, no laps or no clean lap is listed under
+``skipped`` with the reason.
 """
 from __future__ import annotations
 
@@ -147,7 +149,8 @@ def lap_positions(session_key: int, driver_number: int, lap: dict) -> tuple[np.n
     only the first of each repeated x/y is kept.
     """
     rows = [
-        row for row in fetch("location", session_key=session_key, driver_number=driver_number, **_window(lap))
+        row for row in fetch("location", cache_empty=True, session_key=session_key, driver_number=driver_number,
+                         **_window(lap))
         if row.get("x") is not None and row.get("y") is not None and row.get("z") is not None
     ]
     if not rows:
@@ -247,7 +250,7 @@ def build_track(race_id: str, circuit: str, session_key: int, predictions: pd.Da
         raise LookupError(f"no lap with sound positions ({'; '.join(problems[:3])})")
     good.sort(key=lambda item: item[0])
     _, driver, lap, xyz, seconds = good[len(good) // 2]
-    speed_rows = fetch("car_data", session_key=session_key, driver_number=numbers[driver], **_window(lap))
+    speed_rows = fetch("car_data", cache_empty=True, session_key=session_key, driver_number=numbers[driver], **_window(lap))
     model = lap_model(lap, xyz, seconds, speed_rows)
     return {"lap": {"driver": driver, "lap": int(lap["lap_number"])}, **model}
 
@@ -280,6 +283,11 @@ def main(argv: list[str] | None = None) -> int:
             skipped.append({"race_id": row.race_id, "reason": f"no OpenF1 race session for {row.circuit}"})
             print(f"{row.race_id} {row.circuit}: skipped (no session)")
             continue
+        picks = forecast(predictions, row.race_id)
+        if picks is None or "track" not in predictions:
+            skipped.append({"race_id": row.race_id, "reason": "no APEX pre-race forecast"})
+            print(f"{row.race_id} {row.circuit}: skipped (no forecast)")
+            continue
         try:
             model = build_track(row.race_id, row.circuit, int(session["session_key"]), predictions)
         except LookupError as error:
@@ -291,9 +299,9 @@ def main(argv: list[str] | None = None) -> int:
             "id": row.circuit,
             "race_id": row.race_id,
             "name": name,
-            "race_name": str(race.iloc[0]["track"]) if not race.empty and "track" in race else None,
+            "race_name": str(race.iloc[0]["track"]),
             **model,
-            "forecast": forecast(predictions, row.race_id),
+            "forecast": picks,
         })
         print(f"{row.race_id} {row.circuit}: {model['length_m']} m, {model['elevation_m']} m up, "
               f"{len(model['corners'])} corners")

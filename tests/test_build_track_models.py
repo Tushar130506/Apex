@@ -138,3 +138,95 @@ def test_stale_positions_are_dropped(monkeypatch):
     xyz, seconds = build_track_models.lap_positions(1, 12, _lap(2, 100.0))
     assert len(xyz) == len(seconds) == 197
     assert build_track_models.position_problem(xyz) is None
+
+
+def _monaco_like_fetch(calls):
+    """Sessions, drivers and laps answer; positions and speeds are empty, as at Monaco."""
+    laps = [_lap(1, 120.0), _lap(2, 100.0), _lap(3, 100.1), _lap(4, 100.2)]
+
+    def fake_fetch(endpoint, **params):
+        calls.append((endpoint, params))
+        if endpoint == "sessions":
+            return [{"session_key": 11334, "circuit_short_name": "Spa-Francorchamps",
+                     "date_start": "2026-07-19T13:00:00+00:00", "is_cancelled": False}]
+        if endpoint == "drivers":
+            return [{"driver_number": 12, "name_acronym": "BBB"}]
+        if endpoint == "laps":
+            return laps
+        return []
+    return fake_fetch
+
+
+def test_empty_position_answers_are_cached_as_final(tmp_path, monkeypatch):
+    """Finished sessions do not gain data, so an empty answer must be cached:
+    otherwise a rebuild asks OpenF1 again (and fails offline)."""
+    calls = []
+    monkeypatch.setattr(build_track_models, "fetch", _monaco_like_fetch(calls))
+    circuits, predictions = _write_inputs(tmp_path)
+    build_track_models.main(
+        ["--out", str(tmp_path / "out.json"), "--circuits", str(circuits), "--predictions", str(predictions)])
+    location = [params for endpoint, params in calls if endpoint == "location"]
+    assert location and all(params.get("cache_empty") is True for params in location)
+
+
+def test_offline_rebuild_succeeds_from_cache(tmp_path, monkeypatch):
+    """A second build with the network down reads every answer, empty ones too, from the cache."""
+    import urllib.error
+    from apex.ingestion import openf1
+
+    monkeypatch.setattr(openf1, "CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setattr(openf1, "MIN_INTERVAL_S", 0.0)
+    answers = _monaco_like_fetch([])
+
+    class Response:
+        def __init__(self, body):
+            self.body = body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            return json.dumps(self.body).encode("utf-8")
+
+    def online(request, timeout=60):
+        from urllib.parse import parse_qsl, urlparse
+        url = urlparse(request.full_url)
+        return Response(answers(url.path.rsplit("/", 1)[1], **dict(parse_qsl(url.query))))
+
+    def offline(request, timeout=60):
+        raise urllib.error.URLError("network is down")
+
+    monkeypatch.setattr(build_track_models, "fetch", openf1.fetch)
+    circuits, predictions = _write_inputs(tmp_path)
+    args = ["--circuits", str(circuits), "--predictions", str(predictions)]
+    monkeypatch.setattr(openf1.urllib.request, "urlopen", online)
+    assert build_track_models.main(["--out", str(tmp_path / "first.json"), *args]) == 0
+    monkeypatch.setattr(openf1.urllib.request, "urlopen", offline)
+    monkeypatch.setattr(openf1.time, "sleep", lambda s: None)
+    assert build_track_models.main(["--out", str(tmp_path / "second.json"), *args]) == 0
+    assert (tmp_path / "first.json").read_text() == (tmp_path / "second.json").read_text()
+
+
+def test_race_without_forecast_is_skipped_with_a_reason(tmp_path, monkeypatch):
+    """Every built track carries a race name and a forecast; a race APEX did not forecast is skipped."""
+    circuits, _ = _write_inputs(tmp_path)
+    predictions = tmp_path / "empty.csv"
+    predictions.write_text("season,race_id,track,driver,team,finish_position,race_probability\n", encoding="utf-8")
+    monkeypatch.setattr(build_track_models, "fetch", _monaco_like_fetch([]))
+    out = tmp_path / "track_models.json"
+    assert build_track_models.main(
+        ["--out", str(out), "--circuits", str(circuits), "--predictions", str(predictions)]) == 0
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["tracks"] == []
+    assert data["skipped"] == [{"race_id": "2026_10", "reason": "no APEX pre-race forecast"}]
+
+
+@pytest.mark.skipif(not OUTPUT.exists(), reason="track_models.json not built")
+def test_output_tracks_have_race_name_and_forecast():
+    data = json.loads(OUTPUT.read_text(encoding="utf-8"))
+    for track in data["tracks"]:
+        assert isinstance(track["race_name"], str) and track["race_name"]
+        assert track["forecast"]["picks"] and track["forecast"]["podium"]
