@@ -5,6 +5,7 @@ import seasonJson from "../data/season.json";
 import strategyJson from "../data/strategy.json";
 import fitJson from "../data/fit.json";
 import tracksJson from "../data/tracks.json";
+import trackModelsJson from "../data/track_models.json";
 
 /** A 95% interval on a difference; `established` is true only when it excludes zero. */
 export type Interval = {
@@ -153,3 +154,37 @@ export type TrackId = "losail" | "bahrain" | "suzuka" | "monza" | "silverstone";
 
 export const tracks = tracksJson as Record<TrackId, Track>;
 export const TRACK_IDS = Object.keys(tracksJson) as TrackId[];
+
+/** One 2026 circuit as a 3D model, built from one OpenF1 race lap. */
+export type TrackModel = {
+  id: string;
+  race_id: string;
+  /** Circuit name as OpenF1 gives it, e.g. "Spa-Francorchamps". */
+  name: string;
+  race_name: string;
+  /** The lap the shape comes from. */
+  lap: { driver: string; lap: number };
+  /** Evenly spaced centreline, metres: x east, y north (both mean 0), z height above the lowest point. */
+  points: [number, number, number][];
+  length_m: number;
+  /** Highest minus lowest point, metres (not exaggerated). */
+  elevation_m: number;
+  /** Indices into `points` where sectors 1, 2 and 3 start. */
+  sectors: number[];
+  /** Corners detected from braking speed minima; not official numbering. */
+  corners: { n: number; index: number }[];
+  forecast: {
+    picks: { driver: string; team: string; win: number }[];
+    podium: string[];
+  };
+};
+
+export type TrackModels = {
+  source: string;
+  /** Heights are drawn this many times taller than the plan scale. */
+  height_exaggeration: number;
+  tracks: TrackModel[];
+  skipped: { race_id: string; reason: string }[];
+};
+
+export const trackModels = trackModelsJson as TrackModels;

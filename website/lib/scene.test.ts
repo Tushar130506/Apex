@@ -88,3 +88,61 @@ describe("field replay", () => {
     }
   });
 });
+
+import * as THREE from "three";
+import { vi } from "vitest";
+import { trackModels } from "./data";
+import { outlinePath, scenePoints } from "./trackModel";
+import { buildTrackScene } from "@/components/three/TrackModelScene";
+
+describe("track models", () => {
+  const spa = trackModels.tracks.find((t) => t.id === "spa")!;
+  const size = 12;
+  const pts = scenePoints(spa, size, trackModels.height_exaggeration);
+
+  it("centres the plan view and scales its larger side to the requested size", () => {
+    const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z);
+    expect(Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs))).toBeCloseTo(size, 6);
+    expect((Math.max(...xs) + Math.min(...xs)) / 2).toBeCloseTo(0, 6);
+    expect((Math.max(...zs) + Math.min(...zs)) / 2).toBeCloseTo(0, 6);
+  });
+
+  it("puts north away from the viewer, as the lap view's outlines do (z = -y)", () => {
+    const north = spa.points.reduce((a, b, i) => (b[1] > spa.points[a][1] ? i : a), 0);
+    expect(Math.min(...pts.map((p) => p.z))).toBeCloseTo(pts[north].z, 9);
+  });
+
+  it("lifts heights by the stated factor on the same scale as the plan", () => {
+    const xs = spa.points.map((p) => p[0]), ys = spa.points.map((p) => p[1]);
+    const s = size / Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    const top = Math.max(...spa.points.map((p) => p[2]));
+    expect(Math.min(...pts.map((p) => p.y))).toBeCloseTo(0, 9);
+    expect(Math.max(...pts.map((p) => p.y))).toBeCloseTo(top * s * 3, 6);
+  });
+
+  it("draws a closed SVG outline with north up", () => {
+    const d = outlinePath(spa, 100);
+    expect(d.startsWith("M")).toBe(true);
+    expect(d.endsWith("Z")).toBe(true);
+    expect((d.match(/L/g) ?? []).length).toBe(spa.points.length - 1);
+  });
+
+  it("dispose() releases every geometry, material and texture it made", () => {
+    const made: THREE.Texture[] = [];
+    const built = buildTrackScene(THREE, spa, {
+      exaggeration: trackModels.height_exaggeration,
+      makeLabel: () => { const t = new THREE.Texture(); made.push(t); return t; },
+    });
+    const geos = new Set<THREE.BufferGeometry>(), mats = new Set<THREE.Material>();
+    built.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.geometry) geos.add(m.geometry);
+      if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => mats.add(x));
+    });
+    expect(geos.size).toBeGreaterThan(3);
+    expect(made.length).toBe(spa.corners.length);
+    const spies = [...geos, ...mats, ...made].map((x) => vi.spyOn(x, "dispose"));
+    built.dispose();
+    for (const s of spies) expect(s).toHaveBeenCalled();
+  });
+});

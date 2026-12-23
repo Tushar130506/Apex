@@ -6,6 +6,7 @@ export type SectionId =
   | "example"
   | "championship"
   | "laps"
+  | "tracks"
   | "strategy"
   | "checks"
   | "how"

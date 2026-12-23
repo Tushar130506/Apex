@@ -10,6 +10,7 @@ import HowItWorks from "@/components/HowItWorks";
 import Limitations from "@/components/Limitations";
 import RaceForecastSection from "@/components/RaceForecastSection";
 import LapSection from "@/components/LapSection";
+import TrackExplorer from "@/components/TrackExplorer";
 
 export default function Home() {
   return (
@@ -22,6 +23,7 @@ export default function Home() {
         <RaceForecastSection />
         <ChampionshipSection />
         <LapSection />
+        <TrackExplorer />
         <StrategySection />
         <ChecksSection />
         <HowItWorks />
