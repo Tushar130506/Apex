@@ -3,6 +3,7 @@ import { GITHUB_URL } from "@/lib/links";
 
 export const NAV_ITEMS: { id: SectionId; label: string }[] = [
   { id: "results", label: "Results" },
+  { id: "races", label: "Every race" },
   { id: "calibration", label: "Calibration" },
   { id: "example", label: "Example race" },
   { id: "championship", label: "Championship" },

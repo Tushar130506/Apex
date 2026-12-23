@@ -11,6 +11,7 @@ import Limitations from "@/components/Limitations";
 import RaceForecastSection from "@/components/RaceForecastSection";
 import LapSection from "@/components/LapSection";
 import TrackExplorer from "@/components/TrackExplorer";
+import RaceResultsSection from "@/components/RaceResultsSection";
 
 export default function Home() {
   return (
@@ -19,6 +20,7 @@ export default function Home() {
       <main id="main">
         <Hero />
         <HeadlineResults />
+        <RaceResultsSection />
         <CalibrationSection />
         <RaceForecastSection />
         <ChampionshipSection />

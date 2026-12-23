@@ -31,6 +31,7 @@ INPUTS = {
     "layouts": "track_layout/layouts.csv",
     "pace_races": "race_pace/races.csv",
     "pace_teams": "race_pace/teams.csv",
+    "race_results": "race_order_walk_forward/race_prediction_actual.csv",
 }
 
 REFERENCE = Path(__file__).resolve().parents[1] / "data" / "reference"
@@ -156,6 +157,52 @@ def _season(summary: dict, table: pd.DataFrame) -> dict:
     }
 
 
+def _results(table: pd.DataFrame) -> dict:
+    """Every walk-forward race: the model's most likely winner against the actual winner.
+
+    The pick is the driver with the highest win probability; ``winner_rank`` is
+    where the actual winner sat in that ordering (1 means the pick won).
+    """
+    races = []
+    for race_id, race in table.groupby("race_id", sort=False):
+        winners = race[race["finish_position"] == 1]
+        if len(winners) != 1:
+            raise ValueError(f"{race_id}: expected exactly one winner, found {len(winners)}")
+        ordered = race.sort_values("race_probability", ascending=False, kind="stable").reset_index(drop=True)
+        pick, winner = ordered.iloc[0], winners.iloc[0]
+        rank = int(ordered.index[ordered["driver"] == winner["driver"]][0]) + 1
+        pole = race[race["grid_position"] == 1]
+        season, round_ = (int(part) for part in str(race_id).split("_"))
+        races.append({
+            "race_id": race_id,
+            "season": season,
+            "round": round_,
+            "name": race["track"].iloc[0],
+            "pick": pick["driver"],
+            "pick_team": pick["team"],
+            "pick_probability": float(pick["race_probability"]),
+            "winner": winner["driver"],
+            "winner_team": winner["team"],
+            "winner_probability": float(winner["race_probability"]),
+            "winner_rank": rank,
+            "winner_grid": None if pd.isna(winner["grid_position"]) else int(winner["grid_position"]),
+            "pole_won": bool(len(pole) == 1 and pole["driver"].iloc[0] == winner["driver"]),
+            "correct": rank == 1,
+        })
+    races.sort(key=lambda r: (r["season"], r["round"]))
+    seasons = []
+    for season in sorted({r["season"] for r in races}):
+        rows = [r for r in races if r["season"] == season]
+        seasons.append({
+            "season": season,
+            "races": len(rows),
+            "picked": sum(r["correct"] for r in rows),
+            "top_three": sum(r["winner_rank"] <= 3 for r in rows),
+            "pole_won": sum(r["pole_won"] for r in rows),
+        })
+    return {"seasons": seasons, "races": races}
+
+
 def _strategy(summary: dict) -> dict:
     test = summary["test"]
     tuned = test["stop_count_accuracy"]["simulator_tuned"]
@@ -277,6 +324,7 @@ def export_site_data(runs: Path, out: Path, reference: Path = REFERENCE) -> dict
         },
         "race_forecast": _race_forecast(load("forecast_summary"), _read_table(paths["forecast_table"], ("driver", "team"))),
         "season": _season(load("season_summary"), _read_table(paths["season_table"], ("driver", "team", "title_status"))),
+        "results": _results(_read_table(paths["race_results"], ("race_id", "track", "driver", "team"))),
         "strategy": _strategy(load("strategy")),
         "fit": _fit(load("fit")),
         "tracks": _tracks(

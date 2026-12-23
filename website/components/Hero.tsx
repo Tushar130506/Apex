@@ -1,4 +1,5 @@
 import { headline } from "@/lib/data";
+import { pct } from "@/lib/format";
 import HeroAirflow from "./three/HeroAirflow";
 import { DASHBOARD_URL, GITHUB_URL, REPORT_URL } from "@/lib/links";
 
@@ -57,9 +58,21 @@ export default function Hero() {
             Monte-Carlo pit strategy, each tested only on races it had not
             seen.
           </p>
+          <dl className="mt-7 grid max-w-xl grid-cols-3 gap-px overflow-hidden rounded-lg border border-kerb bg-kerb">
+            {[
+              { value: pct(headline.winner_accuracy.model, 0), label: "race winners picked" },
+              { value: pct(headline.winner_in_top_three, 0), label: "winner in top 3 picks" },
+              { value: String(headline.races), label: `races, ${headline.first_season} to ${headline.last_season}` },
+            ].map((s) => (
+              <div key={s.label} className="bg-asphalt/80 px-4 py-3 backdrop-blur">
+                <dt className="sr-only">{s.label}</dt>
+                <dd className="font-display text-3xl font-extrabold tabular-nums text-sodium sm:text-4xl">{s.value}</dd>
+                <dd aria-hidden="true" className="mt-0.5 text-xs leading-snug text-haze sm:text-sm">{s.label}</dd>
+              </div>
+            ))}
+          </dl>
           <p className="mt-3 text-sm text-haze">
-            Evaluated on {headline.races} races, {headline.first_season} to{" "}
-            {headline.last_season}.
+            Every forecast made only from earlier races. The pole-sitter won {pct(headline.winner_accuracy.pole_sitter, 0)}.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a

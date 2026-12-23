@@ -156,3 +156,34 @@ def test_tracks_carry_the_field_from_the_latest_race(tmp_path):
     assert teams[0] == {"team": "Mercedes", "gap_pct": -1.8505, "deg_rel": 0.0543}
     assert [t["gap_pct"] for t in teams] == sorted(t["gap_pct"] for t in teams)
     assert tracks["bahrain"]["field"]["race_id"] == "2025_4"
+
+
+def test_results_match_headline(tmp_path):
+    payloads = export_site_data(RUNS, tmp_path)
+    results, headline = payloads["results"], payloads["headline"]
+    races = results["races"]
+    assert len(races) == headline["races"] == sum(s["races"] for s in results["seasons"])
+    picked = sum(s["picked"] for s in results["seasons"])
+    assert picked == sum(r["correct"] for r in races)
+    assert round(picked / len(races), 5) == headline["winner_accuracy"]["model"]
+    assert round(sum(r["winner_rank"] <= 3 for r in races) / len(races), 5) == headline["winner_in_top_three"]
+    assert round(sum(r["pole_won"] for r in races) / len(races), 5) == headline["winner_accuracy"]["pole_sitter"]
+    for r in races:
+        assert r["correct"] == (r["pick"] == r["winner"]) == (r["winner_rank"] == 1)
+        assert r["winner_probability"] <= r["pick_probability"]
+    assert [(r["season"], r["round"]) for r in races] == sorted((r["season"], r["round"]) for r in races)
+
+
+def test_results_reject_a_race_without_one_winner(tmp_path):
+    runs = _copy_runs(tmp_path)
+    table = runs / "race_order_walk_forward" / "race_prediction_actual.csv"
+    lines = table.read_text().splitlines()
+    header = lines[0].split(",")
+    finish = header.index("finish_position")
+    rows = [line.split(",") for line in lines[1:]]
+    for row in rows:
+        if row[1] == "2021_1" and row[finish] == "2.00000":
+            row[finish] = "1.00000"
+    table.write_text("\n".join([lines[0], *(",".join(r) for r in rows)]) + "\n")
+    with pytest.raises(ValueError, match="2021_1: expected exactly one winner, found 2"):
+        export_site_data(runs, tmp_path / "out")

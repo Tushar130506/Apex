@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import Section from "./Section";
-import { trackModels } from "@/lib/data";
+import { HELD_AT, trackModels } from "@/lib/data";
 import { teamToken } from "@/lib/field";
 import { SECTOR_TOKENS, roundOf } from "@/lib/trackModel";
 import TrackModelOutline from "./TrackModelOutline";
@@ -16,12 +16,6 @@ const TrackModelScene = dynamic(() => import("./three/TrackModelScene"), {
 /** Plain names for rounds the build had to skip (the JSON carries only race ids). */
 const SKIPPED_NAMES: Record<string, string> = { "2026_6": "Monaco" };
 
-/**
- * Where a race was really held, when its name says otherwise. Round 16 kept
- * the Bahrain name but ran at Sepang: OpenF1's meeting name is
- * "FORMULA 1 GULF AIR BAHRAIN GRAND PRIX IN MALAYSIA 2026".
- */
-const HELD_AT: Record<string, string> = { "2026_16": "Held at Sepang, Malaysia" };
 
 const CORNERS_NOTE = "corners detected from the slowest points of the lap, not official numbering.";
 

@@ -33,6 +33,18 @@ not statistically established (+5.8 points, 95% interval -2.2 to +13.9); in
 time, so the model's value is in calibrated probabilities for everyone, not
 in beating pole on the top pick.
 
+**Season by season** (same forecasts; every race is listed on the website)
+
+| Season | Races | Top pick won | Winner in top 3 | Pole-sitter won |
+|---|---:|---:|---:|---:|
+| 2021 | 22 | 12 (55%) | 20 | 11 |
+| 2022 | 22 | 12 (55%) | 18 | 10 |
+| 2023 | 22 | 19 (86%) | 22 | 14 |
+| 2024 | 24 | 12 (50%) | 20 | 11 |
+| 2025 | 24 | 15 (62%) | 24 | 16 |
+| 2026 | 23 | 15 (65%) | 22 | 15 |
+| **All** | **137** | **85 (62%)** | **126** | **77** |
+
 **Against the kinds of F1 model people publish, same races, same protocol**
 
 | Model | Winner picked | Winner in top 3 | Log loss | APEX's log loss is lower by (95% interval) |
