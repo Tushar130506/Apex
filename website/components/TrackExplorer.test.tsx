@@ -39,12 +39,30 @@ describe("TrackExplorer", () => {
     expect(screen.getByRole("heading", { name: "Bahrain Grand Prix · Kuala Lumpur" })).toBeTruthy();
   });
 
-  it("states height exaggeration and detected corners", () => {
+  it("without a live 3D scene, the caption describes the flat outline", () => {
     render(<TrackExplorer />);
-    const section = document.getElementById("tracks")!;
-    expect(section.textContent).toContain(`height x${trackModels.height_exaggeration}`);
-    expect(section.textContent).toContain("detected from braking points, not official numbering");
-    expect(section.textContent).toContain("Shapes and heights: OpenF1 car positions, one race lap.");
+    const caption = document.querySelector("#tracks figcaption")!;
+    expect(caption.textContent).toContain("Flat plan view, north up.");
+    expect(caption.textContent).toContain("detected from the slowest points of the lap, not official numbering");
+    expect(caption.textContent).not.toMatch(/Drag|zoom|height x/);
+    expect(document.getElementById("tracks")!.textContent).toContain("Shapes and heights: OpenF1 car positions, one race lap.");
+  });
+
+  it("draws start/finish and numbered corners on the flat outline", () => {
+    render(<TrackExplorer />);
+    const svg = document.querySelector("#tracks figure svg")!;
+    const first = trackModels.tracks[0];
+    expect(svg.querySelector("[data-mark=start]")).toBeTruthy();
+    expect(svg.querySelectorAll("[data-mark=corner]").length).toBe(first.corners.length);
+    expect([...svg.querySelectorAll("text")].map((t) => t.textContent)).toEqual(first.corners.map((c) => String(c.n)));
+  });
+
+  it("notes where round 16 was really held", () => {
+    render(<TrackExplorer />);
+    expect(screen.queryByText("Held at Sepang, Malaysia")).toBeNull();
+    const kl = trackModels.tracks.find((t) => t.race_id === "2026_16")!;
+    fireEvent.click(within(picker()).getByRole("button", { name: kl.name }));
+    expect(screen.getByText("Held at Sepang, Malaysia")).toBeTruthy();
   });
 
   it("says which race is missing and why", () => {

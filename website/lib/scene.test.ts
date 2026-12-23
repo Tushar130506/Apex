@@ -92,8 +92,8 @@ describe("field replay", () => {
 import * as THREE from "three";
 import { vi } from "vitest";
 import { trackModels } from "./data";
-import { outlinePath, scenePoints } from "./trackModel";
-import { buildTrackScene } from "@/components/three/TrackModelScene";
+import { outlineMarks, outlinePath, scenePoints } from "./trackModel";
+import { buildTrackScene, frameCamera, SIZE } from "@/components/three/TrackModelScene";
 
 describe("track models", () => {
   const spa = trackModels.tracks.find((t) => t.id === "spa")!;
@@ -144,5 +144,60 @@ describe("track models", () => {
     const spies = [...geos, ...mats, ...made].map((x) => vi.spyOn(x, "dispose"));
     built.dispose();
     for (const s of spies) expect(s).toHaveBeenCalled();
+  });
+
+  it("marks start/finish and every corner on the flat outline", () => {
+    const box = 120;
+    const marks = outlineMarks(spa, box);
+    const [x0, y0] = outlinePath(spa, box).slice(1).split("L")[0].split(" ").map(Number);
+    // the tick crosses the road at the first point
+    expect((marks.start.x1 + marks.start.x2) / 2).toBeCloseTo(x0, 0);
+    expect((marks.start.y1 + marks.start.y2) / 2).toBeCloseTo(y0, 0);
+    expect(Math.hypot(marks.start.x2 - marks.start.x1, marks.start.y2 - marks.start.y1)).toBeGreaterThan(3);
+    expect(marks.corners.map((c) => c.n)).toEqual(spa.corners.map((c) => c.n));
+    for (const c of marks.corners) {
+      // the number sits off the road, clear of its dot, and inside the box
+      expect(Math.hypot(c.lx - c.x, c.ly - c.y)).toBeGreaterThan(3);
+      for (const v of [c.lx, c.ly]) expect(v > 0 && v < box).toBe(true);
+    }
+  });
+
+  const build = (model = spa) =>
+    buildTrackScene(THREE, model, { exaggeration: trackModels.height_exaggeration, makeLabel: () => new THREE.Texture() });
+
+  it("keeps corner badges a fixed size on screen, however far away", () => {
+    const built = build();
+    expect(built.labels.length).toBe(spa.corners.length);
+    for (const l of built.labels) expect((l.material as THREE.SpriteMaterial).sizeAttenuation).toBe(false);
+  });
+
+  it("lifts a badge that sits by the start/finish bar higher on its stem", () => {
+    const built = build();
+    const road = scenePoints(spa, SIZE, trackModels.height_exaggeration);
+    const lift = spa.corners.map((c, i) => built.labels[i].position.y - road[c.index].y);
+    const near = spa.corners.map((c) => Math.hypot(road[c.index].x - road[0].x, road[c.index].z - road[0].z) < 1.4);
+    expect(near.some(Boolean)).toBe(true); // Spa's last corner is by the line
+    const low = Math.max(...lift.filter((_, i) => !near[i]));
+    for (const [i, n] of near.entries()) if (n) expect(lift[i]).toBeGreaterThan(low + 0.3);
+  });
+
+  it("frames the model centred and in view at any turn, filling it from the opening angle", () => {
+    const built = build();
+    const camera = built.camera;
+    camera.aspect = 4 / 3;
+    const road = scenePoints(spa, SIZE, trackModels.height_exaggeration);
+    const extent = (yaw: number) => {
+      frameCamera(THREE, camera, built, { yaw, pitch: 0.62, zoom: 1 });
+      const ndc = road.map((p) => new THREE.Vector3(p.x, p.y, p.z).project(camera));
+      return { xs: ndc.map((v) => v.x), ys: ndc.map((v) => v.y) };
+    };
+    for (let yaw = 0; yaw < 6.3; yaw += 0.5) {
+      const { xs, ys } = extent(yaw);
+      for (const v of [...xs, ...ys]) expect(Math.abs(v)).toBeLessThan(0.95);
+    }
+    // the opening view (yaw 0.35): no big empty band above or below the track
+    const { ys } = extent(0.35);
+    expect(Math.max(...ys)).toBeGreaterThan(0.5);
+    expect(Math.min(...ys)).toBeLessThan(-0.5);
   });
 });

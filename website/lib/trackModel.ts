@@ -38,3 +38,37 @@ export function outlinePath(model: TrackModel, box: number, size = box * 0.86): 
 export function roundOf(raceId: string): number {
   return Number(raceId.split("_")[1]);
 }
+
+/** Sector colours from the site tokens: sodium, steel, verdict green. */
+export const SECTOR_TOKENS = ["--sodium", "--steel", "--verdict-yes"] as const;
+/** The same colours as literals, for when the tokens cannot be read. */
+export const SECTOR_FALLBACK = ["#f0b43c", "#4a7aa6", "#6fd3b8"];
+
+export type OutlineMarks = {
+  /** Start/finish tick across the road at the first point. */
+  start: { x1: number; y1: number; x2: number; y2: number };
+  /** Each detected corner: its point on the road and where its number goes, off the road and outward. */
+  corners: { n: number; x: number; y: number; lx: number; ly: number }[];
+};
+
+/** Start/finish tick and corner positions for the SVG outline drawn by `outlinePath` in the same `box`. */
+export function outlineMarks(model: TrackModel, box: number, size = box * 0.86): OutlineMarks {
+  const pts = scenePoints(model, size, 0).map((p) => ({ x: p.x + box / 2, y: p.z + box / 2 }));
+  const n = pts.length;
+  const normal = (i: number) => {
+    const a = pts[(i - 1 + n) % n], b = pts[(i + 1) % n];
+    const tx = b.x - a.x, ty = b.y - a.y, len = Math.hypot(tx, ty) || 1;
+    return { x: -ty / len, y: tx / len };
+  };
+  const p0 = pts[0], q0 = normal(0), half = box * 0.03;
+  const start = { x1: p0.x + q0.x * half, y1: p0.y + q0.y * half, x2: p0.x - q0.x * half, y2: p0.y - q0.y * half };
+  const off = box * 0.05, edge = box * 0.035;
+  const clamp = (v: number) => Math.max(edge, Math.min(box - edge, v));
+  const corners = model.corners.map(({ n: num, index }) => {
+    const p = pts[index % n], q = normal(index % n);
+    // the side of the road facing away from the middle of the plan: the outside of the turn, mostly
+    const out = q.x * (p.x - box / 2) + q.y * (p.y - box / 2) >= 0 ? 1 : -1;
+    return { n: num, x: p.x, y: p.y, lx: clamp(p.x + q.x * off * out), ly: clamp(p.y + q.y * off * out) };
+  });
+  return { start, corners };
+}

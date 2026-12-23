@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type * as THREE from "three";
 import type { TrackModel } from "@/lib/data";
-import { outlinePath, scenePoints, type ScenePoint } from "@/lib/trackModel";
+import { SECTOR_FALLBACK, SECTOR_TOKENS, scenePoints, type ScenePoint } from "@/lib/trackModel";
 import { canUseWebGL, useReducedMotion } from "./useReducedMotion";
 
 type Three = typeof THREE;
@@ -14,38 +14,8 @@ export const SIZE = 12;
 const HALF_WIDTH = 0.11;
 /** Road surface sits this far above the ground so flat circuits do not flicker into it. */
 const LIFT = 0.05;
-
-/** Sector colours from the site tokens: sodium, steel, verdict green. */
-export const SECTOR_TOKENS = ["--sodium", "--steel", "--verdict-yes"] as const;
-const SECTOR_FALLBACK = ["#f0b43c", "#4a7aa6", "#6fd3b8"];
-
-/** Flat SVG plan of the circuit, coloured by sector: shown before WebGL starts and when it cannot. */
-export function TrackModelOutline({ model }: { model: TrackModel }) {
-  const box = 120;
-  const d = outlinePath(model, box);
-  const segs = d.slice(1, -1).split("L");
-  const n = segs.length;
-  const bounds = [...model.sectors, n];
-  return (
-    <svg viewBox={`0 0 ${box} ${box}`} className="absolute inset-0 m-auto h-[86%] w-[86%]" aria-hidden="true">
-      <path d={d} fill="none" stroke="var(--kerb-line)" strokeWidth="3.5" strokeLinejoin="round" />
-      {model.sectors.map((start, k) => {
-        const part = segs.slice(start, bounds[k + 1] + 1);
-        if (k === model.sectors.length - 1) part.push(segs[0]);
-        return (
-          <path
-            key={k}
-            d={"M" + part.join("L")}
-            fill="none"
-            stroke={`var(${SECTOR_TOKENS[k]})`}
-            strokeWidth="1"
-            strokeLinejoin="round"
-          />
-        );
-      })}
-    </svg>
-  );
-}
+/** Corner badge stem height, and the extra lift for a corner so near the start/finish bar that its badge would hide it. */
+const PIN = 0.55, PIN_NEAR_START = 0.6, NEAR_START = 1.4;
 
 type BuildOptions = {
   exaggeration: number;
@@ -149,24 +119,30 @@ export function buildTrackScene(T: Three, model: TrackModel, opts: BuildOptions)
     scene.add(new T.Mesh(g, new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide })));
   }
 
-  // detected corners: a dot on the road and, with labels, a numbered pin above it
+  // detected corners: a dot on the road and, with labels, a numbered badge on a stem above it.
+  // Badges keep one size on screen (scaled in frameCamera's caller), so far corners stay readable.
   const dotGeo = new T.SphereGeometry(0.06, 16, 10);
   const dotMat = new T.MeshBasicMaterial({ color: 0xe8eef1 });
   const stemMat = new T.LineBasicMaterial({ color: 0xe8eef1, transparent: true, opacity: 0.4 });
-  const pin = 0.55;
   const labels: THREE.Sprite[] = [];
+  let pinTop = 0;
   for (const c of model.corners) {
     const p = pts[c.index % n];
     const dot = new T.Mesh(dotGeo, dotMat);
     dot.position.set(p.x, p.y + 0.02, p.z);
     scene.add(dot);
     if (!opts.makeLabel) continue;
+    const pin = PIN + (Math.hypot(p.x - pts[0].x, p.z - pts[0].z) < NEAR_START ? PIN_NEAR_START : 0);
+    pinTop = Math.max(pinTop, p.y + pin);
     const sg = new T.BufferGeometry();
-    sg.setAttribute("position", new T.Float32BufferAttribute([p.x, p.y, p.z, p.x, p.y + pin - 0.16, p.z], 3));
+    sg.setAttribute("position", new T.Float32BufferAttribute([p.x, p.y, p.z, p.x, p.y + pin, p.z], 3));
     scene.add(new T.Line(sg, stemMat));
-    const sprite = new T.Sprite(new T.SpriteMaterial({ map: opts.makeLabel(String(c.n)), depthWrite: false }));
+    const sprite = new T.Sprite(new T.SpriteMaterial({
+      map: opts.makeLabel(String(c.n)), depthWrite: false, sizeAttenuation: false,
+    }));
+    sprite.center.set(0.5, 0); // the badge sits on top of its stem
     sprite.position.set(p.x, p.y + pin, p.z);
-    sprite.scale.setScalar(0.4);
+    sprite.scale.setScalar(0.04);
     labels.push(sprite);
     scene.add(sprite);
   }
@@ -187,7 +163,57 @@ export function buildTrackScene(T: Three, model: TrackModel, opts: BuildOptions)
     });
   };
 
-  return { scene, camera, height, radius, labels, dispose };
+  /** Top of the drawing: the highest road point or badge, plus room for the badge itself. */
+  const drawnTop = Math.max(height, pinTop) + (labels.length ? 0.3 : 0);
+  return { scene, camera, height, top: drawnTop, radius, labels, dispose };
+}
+
+type View = { yaw: number; pitch: number; zoom: number };
+
+/**
+ * Point the camera at the model from `yaw`/`pitch` so it fills the view,
+ * centred. It fits the plan circle (at ground and at the model's top) rather
+ * than the track itself, so the framing holds still as the model turns.
+ * `zoom` < 1 moves in. Sets `camera.position`, orientation and projection.
+ */
+export function frameCamera(
+  T: Three,
+  camera: THREE.PerspectiveCamera,
+  model: { radius: number; height: number; top?: number },
+  { yaw, pitch, zoom }: View,
+  fill = 0.94,
+) {
+  camera.updateProjectionMatrix();
+  const tanV = Math.tan((camera.fov * Math.PI) / 360), tanH = tanV * camera.aspect;
+  const dir = new T.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+  const ring: THREE.Vector3[] = [];
+  for (let k = 0; k < 48; k++) {
+    const a = (k / 48) * Math.PI * 2;
+    for (const y of [0, model.top ?? model.height]) ring.push(new T.Vector3(Math.cos(a) * model.radius, y, Math.sin(a) * model.radius));
+  }
+  const target = new T.Vector3(0, model.height / 2, 0);
+  let dist = (model.radius / Math.sin(Math.atan(tanH))) * 1.04;
+  const right = new T.Vector3(), up = new T.Vector3(), v = new T.Vector3();
+  const aim = (d: number) => {
+    camera.position.copy(target).addScaledVector(dir, d);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+  };
+  // a few rounds of: centre the ring's on-screen box, then scale the distance so it fills the view
+  for (let round = 0; round < 6; round++) {
+    aim(dist);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const p of ring) {
+      v.copy(p).applyMatrix4(camera.matrixWorldInverse);
+      const sx = v.x / -v.z / tanH, sy = v.y / -v.z / tanV;
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+    right.setFromMatrixColumn(camera.matrixWorld, 0);
+    up.setFromMatrixColumn(camera.matrixWorld, 1);
+    target.addScaledVector(right, ((x0 + x1) / 2) * tanH * dist).addScaledVector(up, ((y0 + y1) / 2) * tanV * dist);
+    dist *= Math.max(x1 - x0, y1 - y0) / 2 / fill;
+  }
+  aim(dist * zoom);
 }
 
 /** A round numbered badge for a corner pin, drawn on a canvas. */
@@ -213,13 +239,23 @@ function labelMaker(T: Three) {
   };
 }
 
-type Props = { model: TrackModel; exaggeration: number };
+type Props = {
+  model: TrackModel;
+  exaggeration: number;
+  /** Told true once the 3D model is drawn, false when it goes away. */
+  onLive?: (live: boolean) => void;
+};
+
+/** Corner badge size on screen, CSS pixels. */
+const BADGE_PX = { phone: 22, wide: 24 };
 
 /** The chosen circuit in 3D: drag to turn, pinch or ctrl+wheel to zoom, slow turn unless reduced motion. */
-export default function TrackModelScene({ model, exaggeration }: Props) {
+export default function TrackModelScene({ model, exaggeration, onLive }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const [live, setLive] = useState(false);
+  const onLiveRef = useRef(onLive);
+  onLiveRef.current = onLive;
 
   useEffect(() => {
     const el = host.current;
@@ -239,23 +275,14 @@ export default function TrackModelScene({ model, exaggeration }: Props) {
       const colours = SECTOR_TOKENS.map((t, i) => css.getPropertyValue(t).trim() || SECTOR_FALLBACK[i]);
       const built = buildTrackScene(T, model, { exaggeration, colours, makeLabel: labelMaker(T) });
       const { scene, camera } = built;
-      const target = new T.Vector3(0, built.height / 2, 0);
 
       let yaw = 0.35, pitch = 0.62, zoom = 1, auto = !reduce;
       const place = () => {
         const w = el.clientWidth, h = el.clientHeight;
-        // far enough that the whole plan circle fits across, whichever way it has turned
-        const half = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (w / h));
-        const r = (built.radius / Math.sin(half)) * 1.04 * zoom;
-        for (const l of built.labels) l.scale.setScalar(w < 640 ? 0.62 : 0.42);
         camera.aspect = w / h;
-        camera.position.set(
-          Math.sin(yaw) * Math.cos(pitch) * r,
-          target.y + Math.sin(pitch) * r,
-          Math.cos(yaw) * Math.cos(pitch) * r,
-        );
-        camera.lookAt(target);
-        camera.updateProjectionMatrix();
+        frameCamera(T, camera, built, { yaw, pitch, zoom });
+        const badge = ((w < 640 ? BADGE_PX.phone : BADGE_PX.wide) / h) * 2 * Math.tan((camera.fov * Math.PI) / 360);
+        for (const l of built.labels) l.scale.setScalar(badge);
       };
       const draw = () => renderer.render(scene, camera);
       const setZoom = (z: number) => { zoom = Math.max(0.45, Math.min(1.6, z)); place(); draw(); };
@@ -308,6 +335,7 @@ export default function TrackModelScene({ model, exaggeration }: Props) {
       ro.observe(el);
       resize();
       setLive(true);
+      onLiveRef.current?.(true);
 
       let raf = 0, last = performance.now(), visible = true;
       const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
@@ -330,12 +358,14 @@ export default function TrackModelScene({ model, exaggeration }: Props) {
         cv.removeEventListener("pointercancel", up);
         cv.removeEventListener("wheel", wheel);
         built.dispose();
+        // free the context now, not at garbage collection: switching tracks quickly would pile them up
+        renderer.forceContextLoss();
         renderer.dispose();
         cv.remove();
       };
     });
 
-    return () => { cancelled = true; cleanup(); setLive(false); };
+    return () => { cancelled = true; cleanup(); setLive(false); onLiveRef.current?.(false); };
   }, [model, exaggeration, reduce]);
 
   return <div ref={host} className="absolute inset-0" aria-hidden="true" data-live={live || undefined} />;

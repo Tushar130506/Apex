@@ -171,7 +171,7 @@ export type TrackModel = {
   elevation_m: number;
   /** Indices into `points` where sectors 1, 2 and 3 start. */
   sectors: number[];
-  /** Corners detected from braking speed minima; not official numbering. */
+  /** Corners detected from the slowest points of the lap (speed minima); not official numbering. */
   corners: { n: number; index: number }[];
   forecast: {
     picks: { driver: string; team: string; win: number }[];

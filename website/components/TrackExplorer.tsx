@@ -5,8 +5,8 @@ import { useState } from "react";
 import Section from "./Section";
 import { trackModels } from "@/lib/data";
 import { teamToken } from "@/lib/field";
-import { roundOf } from "@/lib/trackModel";
-import { SECTOR_TOKENS, TrackModelOutline } from "./three/TrackModelScene";
+import { SECTOR_TOKENS, roundOf } from "@/lib/trackModel";
+import TrackModelOutline from "./TrackModelOutline";
 
 const TrackModelScene = dynamic(() => import("./three/TrackModelScene"), {
   ssr: false,
@@ -16,11 +16,21 @@ const TrackModelScene = dynamic(() => import("./three/TrackModelScene"), {
 /** Plain names for rounds the build had to skip (the JSON carries only race ids). */
 const SKIPPED_NAMES: Record<string, string> = { "2026_6": "Monaco" };
 
+/**
+ * Where a race was really held, when its name says otherwise. Round 16 kept
+ * the Bahrain name but ran at Sepang: OpenF1's meeting name is
+ * "FORMULA 1 GULF AIR BAHRAIN GRAND PRIX IN MALAYSIA 2026".
+ */
+const HELD_AT: Record<string, string> = { "2026_16": "Held at Sepang, Malaysia" };
+
+const CORNERS_NOTE = "corners detected from the slowest points of the lap, not official numbering.";
+
 const { tracks, skipped, height_exaggeration: factor } = trackModels;
 const rounds = tracks.length + skipped.length;
 
 export default function TrackExplorer() {
   const [id, setId] = useState(tracks[0].id);
+  const [live, setLive] = useState(false);
   const model = tracks.find((t) => t.id === id) ?? tracks[0];
   const { picks, podium } = model.forecast;
   const missing = skipped.map((s) => SKIPPED_NAMES[s.race_id] ?? `Round ${roundOf(s.race_id)}`);
@@ -54,7 +64,7 @@ export default function TrackExplorer() {
         <figure className="m-0">
           <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-kerb bg-asphalt">
             <TrackModelOutline model={model} />
-            <TrackModelScene key={model.id} model={model} exaggeration={factor} />
+            <TrackModelScene key={model.id} model={model} exaggeration={factor} onLive={setLive} />
           </div>
           <figcaption className="mt-3 text-sm text-haze">
             <span className="mb-1.5 flex flex-wrap gap-x-4 gap-y-1" aria-hidden="true">
@@ -65,8 +75,9 @@ export default function TrackExplorer() {
                 </span>
               ))}
             </span>
-            Elevation is drawn at height x{factor}, {factor} times taller than the plan. White bar: start/finish.
-            Numbered pins are corners detected from braking points, not official numbering. Drag to turn, pinch to zoom.
+            {live
+              ? `Elevation is drawn at height x${factor}, ${factor} times taller than the plan. White bar: start/finish. Numbered pins are ${CORNERS_NOTE} Drag to turn, pinch or Ctrl+scroll to zoom.`
+              : `Flat plan view, north up. White tick: start/finish. Numbered dots are ${CORNERS_NOTE}`}
           </figcaption>
         </figure>
 
@@ -76,6 +87,7 @@ export default function TrackExplorer() {
             <h3 id="track-model-heading" className="mt-1 font-display text-2xl font-bold text-chalk">
               {model.race_name} · <span className="whitespace-nowrap">{model.name}</span>
             </h3>
+            {HELD_AT[model.race_id] && <p className="mt-1 text-sm text-haze">{HELD_AT[model.race_id]}</p>}
           </div>
 
           <dl className="m-0 grid grid-cols-3 gap-3 sm:gap-4" aria-live="polite">
