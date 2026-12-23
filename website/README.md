@@ -12,9 +12,17 @@ From the repo root (Python with the project installed):
 python scripts/export_site_data.py
 ```
 
-This reads `runs/` and rewrites `website/data/`. It stops with a message naming
+This reads `runs/` and rewrites `website/data/` (all but
+`track_models.json`). It stops with a message naming
 the path if a result file is missing. Commit the changed JSON; CI fails if it
 drifts from `runs/`. Use `--runs` and `--out` to point at other folders.
+
+The 3D track models in `data/track_models.json` are built separately from
+OpenF1 car positions (cached under `data/raw/openf1`):
+
+```bash
+OMP_NUM_THREADS=1 python scripts/build_track_models.py
+```
 
 ## Run locally
 
@@ -33,7 +41,7 @@ separately; it is not a dependency of this package):
 node scripts/smoke.mjs [screenshot-dir]
 ```
 
-It checks 375 px and 1280 px widths for horizontal overflow, the eight section
+It checks 375 px and 1280 px widths for horizontal overflow, the section
 ids, console errors and the headline figure, and writes `smoke-375.png` and
 `smoke-1280.png`. Without an argument they go to `website/.smoke/`.
 

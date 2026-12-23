@@ -30,7 +30,8 @@ jobs:
         if: matrix.python-version == '3.13'
         run: |
           python scripts/export_site_data.py --out "$RUNNER_TEMP/site"
-          diff -r "$RUNNER_TEMP/site" website/data
+          # track_models.json is built from OpenF1 by scripts/build_track_models.py, not from runs/
+          diff -r -x track_models.json "$RUNNER_TEMP/site" website/data
 
   website:
     runs-on: ubuntu-latest

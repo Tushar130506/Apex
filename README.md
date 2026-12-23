@@ -360,6 +360,18 @@ python scripts/export_extra_results.py --results data/processed/race_results_202
 This writes `data/manual/<race_id>.csv` for each race newer than the feature
 table, ready for `--extra-results`.
 
+The website's 3D track models (`website/data/track_models.json`) come from
+OpenF1, which needs no account: one clean race lap per 2026 circuit, with
+APEX's stored pre-race picks and the real podium. Rebuild them with:
+
+```bash
+OMP_NUM_THREADS=1 python scripts/build_track_models.py
+```
+
+OpenF1 answers are cached under `data/raw/openf1`, so a second run makes no
+new requests. A race without usable position data is listed under `skipped`
+in the JSON (Monaco 2026, for now) and left off the page.
+
 Sprint results are kept in their own file because a sprint shares its
 `race_id` with that weekend's Grand Prix. The rebuild writes
 `data/processed/sprint_results.parquet`; the committed
