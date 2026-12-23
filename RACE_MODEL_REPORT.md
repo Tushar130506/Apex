@@ -681,8 +681,8 @@ Protocol:
   from 6 through its ending (7). A VSC that becomes a safety car is two
   periods (3 cases, all in training); the VSC window ends on the lap the SC
   window starts, so 16 training stops count as a pit in both. Scoring them
-  differently moves (g) minus (d) between -0.024 and +0.004 and changes no
-  verdict. 83 periods; 16 left out: 10 began on the opening lap
+  differently moves (g) minus (d) between -0.030 and -0.006 and changes no
+  verdict (upper interval ends +0.006 to +0.045). 83 periods; 16 left out: 10 began on the opening lap
   (a start or first-lap incident, where lap 1 timing is incomplete), 1 had
   no lap timing at its start, and 5 had no eligible driver (all within 5
   laps of the end). None ended in a red flag.
