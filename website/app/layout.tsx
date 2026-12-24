@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
-import { Saira_Semi_Condensed, Public_Sans } from "next/font/google";
+import { Libre_Bodoni, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const display = Saira_Semi_Condensed({
-  variable: "--font-saira",
+const display = Libre_Bodoni({
+  variable: "--font-bodoni",
   subsets: ["latin"],
-  weight: ["500", "700", "800"],
+  weight: ["400", "600"],
+  display: "swap",
 });
 
-const body = Public_Sans({
-  variable: "--font-public-sans",
+const body = Hanken_Grotesk({
+  variable: "--font-hanken",
   subsets: ["latin"],
+  weight: ["400", "600"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {

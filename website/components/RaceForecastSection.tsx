@@ -14,7 +14,7 @@ export default function RaceForecastSection() {
     >
       <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div>
-          <h3 className="mb-4 text-base font-medium text-haze">
+          <h3 className="mb-4 text-base font-medium text-muted">
             Win probability, top 10
           </h3>
           <ProbabilityBars
@@ -22,13 +22,13 @@ export default function RaceForecastSection() {
             bars={top.map((d) => ({ label: d.driver, value: d.win }))}
           />
         </div>
-        <div className="overflow-x-auto rounded-lg border border-kerb">
+        <div className="overflow-x-auto rounded-[var(--radius-card)] border border-rule">
           <table className="w-full min-w-[34rem] text-left text-sm">
-            <caption className="bg-asphalt-raised px-4 py-3 text-left font-medium text-chalk">
+            <caption className="bg-paper-2 px-4 py-3 text-left font-medium text-ink">
               Full forecast by driver
             </caption>
-            <thead className="text-haze">
-              <tr className="border-t border-kerb">
+            <thead className="text-muted">
+              <tr className="border-t border-rule">
                 <th scope="col" className="px-4 py-2 font-medium">Pos</th>
                 <th scope="col" className="px-4 py-2 font-medium">Driver</th>
                 <th scope="col" className="px-4 py-2 font-medium">Team</th>
@@ -38,12 +38,12 @@ export default function RaceForecastSection() {
                 <th scope="col" className="px-4 py-2 text-right font-medium">Points finish</th>
               </tr>
             </thead>
-            <tbody className="text-chalk">
+            <tbody className="text-ink">
               {drivers.map((d) => (
-                <tr key={d.driver} className="border-t border-kerb">
+                <tr key={d.driver} className="border-t border-rule">
                   <td className="px-4 py-2 tabular-nums">{d.position}</td>
                   <th scope="row" className="px-4 py-2 font-medium">{d.driver}</th>
-                  <td className="px-4 py-2 text-haze">{d.team}</td>
+                  <td className="px-4 py-2 text-muted">{d.team}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{d.grid ?? "PIT"}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{pct(d.win)}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{pct(d.podium)}</td>

@@ -13,7 +13,7 @@ export default function CalibrationSection() {
       kicker="Forecasts are grouped by the probability the model gave. If it is well calibrated, drivers given about 20% win about 20% of the time, so points sit on the dashed diagonal."
     >
       <CalibrationChart win={win} podium={podium} />
-      <p className="mt-6 max-w-3xl text-haze">
+      <p className="mt-6 max-w-3xl text-muted">
         Known weakness: drivers given the highest podium probabilities reach the
         podium less often than predicted ({bandLabel(top.band)} band: {pct(top.predicted)} predicted,{" "}
         {pct(top.observed)} observed).
@@ -23,22 +23,22 @@ export default function CalibrationSection() {
           { name: "Win", bins: win },
           { name: "Podium", bins: podium },
         ].map(({ name, bins }) => (
-          <div key={name} className="overflow-x-auto rounded-lg border border-kerb">
+          <div key={name} className="overflow-x-auto rounded-[var(--radius-card)] border border-rule">
             <table className="w-full min-w-[22rem] text-left text-sm">
-              <caption className="bg-asphalt-raised px-4 py-3 text-left font-medium text-chalk">
+              <caption className="bg-paper-2 px-4 py-3 text-left font-medium text-ink">
                 {name} calibration by probability band
               </caption>
-              <thead className="text-haze">
-                <tr className="border-t border-kerb">
+              <thead className="text-muted">
+                <tr className="border-t border-rule">
                   <th scope="col" className="px-4 py-2 font-medium">Band</th>
                   <th scope="col" className="px-4 py-2 text-right font-medium">Forecasts</th>
                   <th scope="col" className="px-4 py-2 text-right font-medium">Predicted</th>
                   <th scope="col" className="px-4 py-2 text-right font-medium">Observed</th>
                 </tr>
               </thead>
-              <tbody className="text-chalk">
+              <tbody className="text-ink">
                 {bins.map((b) => (
-                  <tr key={b.band} className="border-t border-kerb">
+                  <tr key={b.band} className="border-t border-rule">
                     <th scope="row" className="px-4 py-2 font-normal">{bandLabel(b.band)}</th>
                     <td className="px-4 py-2 text-right tabular-nums">{b.rows}</td>
                     <td className="px-4 py-2 text-right tabular-nums">{pct(b.predicted)}</td>

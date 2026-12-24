@@ -17,18 +17,18 @@ export default function ChampionshipSection({ season = seasonData }: { season?: 
     const top = byExpected.slice(0, 10);
     return (
       <Section id="championship" title={`${clinched.driver} has clinched the ${season.season} title`} kicker={kicker}>
-        <p className="mb-6 max-w-2xl text-lg leading-relaxed text-chalk">
+        <p className="mb-6 max-w-2xl text-lg leading-relaxed text-ink">
           With the title decided, odds would only read 100% and 0%. The table shows
           where each driver is expected to finish on points instead, with the range
           the simulation covers (5th to 95th percentile).
         </p>
-        <div className="overflow-x-auto rounded-lg border border-kerb">
+        <div className="overflow-x-auto rounded-[var(--radius-card)] border border-rule">
           <table className="w-full min-w-[34rem] text-left text-sm">
-            <caption className="bg-asphalt-raised px-4 py-3 text-left font-medium text-chalk">
+            <caption className="bg-paper-2 px-4 py-3 text-left font-medium text-ink">
               Expected final points, top 10
             </caption>
-            <thead className="text-haze">
-              <tr className="border-t border-kerb">
+            <thead className="text-muted">
+              <tr className="border-t border-rule">
                 <th scope="col" className="px-4 py-2 font-medium">Driver</th>
                 <th scope="col" className="px-4 py-2 font-medium">Team</th>
                 <th scope="col" className="px-4 py-2 text-right font-medium">Points now</th>
@@ -36,11 +36,11 @@ export default function ChampionshipSection({ season = seasonData }: { season?: 
                 <th scope="col" className="px-4 py-2 text-right font-medium">p05–p95</th>
               </tr>
             </thead>
-            <tbody className="text-chalk">
+            <tbody className="text-ink">
               {top.map((d) => (
-                <tr key={d.driver} className="border-t border-kerb">
+                <tr key={d.driver} className="border-t border-rule">
                   <th scope="row" className="px-4 py-2 font-medium">{d.driver}</th>
-                  <td className="px-4 py-2 text-haze">{d.team}</td>
+                  <td className="px-4 py-2 text-muted">{d.team}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{pts(d.current_points)}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{pts(d.expected_points)}</td>
                   <td className="px-4 py-2 text-right tabular-nums">
@@ -60,7 +60,7 @@ export default function ChampionshipSection({ season = seasonData }: { season?: 
     .sort((a, b) => b.win_probability - a.win_probability);
   return (
     <Section id="championship" title={`${season.season} championship`} kicker={kicker}>
-      <h3 className="mb-4 text-xl font-semibold text-chalk">Title odds</h3>
+      <h3 className="mb-4 text-xl font-semibold text-ink">Title odds</h3>
       <ProbabilityBars
         label="Title odds by driver"
         bars={contenders.map((d) => ({ label: d.driver, value: d.win_probability }))}

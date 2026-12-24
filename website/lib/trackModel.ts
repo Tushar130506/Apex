@@ -39,10 +39,10 @@ export function roundOf(raceId: string): number {
   return Number(raceId.split("_")[1]);
 }
 
-/** Sector colours from the site tokens: sodium, steel, verdict green. */
-export const SECTOR_TOKENS = ["--sodium", "--steel", "--verdict-yes"] as const;
-/** The same colours as literals, for when the tokens cannot be read. */
-export const SECTOR_FALLBACK = ["#f0b43c", "#4a7aa6", "#6fd3b8"];
+/** Sector colours from the site tokens: medium yellow, intermediate green, hard white (tyre compounds). */
+export const SECTOR_TOKENS = ["--color-medium", "--color-inter", "--color-hard"] as const;
+/** The same colours as literals (lib/palette.ts), for when the tokens cannot be read. */
+export const SECTOR_FALLBACK = ["#edcc48", "#5bbd74", "#edebe2"];
 
 export type OutlineMarks = {
   /** Start/finish tick across the road at the first point. */

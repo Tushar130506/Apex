@@ -1,0 +1,93 @@
+# APEX design language: single source of truth for the website's tokens.
+# Generated with the hue design-skill method; app/tokens.css is derived from it.
+name: "APEX"
+philosophy: >
+  The racing line, bound like a coachbuilder's build book. A tested forecasting
+  model presented with the restraint of a luxury motorsport house: deep racing
+  green, ivory type, one tyre-compound red that only ever signals. The tension is
+  engineering precision (every figure exact, tabular, sourced) set with the
+  unhurried space of a printed build book.
+primary_mode: "dark"
+brand_domain: "Formula 1 race forecasting and pit-strategy simulation"
+brand_type: "content-rich"   # identity lives in type, space and the 3D renders
+mono_for_code: true
+mono_for_metrics: false      # figures stay in Hanken Grotesk with tabular numbers
+
+principles:
+  - "Figures are the ornament. Every large element on the page is a real number or a real circuit; nothing is decorative."
+  - "One signal. Tyre red marks the single thing a screen argues from (the pick, the primary action, focus); never a fill, never more than 5% of the viewport."
+  - "Green carries the surface. Depth comes from three steps of green, never from shadow or glow."
+  - "Serif speaks, grotesk measures. Libre Bodoni for headings only; every figure, label and table is Hanken Grotesk."
+  - "3D shows measured shape. A 3D scene renders real data (OpenF1 track positions, results, tyre wear) or it does not exist."
+  - "Space before rules. A hairline only where a gap cannot separate."
+
+primitives:
+  colors:   # OKLCH; hue 165 green graphite, hue 95 ivory
+    green:
+      950: "oklch(14% 0.018 165)"
+      900: "oklch(17% 0.02 165)"
+      850: "oklch(21% 0.022 165)"
+      800: "oklch(25% 0.022 165)"
+      700: "oklch(32% 0.02 165)"
+      500: "oklch(52% 0.02 150)"
+    ivory:
+      300: "oklch(74% 0.015 120)"
+      200: "oklch(84% 0.014 105)"
+      100: "oklch(94% 0.012 95)"
+    compound:   # Pirelli compound colours, used as the data palette
+      soft: "oklch(64% 0.18 28)"
+      soft_ink: "oklch(16% 0.02 28)"
+      medium: "oklch(85% 0.15 95)"
+      hard: "oklch(94% 0.012 95)"
+      inter: "oklch(72% 0.14 150)"
+  spacing: [2, 4, 8, 12, 16, 24, 40, 64, 96, 144]
+  radii: [0, 2, 999]
+
+tokens:
+  colors:
+    dark:
+      background: "{green.900}"
+      surface1: "{green.850}"
+      surface2: "{green.800}"
+      surface3: "{green.950}"
+      border: "{green.700}"
+      border_visible: "{green.500}"
+      text1: "{ivory.100}"
+      text2: "{ivory.200}"
+      text3: "{ivory.300}"
+      accent: "{compound.soft}"
+      accent_ink: "{compound.soft_ink}"
+    data:
+      series1: "{compound.soft}"     # the series the chart argues from
+      series2: "{compound.medium}"
+      series3: "{compound.hard}"
+      positive: "{compound.inter}"
+  radii:
+    control: 2
+    component: 2
+    pill: 999      # tags only
+  typography:
+    display: { family: "Libre Bodoni", weights: [400, 600], tracking: "-0.02em", line_height: 1.05 }
+    body: { family: "Hanken Grotesk", weights: [400, 600], size: "17px", line_height: 1.6 }
+    scale:   # rem at a 16px root
+      display: "clamp(3.25rem, 7vw, 6.5rem)"
+      heading: "clamp(2.25rem, 4vw, 3.5rem)"
+      subheading: "1.5rem"
+      body: "1.0625rem"
+      body_sm: "0.9375rem"
+      caption: "0.8125rem"
+      figure: "clamp(2.5rem, 5vw, 4.5rem)"
+  elevation:
+    strategy: "flat"    # green steps only; no shadows, no glow
+  motion:
+    personality: "smooth"
+    easing_out: "cubic-bezier(0.22, 1, 0.36, 1)"
+    duration_short: "220ms"
+    duration_long: "420ms"
+  hero_stage:
+    preset: "object-on-spotlight"
+    observed_style:
+      description: "A real 2026 circuit, built from OpenF1 position data, lit from above and slowly turning on a green-graphite stage; heights exaggerated x3."
+    background: { medium: "absent", intensity: "subtle", vignette: "off" }
+    hero: { subject: "object", placement: "right", scale: "large" }
+    relation: { type: "shadow-only", bleed: 0 }

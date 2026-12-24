@@ -3,6 +3,7 @@ import type { MeanInterval } from "@/lib/data";
 import { interval, pct, points } from "@/lib/format";
 import Section from "./Section";
 import VerdictBadge from "./VerdictBadge";
+import CarStage from "./CarStage";
 
 const laps = (x: number) => x.toFixed(1);
 
@@ -16,15 +17,15 @@ type Row = {
 function Cell({ value, f }: { value?: MeanInterval; f: (x: number) => string }) {
   if (!value) {
     return (
-      <td className="px-4 py-3 text-right text-haze">
+      <td className="px-4 py-3 text-right text-muted">
         <span aria-label="not available">–</span>
       </td>
     );
   }
   return (
     <td className="px-4 py-3 text-right tabular-nums">
-      <span className="block text-chalk">{f(value.mean)}</span>
-      <span className="block text-xs text-haze">
+      <span className="block text-ink">{f(value.mean)}</span>
+      <span className="block text-xs text-muted">
         {f(value.low)} to {f(value.high)}
       </span>
     </td>
@@ -64,22 +65,23 @@ export default function StrategySection() {
       title="Can it plan pit stops?"
       kicker={`A lap-by-lap simulator was scored on ${s.races} races (${s.drivers} driver entries) against simple rules. Each cell shows the mean and its 95% interval.`}
     >
-      <div className="overflow-x-auto rounded-lg border border-kerb">
+      <CarStage />
+      <div className="overflow-x-auto rounded-[var(--radius-card)] border border-rule">
         <table className="w-full min-w-[40rem] text-left text-sm">
-          <caption className="bg-asphalt-raised px-4 py-3 text-left font-medium text-chalk">
+          <caption className="bg-paper-2 px-4 py-3 text-left font-medium text-ink">
             Strategy simulator against simple rules
           </caption>
-          <thead className="text-haze">
-            <tr className="border-t border-kerb">
+          <thead className="text-muted">
+            <tr className="border-t border-rule">
               <th scope="col" className="px-4 py-2 font-medium">Approach</th>
               <th scope="col" className="px-4 py-2 text-right font-medium">Stop count right</th>
               <th scope="col" className="px-4 py-2 text-right font-medium">First stop laps off</th>
               <th scope="col" className="px-4 py-2 text-right font-medium">Compound right</th>
             </tr>
           </thead>
-          <tbody className="text-chalk">
+          <tbody className="text-ink">
             {rows.map((r) => (
-              <tr key={r.name} className="border-t border-kerb">
+              <tr key={r.name} className="border-t border-rule">
                 <th scope="row" className="px-4 py-3 font-medium">{r.name}</th>
                 <Cell value={r.stopCount} f={pct} />
                 <Cell value={r.firstStop} f={laps} />
@@ -90,31 +92,31 @@ export default function StrategySection() {
         </table>
       </div>
       <ul className="mt-8 grid max-w-3xl gap-4">
-        <li className="rounded-lg border border-kerb bg-asphalt-raised p-4">
-          <p className="font-medium text-chalk">
+        <li className="border-t border-rule pt-[var(--space-md)]">
+          <p className="font-medium text-ink">
             First stop closer than last year: <VerdictBadge difference={s.first_stop_closer_than_last_year} />
           </p>
-          <p className="mt-2 text-sm text-haze">
+          <p className="mt-2 text-sm text-muted">
             {laps(s.first_stop_closer_than_last_year.mean)} laps closer on average,{" "}
             {interval(s.first_stop_closer_than_last_year, laps)}.
           </p>
         </li>
-        <li className="rounded-lg border border-kerb bg-asphalt-raised p-4">
-          <p className="font-medium text-chalk">
+        <li className="border-t border-rule pt-[var(--space-md)]">
+          <p className="font-medium text-ink">
             Stop count against always one stop: <VerdictBadge difference={s.stop_count_vs_one_stop} />
           </p>
-          <p className="mt-2 text-sm text-haze">
+          <p className="mt-2 text-sm text-muted">
             {points(s.stop_count_vs_one_stop.mean)} on average,{" "}
             {interval(s.stop_count_vs_one_stop, points)}.
           </p>
         </li>
       </ul>
-      <p className="mt-6 max-w-3xl text-haze">
+      <p className="mt-6 max-w-3xl text-muted">
         These settings were chosen after earlier versions had been scored on the
         same {s.races} dry races, so the held-out figures are supportive, not
         decisive, and the tuning step adds little.
       </p>
-      <p className="mt-6 max-w-3xl text-haze">
+      <p className="mt-6 max-w-3xl text-muted">
         On compound choice it is no better than always hard.
       </p>
     </Section>

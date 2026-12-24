@@ -1,22 +1,17 @@
+/* Hallmark · shape: Racing line, sections as corners of one lap · genre: editorial · theme: custom · redesign: full · job: read the record (view the code, read the report) · idea: "A tested F1 model set out like a coachbuilder's build book: every big thing on the page is a measured number or a measured circuit" · vibe: "racing green, ivory, unhurried, exact, motorsport luxury"
+ * paper: oklch(18% 0.026 165) · accent: oklch(64% 0.18 28) · display: Libre Bodoni · body: Hanken Grotesk · hero: a real 2026 circuit in 3D from OpenF1 positions, lit and slowly turning, beside the headline · nav: wordmark left, section links, one quiet action · footer: colophon with sources and credits · imagery: the product (3D renders of measured data), no photographs · signature: the circuit hero turning under a top light
+ * axes: dark/high-contrast-serif/chromatic-red · posture: committed (green carries the surface, red only signals) · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R (sections still read as a long column), broken with full-bleed 3D bands between text corners */
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
 /*
-  APEX palette: a night circuit under sodium lights.
-  Asphalt blue-grey base, one sodium-amber accent, steel blue as the
-  second chart series (darker and cooler than the amber, so the two
-  differ in lightness as well as hue).
+  APEX palette: racing-green graphite, ivory type, tyre-compound red as the
+  only signal. Values live in tokens.css (from design/design-model.yaml).
+  Team colours below are data (the replay dots), approximate public colours.
 */
 :root {
-  --asphalt: #0f161b;
-  --asphalt-raised: #16212a;
-  --kerb-line: #2a3a46;
-  --chalk: #e8eef1;
-  --haze: #9aabb6;
-  --sodium: #f0b43c;
-  --steel: #4a7aa6;
-  --verdict-yes: #6fd3b8;
-
-  /* Team colours for the replay dots (approximate public team colours). */
   --team-alpine: #0093cc;
   --team-aston-martin: #229971;
   --team-audi: #bb0a30;
@@ -28,27 +23,25 @@
   --team-racing-bulls: #6692ff;
   --team-red-bull-racing: #3671c6;
   --team-williams: #64c4ff;
+  /* Legacy aliases read by the 3D scenes and charts. */
+  --sodium: var(--color-medium);
+  --steel: var(--color-inter);
+  --verdict-yes: var(--color-positive);
+  --haze: var(--color-muted);
+  --chalk: var(--color-ink);
+  --kerb-line: var(--color-rule);
+  --asphalt: var(--color-paper);
 }
 
 @theme inline {
-  --color-asphalt: var(--asphalt);
-  --color-asphalt-raised: var(--asphalt-raised);
-  --color-kerb: var(--kerb-line);
-  --color-chalk: var(--chalk);
-  --color-haze: var(--haze);
-  --color-sodium: var(--sodium);
-  --color-steel: var(--steel);
-  --color-verdict-yes: var(--verdict-yes);
-  --color-series-1: var(--sodium);
-  --color-series-2: var(--steel);
-  --font-sans: var(--font-public-sans);
-  --font-display: var(--font-saira);
+  --color-series-1: var(--color-accent);
+  --color-series-2: var(--color-medium);
 }
 
 html {
   color-scheme: dark;
   scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: 5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -58,17 +51,25 @@ html {
 }
 
 body {
-  background: var(--asphalt);
-  color: var(--chalk);
-  font-family: var(--font-public-sans), system-ui, sans-serif;
-  font-feature-settings: "tnum" 1;
-  overflow-x: hidden;
+  font-size: var(--text-body);
+  line-height: 1.6;
+  font-synthesis: none;
 }
 
+h1, h2, h3 {
+  font-weight: 400;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.05;
+}
+
+h2 { max-width: 22ch; }
+h3 { max-width: 40ch; line-height: 1.2; }
+
+.figure, td, .tabular { font-variant-numeric: tabular-nums lining-nums; }
+
 :focus-visible {
-  outline: 2px solid var(--sodium);
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 .no-scrollbar {
@@ -81,6 +82,13 @@ body {
 /* Hint that the nav links continue off-screen on narrow viewports. */
 @media (max-width: 1023px) {
   .nav-fade {
-    mask-image: linear-gradient(to right, #000 85%, transparent);
+    mask-image: linear-gradient(to right, var(--color-paper) 85%, transparent);
   }
 }
+
+/* A 3D stage: the scene fills it, the caption sits under it. */
+.stage {
+  position: relative;
+  background: var(--color-paper-deep);
+}
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }

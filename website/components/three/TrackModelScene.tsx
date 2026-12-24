@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type * as THREE from "three";
 import type { TrackModel } from "@/lib/data";
-import { SECTOR_FALLBACK, SECTOR_TOKENS, scenePoints, type ScenePoint } from "@/lib/trackModel";
+import { SECTOR_FALLBACK, scenePoints, type ScenePoint } from "@/lib/trackModel";
+import { PALETTE, css } from "@/lib/palette";
 import { canUseWebGL, useReducedMotion } from "./useReducedMotion";
 
 type Three = typeof THREE;
@@ -43,14 +44,14 @@ function normals(pts: ScenePoint[]) {
  */
 export function buildTrackScene(T: Three, model: TrackModel, opts: BuildOptions) {
   const scene = new T.Scene();
-  const bg = 0x0f161b;
+  const bg = PALETTE.stage;
   scene.fog = new T.Fog(bg, 22, 46);
   const camera = new T.PerspectiveCamera(36, 1, 0.1, 200);
-  scene.add(new T.HemisphereLight(0xcfe3ff, 0x0b1014, 2.4));
+  scene.add(new T.HemisphereLight(PALETTE.sky, PALETTE.ground, 2.2));
   const sun = new T.DirectionalLight(0xffffff, 1.6);
   sun.position.set(-6, 10, 6);
   scene.add(sun);
-  scene.add(new T.GridHelper(36, 36, 0x1d2a33, 0x151f26));
+  scene.add(new T.GridHelper(36, 36, PALETTE.rule, PALETTE.raised));
 
   const pts = scenePoints(model, SIZE, opts.exaggeration).map((p) => ({ ...p, y: p.y + LIFT }));
   const nrm = normals(pts);
@@ -79,7 +80,7 @@ export function buildTrackScene(T: Three, model: TrackModel, opts: BuildOptions)
 
   // a faint wall from the road down to the ground, fading out, so height reads at a glance
   const wall: number[] = [], wallCol: number[] = [], wallIdx: number[] = [];
-  const top = new T.Color(0x9aabb6), foot = new T.Color(bg);
+  const top = new T.Color(PALETTE.muted), foot = new T.Color(bg);
   for (let i = 0; i <= n; i++) {
     const p = pts[i % n];
     wall.push(p.x, p.y - 0.01, p.z, p.x, 0, p.z);
@@ -100,8 +101,8 @@ export function buildTrackScene(T: Three, model: TrackModel, opts: BuildOptions)
     g.setAttribute("position", new T.Float32BufferAttribute(coords, 3));
     scene.add(new T.LineLoop(g, mat));
   };
-  line(pts.flatMap((p) => [p.x, 0.004, p.z]), new T.LineBasicMaterial({ color: 0x2a3a46 }));
-  const edge = new T.LineBasicMaterial({ color: 0xe8eef1, transparent: true, opacity: 0.45 });
+  line(pts.flatMap((p) => [p.x, 0.004, p.z]), new T.LineBasicMaterial({ color: PALETTE.rule }));
+  const edge = new T.LineBasicMaterial({ color: PALETTE.ink, transparent: true, opacity: 0.45 });
   for (const side of [1, -1]) {
     line(pts.flatMap((p, i) => [p.x + nrm[i].x * HALF_WIDTH * side, p.y + 0.004, p.z + nrm[i].z * HALF_WIDTH * side]), edge);
   }
@@ -116,14 +117,14 @@ export function buildTrackScene(T: Three, model: TrackModel, opts: BuildOptions)
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(corners.flatMap(([x, z]) => [x, p.y + 0.008, z]), 3));
     g.setIndex([0, 1, 2, 1, 3, 2]);
-    scene.add(new T.Mesh(g, new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide })));
+    scene.add(new T.Mesh(g, new T.MeshBasicMaterial({ color: PALETTE.ink, side: T.DoubleSide })));
   }
 
   // detected corners: a dot on the road and, with labels, a numbered badge on a stem above it.
   // Badges keep one size on screen (scaled in frameCamera's caller), so far corners stay readable.
   const dotGeo = new T.SphereGeometry(0.06, 16, 10);
-  const dotMat = new T.MeshBasicMaterial({ color: 0xe8eef1 });
-  const stemMat = new T.LineBasicMaterial({ color: 0xe8eef1, transparent: true, opacity: 0.4 });
+  const dotMat = new T.MeshBasicMaterial({ color: PALETTE.ink });
+  const stemMat = new T.LineBasicMaterial({ color: PALETTE.ink, transparent: true, opacity: 0.4 });
   const labels: THREE.Sprite[] = [];
   let pinTop = 0;
   for (const c of model.corners) {
@@ -223,11 +224,11 @@ function labelMaker(T: Three) {
     c.width = c.height = s;
     const g = c.getContext("2d");
     if (g) {
-      g.fillStyle = "#e8eef1";
+      g.fillStyle = css(PALETTE.ink);
       g.beginPath();
       g.arc(s / 2, s / 2, s / 2 - 4, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = "#0f161b";
+      g.fillStyle = css(PALETTE.stage);
       g.font = `700 ${text.length > 1 ? 46 : 54}px system-ui, sans-serif`;
       g.textAlign = "center";
       g.textBaseline = "middle";
@@ -267,12 +268,12 @@ export default function TrackModelScene({ model, exaggeration, onLive }: Props) 
       if (cancelled) return;
       const renderer = new T.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setClearColor(0x0f161b, 1);
+      renderer.setClearColor(PALETTE.stage, 1);
       renderer.domElement.className = "block h-full w-full cursor-grab active:cursor-grabbing touch-pan-y";
       el.appendChild(renderer.domElement);
 
-      const css = getComputedStyle(document.documentElement);
-      const colours = SECTOR_TOKENS.map((t, i) => css.getPropertyValue(t).trim() || SECTOR_FALLBACK[i]);
+      // three.js cannot parse the OKLCH tokens, so the scene takes their sRGB twins
+      const colours = SECTOR_FALLBACK;
       const built = buildTrackScene(T, model, { exaggeration, colours, makeLabel: labelMaker(T) });
       const { scene, camera } = built;
 

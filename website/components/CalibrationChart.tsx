@@ -33,7 +33,7 @@ function ChartTooltip({ active, payload }: TipProps) {
   if (!active || !item?.payload) return null;
   const p = item.payload;
   return (
-    <div className="rounded border border-kerb bg-asphalt-raised p-3 text-sm text-chalk">
+    <div className="rounded border border-rule bg-paper-2 p-3 text-sm text-ink">
       <p className="font-medium">{item.name}, band {bandLabel(p.band)}</p>
       <p>Predicted {pct(p.predicted)}</p>
       <p>Observed {pct(p.observed)}</p>

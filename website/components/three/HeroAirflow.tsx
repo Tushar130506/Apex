@@ -18,7 +18,7 @@ export default function HeroAirflow({ fallback }: { fallback: ReactNode }) {
       {still}
       <AirflowScene fallback={null} />
       {/* a scrim so the text column reads cleanly over the streamlines */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-asphalt via-asphalt/80 to-transparent md:w-[60%]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-paper via-paper/80 to-transparent md:w-[60%]" />
     </>
   );
 }

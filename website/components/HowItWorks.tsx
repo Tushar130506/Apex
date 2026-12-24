@@ -36,10 +36,10 @@ export default function HowItWorks() {
     >
       <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {steps.map((s, i) => (
-          <li key={s.name} className="rounded-lg border border-kerb bg-asphalt-raised p-5">
-            <p className="text-sm font-semibold text-sodium" aria-hidden="true">{i + 1}</p>
-            <h3 className="mt-1 font-display text-xl font-bold text-chalk">{s.name}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-haze">{s.text}</p>
+          <li key={s.name} className="rounded-[var(--radius-card)] border border-rule bg-paper-2 p-5">
+            <p className="text-sm font-semibold text-accent" aria-hidden="true">{i + 1}</p>
+            <h3 className="mt-1 font-display text-xl font-semibold text-ink">{s.name}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>
           </li>
         ))}
       </ol>

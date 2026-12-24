@@ -13,7 +13,7 @@ export default function Limitations() {
     <Section id="limits" title="What it does not do" kicker="Known limits, stated plainly.">
       <ul className="grid max-w-3xl gap-3">
         {limits.map((l) => (
-          <li key={l} className="rounded-lg border border-kerb bg-asphalt-raised p-4 leading-relaxed text-chalk">
+          <li key={l} className="rounded-[var(--radius-card)] border border-rule bg-paper-2 p-4 leading-relaxed text-ink">
             {l}
           </li>
         ))}

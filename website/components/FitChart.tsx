@@ -29,7 +29,7 @@ function ChartTooltip({ active, payload }: TipProps) {
   const p = payload?.[0]?.payload;
   if (!active || !p) return null;
   return (
-    <div className="max-w-[16rem] rounded border border-kerb bg-asphalt-raised p-3 text-sm text-chalk">
+    <div className="max-w-[16rem] rounded border border-rule bg-paper-2 p-3 text-sm text-ink">
       <p className="font-medium">{p.name}</p>
       <p>In-sample {p.in_sample.toFixed(3)}</p>
       <p>Out-of-sample {p.out_of_sample.toFixed(3)}</p>

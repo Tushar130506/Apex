@@ -8,31 +8,31 @@ const SOURCES = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-kerb bg-asphalt-raised">
-      <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 text-sm text-haze sm:px-8 md:grid-cols-3">
+    <footer className="bg-paper-deep">
+      <div className="container grid gap-[var(--space-xl)] py-[var(--space-3xl)] text-base text-muted md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div>
-          <p className="font-display text-lg font-extrabold text-chalk">APEX</p>
+          <p className="font-display text-[length:var(--text-section)] leading-none text-ink">APEX</p>
           <p className="mt-2 leading-relaxed">
             An independent project. Not affiliated with Formula 1, the FIA or
             any team.
           </p>
         </div>
         <div>
-          <h2 className="font-medium text-chalk">Links</h2>
+          <h2 className="font-body text-base font-semibold text-ink">Links</h2>
           <ul className="mt-2 space-y-1.5">
             <li>
-              <a href={GITHUB_URL} className="hover:text-chalk hover:underline">
+              <a href={GITHUB_URL} className="hover:text-ink hover:underline">
                 Code on GitHub
               </a>
             </li>
             <li>
-              <a href={REPORT_URL} className="hover:text-chalk hover:underline">
+              <a href={REPORT_URL} className="hover:text-ink hover:underline">
                 Full race model report
               </a>
             </li>
             {DASHBOARD_URL ? (
               <li>
-                <a href={DASHBOARD_URL} className="hover:text-chalk hover:underline">
+                <a href={DASHBOARD_URL} className="hover:text-ink hover:underline">
                   Live dashboard
                 </a>
               </li>
@@ -40,12 +40,12 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <h2 className="font-medium text-chalk">Data</h2>
+          <h2 className="font-body text-base font-semibold text-ink">Data</h2>
           <p className="mt-2 leading-relaxed">
             Results and timing data from{" "}
             {SOURCES.map((s, i) => (
               <span key={s.name}>
-                <a href={s.href} className="text-chalk hover:underline">
+                <a href={s.href} className="text-ink hover:underline">
                   {s.name}
                 </a>
                 {i < SOURCES.length - 2 ? ", " : i === SOURCES.length - 2 ? " and " : "."}

@@ -11,10 +11,8 @@ export default function VerdictBadge({ difference }: { difference: Interval }) {
   return (
     <span
       className={
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm font-semibold " +
-        (yes
-          ? "border-verdict-yes bg-verdict-yes/15 text-verdict-yes"
-          : "border-haze bg-chalk/5 text-chalk")
+        "inline-flex items-center gap-1.5 rounded-[var(--radius-card)] border px-2 py-0.5 text-sm font-semibold " +
+        (yes ? "border-positive text-positive" : "border-rule-strong text-ink-2")
       }
     >
       <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3">

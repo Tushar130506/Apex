@@ -26,20 +26,20 @@ function Dot({ fill }: { fill: "full" | "half" | "none" }) {
 function Outcome({ race }: { race: RaceResult }) {
   if (race.correct) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded bg-sodium px-2 py-0.5 text-xs font-semibold text-asphalt">
+      <span className="inline-flex items-center gap-1.5 rounded bg-accent px-2 py-0.5 text-xs font-semibold text-accent-ink">
         <Dot fill="full" /> Picked
       </span>
     );
   }
   if (race.winner_rank <= 3) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded border border-sodium/60 px-2 py-0.5 text-xs font-semibold text-chalk">
+      <span className="inline-flex items-center gap-1.5 rounded border border-accent/60 px-2 py-0.5 text-xs font-semibold text-ink">
         <Dot fill="half" /> {ordinal(race.winner_rank)} pick
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded border border-kerb px-2 py-0.5 text-xs font-semibold text-haze">
+    <span className="inline-flex items-center gap-1.5 rounded border border-rule px-2 py-0.5 text-xs font-semibold text-muted">
       <Dot fill="none" /> {ordinal(race.winner_rank)} pick
     </span>
   );
@@ -61,38 +61,38 @@ export default function RaceResultsSection() {
       title="Every race: predicted against what happened"
       kicker={`All ${total.races} races from ${seasons[0].season} to ${seasons[seasons.length - 1].season}. Each forecast was made after qualifying, by a model retrained before that race on earlier races only. APEX's top pick won ${total.picked} of them; the winner was in its top three ${total.top} times.`}
     >
-      <div role="group" aria-label="Season" className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-kerb bg-kerb sm:grid-cols-3 lg:grid-cols-6">
+      <div role="group" aria-label="Season" className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-rule bg-rule sm:grid-cols-3 lg:grid-cols-6">
         {seasons.map((s) => (
           <button
             key={s.season}
             type="button"
             aria-pressed={s.season === season}
             onClick={() => setSeason(s.season)}
-            className="group bg-asphalt px-4 py-4 text-left transition-colors hover:bg-asphalt-raised focus-visible:relative focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sodium aria-pressed:bg-asphalt-raised"
+            className="group bg-paper px-4 py-4 text-left transition-colors hover:bg-paper-2 focus-visible:relative focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent aria-pressed:bg-paper-2"
           >
-            <span className="block font-display text-lg font-bold text-chalk group-aria-pressed:text-sodium">{s.season}</span>
-            <span className="mt-1 block font-display text-3xl font-extrabold tabular-nums text-chalk">
+            <span className="block font-display text-lg font-semibold text-ink group-aria-pressed:text-accent">{s.season}</span>
+            <span className="mt-1 block font-display text-3xl font-semibold tabular-nums text-ink">
               {s.picked}
-              <span className="text-lg font-semibold text-haze">/{s.races}</span>
+              <span className="text-lg font-semibold text-muted">/{s.races}</span>
             </span>
-            <span className="block text-xs text-haze">winners picked</span>
-            <span aria-hidden="true" className="mt-3 block h-1 overflow-hidden rounded-full bg-kerb">
-              <span className="block h-full rounded-full bg-sodium" style={{ width: `${(s.picked / s.races) * 100}%` }} />
+            <span className="block text-xs text-muted">winners picked</span>
+            <span aria-hidden="true" className="mt-3 block h-1 overflow-hidden rounded-full bg-rule">
+              <span className="block h-full rounded-full bg-accent" style={{ width: `${(s.picked / s.races) * 100}%` }} />
             </span>
           </button>
         ))}
       </div>
 
-      <p className="mt-6 text-base text-chalk" aria-live="polite">
+      <p className="mt-6 text-base text-ink" aria-live="polite">
         <strong className="font-semibold">{season}:</strong> the top pick won{" "}
         {tally.picked} of {tally.races} races ({pct(tally.picked / tally.races, 0)}), and the winner was
         in APEX&apos;s top three {tally.top_three} times. For comparison, the pole-sitter won {tally.pole_won}.
       </p>
 
-      <div className="mt-6 overflow-x-auto rounded-lg border border-kerb">
+      <div className="mt-6 overflow-x-auto rounded-[var(--radius-card)] border border-rule">
         <table className="w-full min-w-[40rem] text-left text-sm">
           <caption className="sr-only">{`${season} races: APEX's pick against the actual winner`}</caption>
-          <thead className="bg-asphalt-raised text-haze">
+          <thead className="bg-paper-2 text-muted">
             <tr>
               <th scope="col" className="px-4 py-2.5 font-medium">Rd</th>
               <th scope="col" className="px-4 py-2.5 font-medium">Grand Prix</th>
@@ -102,21 +102,21 @@ export default function RaceResultsSection() {
               <th scope="col" className="px-4 py-2.5 font-medium">Result</th>
             </tr>
           </thead>
-          <tbody className="text-chalk">
+          <tbody className="text-ink">
             {rows.map((r) => (
-              <tr key={r.race_id} className="border-t border-kerb">
-                <td className="px-4 py-2.5 tabular-nums text-haze">{r.round}</td>
+              <tr key={r.race_id} className="border-t border-rule">
+                <td className="px-4 py-2.5 tabular-nums text-muted">{r.round}</td>
                 <th scope="row" className="px-4 py-2.5 font-medium">
                   {r.name.replace(/ Grand Prix$/, "")}
-                  {HELD_AT[r.race_id] ? <span className="block text-xs font-normal text-haze">{HELD_AT[r.race_id]}</span> : null}
+                  {HELD_AT[r.race_id] ? <span className="block text-xs font-normal text-muted">{HELD_AT[r.race_id]}</span> : null}
                 </th>
                 <td className="whitespace-nowrap px-4 py-2.5">
                   <span className="font-semibold">{r.pick}</span>{" "}
-                  <span className="tabular-nums text-haze">{pct(r.pick_probability, 0)}</span>
+                  <span className="tabular-nums text-muted">{pct(r.pick_probability, 0)}</span>
                 </td>
                 <td className="px-4 py-2.5">
                   <span className="font-semibold">{r.winner}</span>{" "}
-                  <span className="text-haze">
+                  <span className="text-muted">
                     {r.winner_team}
                     {r.winner_grid ? `, from P${r.winner_grid}` : ", from the pit lane"}
                   </span>
@@ -128,7 +128,7 @@ export default function RaceResultsSection() {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 max-w-3xl text-sm leading-relaxed text-haze">
+      <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted">
         These are backtest forecasts, rebuilt race by race without looking ahead. The forecasts that were
         committed to git before a race was run are scored separately in the report.
       </p>

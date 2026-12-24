@@ -15,7 +15,7 @@ export default function HeadlineResults() {
       title="Headline results"
       kicker={`Tested on ${headline.races} races from ${headline.first_season} to ${headline.last_season}. Each forecast used only races before it.`}
     >
-      <div className="grid gap-px overflow-hidden rounded-lg border border-kerb bg-kerb md:grid-cols-2">
+      <div className="grid gap-x-[var(--gap-columns)] gap-y-[var(--space-2xl)] md:grid-cols-2">
         <StatCard
           title="Winner log loss"
           figure={fixed3(log_loss.model)}
@@ -53,7 +53,7 @@ export default function HeadlineResults() {
           comparison={`The eventual champion was the model's favourite at ${pct(championship.champion_was_favourite)} of ${championship.checkpoints} checkpoints across ${seasons[0]} to ${seasons[seasons.length - 1]}. ${seasons.length} seasons is a small sample, and one had a dominant champion.`}
         />
       </div>
-      <p className="mt-8 max-w-2xl text-lg leading-relaxed text-chalk">
+      <p className="mt-[var(--space-2xl)] max-w-[52ch] font-display text-[length:var(--text-title)] leading-snug text-ink">
         The pole-sitter wins more than half of F1 races, so the model&apos;s
         value is in calibrated probabilities for every driver, not in beating
         pole on the top pick.

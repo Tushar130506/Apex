@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PALETTE, css as cssColour } from "@/lib/palette";
 import type { Track } from "@/lib/data";
 import { lapTimeline, normaliseOutline, positionAt } from "@/lib/trackMotion";
 import { wearAt } from "@/lib/wear";
@@ -54,18 +55,18 @@ export default function LapScene({ track, lapSeconds = 9, onLap, selected = null
       if (cancelled) return;
       const renderer = new T.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setClearColor(0x0f161b, 1);
+      renderer.setClearColor(PALETTE.stage, 1);
       renderer.domElement.className = "block h-full w-full cursor-grab active:cursor-grabbing touch-pan-y";
       el.appendChild(renderer.domElement);
 
       const scene = new T.Scene();
-      scene.fog = new T.Fog(0x0f161b, 18, 40);
+      scene.fog = new T.Fog(PALETTE.stage, 18, 40);
       const camera = new T.PerspectiveCamera(36, 1, 0.1, 200);
-      scene.add(new T.HemisphereLight(0xcfe3ff, 0x0b1014, 2.2));
+      scene.add(new T.HemisphereLight(PALETTE.sky, PALETTE.ground, 2.2));
       const sun = new T.DirectionalLight(0xffffff, 2);
       sun.position.set(-6, 10, 6);
       scene.add(sun);
-      scene.add(new T.GridHelper(60, 60, 0x1d2a33, 0x151f26));
+      scene.add(new T.GridHelper(60, 60, PALETTE.rule, PALETTE.raised));
 
       // ribbon along a smooth closed curve through the outline
       const pts = normaliseOutline(track.outline, SIZE);
@@ -85,8 +86,8 @@ export default function LapScene({ track, lapSeconds = 9, onLap, selected = null
       rg.setAttribute("position", new T.Float32BufferAttribute(ribbon, 3));
       rg.setIndex(idx);
       rg.computeVertexNormals();
-      scene.add(new T.Mesh(rg, new T.MeshStandardMaterial({ color: 0x24323c, roughness: 0.85, side: T.DoubleSide })));
-      const edge = new T.LineBasicMaterial({ color: 0x9aabb6, transparent: true, opacity: 0.55 });
+      scene.add(new T.Mesh(rg, new T.MeshStandardMaterial({ color: PALETTE.well, roughness: 0.85, side: T.DoubleSide })));
+      const edge = new T.LineBasicMaterial({ color: PALETTE.muted, transparent: true, opacity: 0.55 });
       for (const e of [left, right]) {
         const g = new T.BufferGeometry();
         g.setAttribute("position", new T.Float32BufferAttribute(e, 3));
@@ -105,10 +106,10 @@ export default function LapScene({ track, lapSeconds = 9, onLap, selected = null
       // one dot per team, in the team's colour token from globals.css
       const teams = track.field.teams;
       const css = getComputedStyle(document.documentElement);
-      const colourOf = (team: string) => css.getPropertyValue(teamToken(team)).trim() || css.getPropertyValue("--haze").trim();
+      const colourOf = (team: string) => css.getPropertyValue(teamToken(team)).trim() || cssColour(PALETTE.muted);
       const dotGeo = new T.SphereGeometry(0.17, 20, 14);
       const ringGeo = new T.TorusGeometry(0.34, 0.035, 8, 32);
-      const ringMat = new T.MeshBasicMaterial({ color: 0xe8eef1 });
+      const ringMat = new T.MeshBasicMaterial({ color: PALETTE.ink });
       const dots = teams.map((_, i) => {
         const c = new T.Color(colourOf(teams[i].team));
         const m = new T.Mesh(dotGeo, new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.25, roughness: 0.4 }));
@@ -129,7 +130,7 @@ export default function LapScene({ track, lapSeconds = 9, onLap, selected = null
         camera.updateProjectionMatrix();
       };
 
-      const slow = new T.Color(0x4a7aa6), hot = new T.Color(0xf0b43c), tmp = new T.Color();
+      const slow = new T.Color(PALETTE.inter), hot = new T.Color(PALETTE.soft), tmp = new T.Color();
       let u = 0, lap = 1;
       const draw = () => {
         const p = positionAt(samples, timeline, u);
