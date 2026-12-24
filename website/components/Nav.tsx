@@ -27,7 +27,7 @@ export default function Nav() {
     </a>
     <nav
       aria-label="Sections"
-      className="sticky top-0 z-[300] border-b border-rule bg-paper/90 backdrop-blur"
+      className="sticky top-0 z-[300] border-b border-rule bg-paper"
     >
       <div className="container flex h-16 items-center gap-[var(--space-lg)]">
         <a

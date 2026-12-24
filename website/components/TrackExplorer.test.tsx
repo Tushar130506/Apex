@@ -19,7 +19,7 @@ describe("TrackExplorer", () => {
     const spa = trackModels.tracks.find((t) => t.id === "spa")!;
     fireEvent.click(within(picker()).getByRole("button", { name: spa.name }));
     expect(within(picker()).getByRole("button", { name: spa.name }).getAttribute("aria-pressed")).toBe("true");
-    const panel = screen.getByRole("region", { name: /Belgian Grand Prix · Spa-Francorchamps/ });
+    const panel = screen.getByRole("region", { name: /Belgian Grand Prix, Spa-Francorchamps/ });
     expect(panel.textContent).toContain(`${(spa.length_m / 1000).toFixed(3)} km`);
     expect(panel.textContent).toContain(`${spa.elevation_m.toFixed(0)} m`);
     expect(panel.textContent).toContain(`${spa.corners.length}`);
@@ -36,7 +36,7 @@ describe("TrackExplorer", () => {
     render(<TrackExplorer />);
     const kl = trackModels.tracks.find((t) => t.race_id === "2026_16")!;
     fireEvent.click(within(picker()).getByRole("button", { name: kl.name }));
-    expect(screen.getByRole("heading", { name: "Bahrain Grand Prix · Kuala Lumpur" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Bahrain Grand Prix, Kuala Lumpur" })).toBeTruthy();
   });
 
   it("without a live 3D scene, the caption describes the flat outline", () => {

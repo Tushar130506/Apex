@@ -42,7 +42,7 @@ export default function TrackExplorer() {
             type="button"
             aria-pressed={t.id === id}
             onClick={() => setId(t.id)}
-            className="rounded-[var(--radius-card)] border border-rule px-2.5 py-1.5 text-sm font-semibold text-ink transition-[color,background-color,border-color,transform] hover:border-muted active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-ink"
+            className="rounded-[var(--radius-card)] border border-rule px-2.5 py-1.5 text-sm font-semibold text-ink transition-[color,background-color,border-color,transform] hover:border-muted active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:border-ink aria-pressed:bg-paper-3"
           >
             {t.name}
           </button>
@@ -79,7 +79,7 @@ export default function TrackExplorer() {
           <div>
             <p className="text-sm text-muted">Round {roundOf(model.race_id)}, 2026</p>
             <h3 id="track-model-heading" className="mt-1 font-display text-2xl font-semibold text-ink">
-              {model.race_name} · <span className="whitespace-nowrap">{model.name}</span>
+              {model.race_name}, <span className="whitespace-nowrap">{model.name}</span>
             </h3>
             {HELD_AT[model.race_id] && <p className="mt-1 text-sm text-muted">{HELD_AT[model.race_id]}</p>}
           </div>
@@ -87,19 +87,19 @@ export default function TrackExplorer() {
           <dl className="m-0 grid grid-cols-3 gap-3 sm:gap-4" aria-live="polite">
             <div>
               <dt className="text-sm text-muted">Length</dt>
-              <dd className="m-0 font-display text-2xl font-semibold sm:text-3xl tabular-nums text-ink">
+              <dd className="figure m-0 whitespace-nowrap text-2xl sm:text-3xl text-ink">
                 {(model.length_m / 1000).toFixed(3)}<span className="text-lg sm:text-xl"> km</span>
               </dd>
             </div>
             <div>
               <dt className="text-sm text-muted">Height range</dt>
-              <dd className="m-0 font-display text-2xl font-semibold sm:text-3xl tabular-nums text-accent">
+              <dd className="figure m-0 whitespace-nowrap text-2xl sm:text-3xl text-ink">
                 {model.elevation_m.toFixed(0)}<span className="text-lg sm:text-xl"> m</span>
               </dd>
             </div>
             <div>
               <dt className="text-sm text-muted">Corners</dt>
-              <dd className="m-0 font-display text-2xl font-semibold sm:text-3xl tabular-nums text-ink">
+              <dd className="figure m-0 whitespace-nowrap text-2xl sm:text-3xl text-ink">
                 {model.corners.length}
               </dd>
             </div>
@@ -131,7 +131,7 @@ export default function TrackExplorer() {
                 <li
                   key={d}
                   className={`flex items-baseline gap-1.5 rounded-[var(--radius-card)] border px-3 py-1.5 text-sm ${
-                    i === 0 ? "border-accent text-ink" : "border-rule text-ink"
+                    i === 0 ? "border-ink text-ink" : "border-rule text-ink"
                   }`}
                 >
                   <span className="text-muted">P{i + 1}</span>

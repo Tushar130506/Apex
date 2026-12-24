@@ -17,6 +17,8 @@ export type StageScene = {
   tick?: (dt: number, view: View) => boolean;
   /** Called with a pointer position in normalised device coordinates, or null when it leaves. */
   hover?: (ndc: { x: number; y: number } | null) => void;
+  /** Called with the pointer position when the pointer goes down and up without dragging. */
+  click?: (ndc: { x: number; y: number }) => void;
   dispose: () => void;
 };
 
@@ -90,16 +92,21 @@ export function useStage(
       };
 
       let drag: { x: number; y: number } | null = null;
+      let start = { x: 0, y: 0 };
       const rect = () => cv.getBoundingClientRect();
+      const ndcOf = (e: PointerEvent) => {
+        const r = rect();
+        return { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -((e.clientY - r.top) / r.height) * 2 + 1 };
+      };
       const down = (e: PointerEvent) => {
         v.spinning = false;
         drag = { x: e.clientX, y: e.clientY };
+        start = { x: e.clientX, y: e.clientY };
         cv.setPointerCapture(e.pointerId);
       };
       const move = (e: PointerEvent) => {
         if (built.hover && !drag) {
-          const r = rect();
-          built.hover({ x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -((e.clientY - r.top) / r.height) * 2 + 1 });
+          built.hover(ndcOf(e));
           draw();
         }
         if (!drag) return;
@@ -109,12 +116,19 @@ export function useStage(
         place();
         draw();
       };
-      const up = () => { drag = null; };
+      const up = (e: PointerEvent) => {
+        if (drag && built.click && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 5) {
+          built.click(ndcOf(e));
+          draw();
+        }
+        drag = null;
+      };
       const leave = () => { if (built.hover) { built.hover(null); draw(); } };
       cv.addEventListener("pointerdown", down);
       cv.addEventListener("pointermove", move);
       cv.addEventListener("pointerup", up);
-      cv.addEventListener("pointercancel", up);
+      const cancel = () => { drag = null; };
+      cv.addEventListener("pointercancel", cancel);
       cv.addEventListener("pointerleave", leave);
 
       if (drawRef) drawRef.current = draw;
@@ -151,7 +165,7 @@ export function useStage(
         cv.removeEventListener("pointerdown", down);
         cv.removeEventListener("pointermove", move);
         cv.removeEventListener("pointerup", up);
-        cv.removeEventListener("pointercancel", up);
+        cv.removeEventListener("pointercancel", cancel);
         cv.removeEventListener("pointerleave", leave);
         if (drawRef) drawRef.current = () => {};
         built.dispose();

@@ -8,6 +8,8 @@ import { teamToken } from "@/lib/field";
 import { wearAt, wearPath } from "@/lib/wear";
 import { TrackOutline } from "./three/LapScene";
 
+const TyreScene = dynamic(() => import("./three/TyreScene"), { ssr: false });
+
 const LapScene = dynamic(() => import("./three/LapScene"), {
   ssr: false,
   loading: () => null,
@@ -55,7 +57,7 @@ export default function LapSection() {
             type="button"
             aria-pressed={t === id}
             onClick={() => choose(t)}
-            className="rounded-[var(--radius-card)] border border-rule px-3.5 py-2 text-sm font-semibold text-ink transition-[color,background-color,border-color,transform] hover:border-muted active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-ink"
+            className="rounded-[var(--radius-card)] border border-rule px-3.5 py-2 text-sm font-semibold text-ink transition-[color,background-color,border-color,transform] hover:border-muted active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:border-ink aria-pressed:bg-paper-3"
           >
             {SHORT[t]}
           </button>
@@ -64,7 +66,7 @@ export default function LapSection() {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <figure className="m-0">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] border border-rule bg-paper">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] stage">
             <TrackOutline track={track} />
             <LapScene key={id} track={track} onLap={setLap} selected={picked} />
           </div>
@@ -75,18 +77,23 @@ export default function LapSection() {
         </figure>
 
         <div className="flex min-w-0 flex-col gap-6">
+          <div className="flex items-center gap-[var(--space-lg)]">
+          <div className="stage relative aspect-square w-32 shrink-0 overflow-hidden rounded-[var(--radius-card)] sm:w-40">
+            <TyreScene wear={wear} maxWear={AXES.maxSeconds} />
+          </div>
           <dl className="m-0 flex gap-8" aria-live="polite">
             <div>
               <dt className="text-sm text-muted">Lap</dt>
-              <dd className="m-0 font-display text-5xl font-semibold tabular-nums text-ink">{lap}</dd>
+              <dd className="figure m-0 text-5xl tabular-nums text-ink">{lap}</dd>
             </div>
             <div>
               <dt className="text-sm text-muted">Tyres, against new</dt>
-              <dd className="m-0 font-display text-5xl font-semibold tabular-nums text-accent">
+              <dd className="figure m-0 text-5xl tabular-nums text-ink">
                 +{wear.toFixed(2)} s
               </dd>
             </div>
           </dl>
+          </div>
 
           <div>
             <h3 className="font-display text-lg font-semibold text-ink">Tyre wear over 30 laps</h3>
@@ -115,7 +122,7 @@ export default function LapSection() {
               />
             </svg>
             <p className="mt-1 text-sm text-muted">
-              Grey: the other four circuits. {track.deg20.toFixed(2)} s lost by lap 20 here, from {track.races} races
+              The tyre beside the lap count thins and greys with this loss, as a picture of it. Grey lines: the other four circuits. {track.deg20.toFixed(2)} s lost by lap 20 here, from {track.races} races
               (range {track.deg20_range} s).
             </p>
           </div>

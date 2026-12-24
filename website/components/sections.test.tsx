@@ -92,10 +92,10 @@ describe("StrategySection", () => {
     expect(screen.getByText(/chosen after earlier versions had been scored on the same 27 dry races/)).toBeTruthy();
     expect(screen.getByText(/supportive, not decisive/)).toBeTruthy();
   });
-  it("marks cells with no value as a dash", () => {
+  it("marks cells with no value as not available", () => {
     render(<StrategySection />);
     const row = screen.getByRole("row", { name: /always one stop/i });
-    expect(row.textContent).toContain("–");
+    expect(within(row).getByLabelText("not available").textContent).toBe("n/a");
   });
 });
 

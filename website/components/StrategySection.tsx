@@ -18,7 +18,7 @@ function Cell({ value, f }: { value?: MeanInterval; f: (x: number) => string }) 
   if (!value) {
     return (
       <td className="px-4 py-3 text-right text-muted">
-        <span aria-label="not available">–</span>
+        <span aria-label="not available">n/a</span>
       </td>
     );
   }

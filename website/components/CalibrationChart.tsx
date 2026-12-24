@@ -21,7 +21,7 @@ type Point = { predicted: number; observed: number; rows: number; band: string }
 const toPoints = (bins: CalibrationBin[]): Point[] =>
   bins.map((b) => ({ predicted: b.predicted, observed: b.observed, rows: b.rows, band: b.band }));
 
-const axisTick = { fill: "#9aabb6", fontSize: 12 };
+const axisTick = { fill: "var(--color-muted)", fontSize: 12 };
 
 type TipProps = {
   active?: boolean;
@@ -48,7 +48,7 @@ export default function CalibrationChart({ win, podium }: Props) {
     <div className="h-[340px] w-full" aria-hidden="true">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart margin={{ top: 8, right: 12, bottom: 24, left: 0 }}>
-          <CartesianGrid stroke="#2a3a46" strokeDasharray="2 4" />
+          <CartesianGrid stroke="var(--color-rule)" strokeDasharray="2 4" />
           <XAxis
             type="number"
             dataKey="predicted"
@@ -56,8 +56,8 @@ export default function CalibrationChart({ win, podium }: Props) {
             ticks={[0, 0.25, 0.5, 0.75, 1]}
             tickFormatter={(v: number) => pct(v, 0)}
             tick={axisTick}
-            stroke="#2a3a46"
-            label={{ value: "Predicted probability", position: "insideBottom", offset: -14, fill: "#9aabb6", fontSize: 12 }}
+            stroke="var(--color-rule)"
+            label={{ value: "Predicted probability", position: "insideBottom", offset: -14, fill: "var(--color-muted)", fontSize: 12 }}
           />
           <YAxis
             type="number"
@@ -66,17 +66,17 @@ export default function CalibrationChart({ win, podium }: Props) {
             ticks={[0, 0.25, 0.5, 0.75, 1]}
             tickFormatter={(v: number) => pct(v, 0)}
             tick={axisTick}
-            stroke="#2a3a46"
+            stroke="var(--color-rule)"
             width={44}
           />
           <ReferenceLine
             segment={[{ x: 0, y: 0 }, { x: 1, y: 1 }]}
-            stroke="#9aabb6"
+            stroke="var(--color-muted)"
             strokeDasharray="6 4"
-            label={{ value: "perfect calibration", position: "insideBottomRight", fill: "#9aabb6", fontSize: 12 }}
+            label={{ value: "perfect calibration", position: "insideBottomRight", fill: "var(--color-muted)", fontSize: 12 }}
           />
           <Tooltip content={<ChartTooltip />} />
-          <Legend verticalAlign="top" height={28} wrapperStyle={{ color: "#e8eef1", fontSize: 13 }} />
+          <Legend verticalAlign="top" height={28} wrapperStyle={{ color: "var(--color-ink)", fontSize: 13 }} />
           <Line
             name="Win"
             data={toPoints(win)}

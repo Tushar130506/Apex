@@ -16,12 +16,12 @@ function Direction({ difference }: { difference: { low: number; high: number } }
   const better = difference.high < 0;
   const text = worse ? "Worse (established)" : better ? "Better (established)" : "No clear difference";
   const style = worse
-    ? "border-accent bg-accent/10 text-accent"
+    ? "border-accent text-accent"
     : better
-      ? "border-positive bg-positive/15 text-positive"
-      : "border-muted bg-ink/5 text-ink";
+      ? "border-positive text-positive"
+      : "border-rule-strong text-ink-2";
   return (
-    <span className={"inline-flex items-center rounded-full border px-2.5 py-0.5 text-sm font-semibold " + style}>
+    <span className={"inline-flex items-center rounded-[var(--radius-card)] border px-2 py-0.5 text-sm font-semibold " + style}>
       {text}
     </span>
   );
@@ -78,7 +78,7 @@ export default function ChecksSection() {
                   <th scope="row" className="px-4 py-3 font-normal">
                     {v.variant}
                     {published ? (
-                      <span className="ml-2 rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent">
+                      <span className="ml-2 rounded-[var(--radius-card)] border border-rule-strong px-2 py-0.5 text-xs font-semibold text-ink">
                         Published
                       </span>
                     ) : null}
@@ -87,7 +87,7 @@ export default function ChecksSection() {
                   <td className="px-4 py-3 text-right tabular-nums">{v.out_of_sample.toFixed(3)}</td>
                   <td className="px-4 py-3 tabular-nums">
                     {published ? (
-                      <span className="text-muted">–</span>
+                      <span className="text-muted">n/a</span>
                     ) : (
                       <>
                         <span className="block">{signed(v.minus_published.mean)}</span>
@@ -96,7 +96,7 @@ export default function ChecksSection() {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    {published ? <span className="text-muted">–</span> : <Direction difference={v.minus_published} />}
+                    {published ? <span className="text-muted">n/a</span> : <Direction difference={v.minus_published} />}
                   </td>
                 </tr>
               );

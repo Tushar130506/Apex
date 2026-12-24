@@ -34,12 +34,12 @@ export default function HowItWorks() {
       title="How it works"
       kicker="Six steps from raw results to a forecast. Ideas that did not improve the model when tested the same way are left out."
     >
-      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ol className="grid gap-x-[var(--gap-columns)] gap-y-[var(--space-xl)] sm:grid-cols-2 lg:grid-cols-3">
         {steps.map((s, i) => (
-          <li key={s.name} className="rounded-[var(--radius-card)] border border-rule bg-paper-2 p-5">
-            <p className="text-sm font-semibold text-accent" aria-hidden="true">{i + 1}</p>
-            <h3 className="mt-1 font-display text-xl font-semibold text-ink">{s.name}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>
+          <li key={s.name} className="border-t border-rule pt-[var(--space-md)]">
+            <p className="figure text-2xl text-muted" aria-hidden="true">{i + 1}</p>
+            <h3 className="mt-1 text-xl text-ink">{s.name}</h3>
+            <p className="mt-2 max-w-[44ch] text-base leading-relaxed text-muted">{s.text}</p>
           </li>
         ))}
       </ol>

@@ -33,7 +33,7 @@ export default function ChampionshipSection({ season = seasonData }: { season?: 
                 <th scope="col" className="px-4 py-2 font-medium">Team</th>
                 <th scope="col" className="px-4 py-2 text-right font-medium">Points now</th>
                 <th scope="col" className="px-4 py-2 text-right font-medium">Expected final</th>
-                <th scope="col" className="px-4 py-2 text-right font-medium">p05–p95</th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">5% to 95% range</th>
               </tr>
             </thead>
             <tbody className="text-ink">
@@ -44,7 +44,7 @@ export default function ChampionshipSection({ season = seasonData }: { season?: 
                   <td className="px-4 py-2 text-right tabular-nums">{pts(d.current_points)}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{pts(d.expected_points)}</td>
                   <td className="px-4 py-2 text-right tabular-nums">
-                    {pts(d.points_p05)}–{pts(d.points_p95)}
+                    {pts(d.points_p05)} to {pts(d.points_p95)}
                   </td>
                 </tr>
               ))}

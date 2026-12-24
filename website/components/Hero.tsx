@@ -57,7 +57,7 @@ export default function Hero() {
               type="button"
               onClick={() => setTurning((t) => !t)}
               aria-pressed={!turning}
-              className="absolute bottom-[var(--space-md)] right-[var(--space-md)] z-[2] min-h-11 rounded-[var(--radius-card)] border border-rule bg-paper/80 px-[var(--space-md)] text-sm text-ink-2 backdrop-blur transition-colors duration-[var(--dur-short)] hover:border-rule-strong hover:text-ink"
+              className="absolute bottom-[var(--space-md)] right-[var(--space-md)] z-[2] min-h-11 rounded-[var(--radius-card)] border border-rule bg-paper px-[var(--space-md)] text-sm text-ink-2 transition-colors duration-[var(--dur-short)] hover:border-rule-strong hover:text-ink"
             >
               {turning ? "Pause turning" : "Resume turning"}
             </button>

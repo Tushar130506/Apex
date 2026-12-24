@@ -2,6 +2,7 @@
  * paper: oklch(18% 0.026 165) · accent: oklch(64% 0.18 28) · display: Libre Bodoni · body: Hanken Grotesk · hero: a real 2026 circuit in 3D from OpenF1 positions, lit and slowly turning, beside the headline · nav: wordmark left, section links, one quiet action · footer: colophon with sources and credits · imagery: the product (3D renders of measured data), no photographs · signature: the circuit hero turning under a top light
  * axes: dark/high-contrast-serif/chromatic-red · posture: committed (green carries the surface, red only signals) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R (sections still read as a long column), broken with full-bleed 3D bands between text corners */
+/* Hallmark · waive 26b: no control on the page is ever disabled (season, compound, circuit and pause buttons are always live) */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);
@@ -34,7 +35,7 @@
 }
 
 @theme inline {
-  --color-series-1: var(--color-accent);
+  --color-series-1: var(--color-ink);
   --color-series-2: var(--color-medium);
 }
 

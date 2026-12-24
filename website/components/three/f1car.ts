@@ -93,8 +93,8 @@ function plate(T: Three, pts: [number, number][], t: number): THREE.BufferGeomet
   return g;
 }
 
-/** A tyre turned from a rounded cross-section, axle along z. */
-function tyre(T: Three, width: number): THREE.BufferGeometry {
+/** A tyre turned from a rounded cross-section, axle along z; `outer` is the tread radius. */
+export function tyre(T: Three, width: number, outer = R): THREE.BufferGeometry {
   const inner = 0.235, hw = width / 2, sh = 0.05;
   const prof: THREE.Vector2[] = [];
   const arc = (cx: number, cy: number, r: number, a0: number, a1: number) => {
@@ -104,8 +104,8 @@ function tyre(T: Three, width: number): THREE.BufferGeometry {
     }
   };
   prof.push(new T.Vector2(inner, -hw * 0.92));
-  arc(R - sh, -hw + sh, sh, -Math.PI / 2, 0);
-  arc(R - sh, hw - sh, sh, 0, Math.PI / 2);
+  arc(outer - sh, -hw + sh, sh, -Math.PI / 2, 0);
+  arc(outer - sh, hw - sh, sh, 0, Math.PI / 2);
   prof.push(new T.Vector2(inner, hw * 0.92));
   const g = new T.LatheGeometry(prof, 64);
   g.rotateX(Math.PI / 2);

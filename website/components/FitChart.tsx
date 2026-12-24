@@ -21,7 +21,7 @@ export type FitBar = {
   published: boolean;
 };
 
-const axisTick = { fill: "#9aabb6", fontSize: 12 };
+const axisTick = { fill: "var(--color-muted)", fontSize: 12 };
 
 type TipProps = { active?: boolean; payload?: { payload?: FitBar }[] };
 
@@ -43,25 +43,25 @@ export default function FitChart({ bars }: { bars: FitBar[] }) {
     <div className="h-[340px] w-full" aria-hidden="true">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={bars} margin={{ top: 8, right: 12, bottom: 24, left: 0 }}>
-          <CartesianGrid stroke="#2a3a46" strokeDasharray="2 4" vertical={false} />
+          <CartesianGrid stroke="var(--color-rule)" strokeDasharray="2 4" vertical={false} />
           <XAxis
             dataKey="label"
             interval={0}
             tick={axisTick}
-            stroke="#2a3a46"
-            label={{ value: "Variant (row in table)", position: "insideBottom", offset: -14, fill: "#9aabb6", fontSize: 12 }}
+            stroke="var(--color-rule)"
+            label={{ value: "Variant (row in table)", position: "insideBottom", offset: -14, fill: "var(--color-muted)", fontSize: 12 }}
           />
-          <YAxis tick={axisTick} stroke="#2a3a46" width={44} tickFormatter={(v: number) => v.toFixed(1)} />
+          <YAxis tick={axisTick} stroke="var(--color-rule)" width={44} tickFormatter={(v: number) => v.toFixed(1)} />
           <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(232,238,241,0.06)" }} />
-          <Legend verticalAlign="top" height={28} wrapperStyle={{ color: "#e8eef1", fontSize: 13 }} />
+          <Legend verticalAlign="top" height={28} wrapperStyle={{ color: "var(--color-ink)", fontSize: 13 }} />
           <Bar name="In-sample log loss" dataKey="in_sample" fill="var(--color-series-2)" isAnimationActive={false}>
             {bars.map((b) => (
-              <Cell key={b.label} stroke={b.published ? "#e8eef1" : "none"} strokeWidth={b.published ? 2 : 0} />
+              <Cell key={b.label} stroke={b.published ? "var(--color-ink)" : "none"} strokeWidth={b.published ? 2 : 0} />
             ))}
           </Bar>
           <Bar name="Out-of-sample log loss" dataKey="out_of_sample" fill="var(--color-series-1)" isAnimationActive={false}>
             {bars.map((b) => (
-              <Cell key={b.label} stroke={b.published ? "#e8eef1" : "none"} strokeWidth={b.published ? 2 : 0} />
+              <Cell key={b.label} stroke={b.published ? "var(--color-ink)" : "none"} strokeWidth={b.published ? 2 : 0} />
             ))}
           </Bar>
         </BarChart>

@@ -25,7 +25,7 @@ primitives:
   colors:   # OKLCH; hue 165 green graphite, hue 95 ivory
     green:
       950: "oklch(14% 0.018 165)"
-      900: "oklch(17% 0.02 165)"
+      900: "oklch(18% 0.026 165)"
       850: "oklch(21% 0.022 165)"
       800: "oklch(25% 0.022 165)"
       700: "oklch(32% 0.02 165)"
@@ -58,7 +58,7 @@ tokens:
       accent: "{compound.soft}"
       accent_ink: "{compound.soft_ink}"
     data:
-      series1: "{compound.soft}"     # the series the chart argues from
+      series1: "{ivory.100}"          # ink: red stays a signal (picked winner, worse verdict, primary action)
       series2: "{compound.medium}"
       series3: "{compound.hard}"
       positive: "{compound.inter}"

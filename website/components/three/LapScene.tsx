@@ -6,7 +6,7 @@ import type { Track } from "@/lib/data";
 import { lapTimeline, normaliseOutline, positionAt } from "@/lib/trackMotion";
 import { wearAt } from "@/lib/wear";
 import { lapsBehind, teamToken } from "@/lib/field";
-import { disposeTree } from "./car";
+import { disposeTree } from "./useStage";
 import { canUseWebGL, useReducedMotion } from "./useReducedMotion";
 
 const SIZE = 12;

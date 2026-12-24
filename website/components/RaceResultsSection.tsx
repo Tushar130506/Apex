@@ -1,9 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { HELD_AT, results, type RaceResult } from "@/lib/data";
 import { pct } from "@/lib/format";
 import Section from "./Section";
+
+const ResultsScene = dynamic(() => import("./three/ResultsScene"), { ssr: false });
+const SEASONS = results.seasons.map((s) => s.season);
 
 /** 1 -> "1st", 2 -> "2nd", 11 -> "11th", 22 -> "22nd". */
 export function ordinal(n: number): string {
@@ -26,14 +30,14 @@ function Dot({ fill }: { fill: "full" | "half" | "none" }) {
 function Outcome({ race }: { race: RaceResult }) {
   if (race.correct) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded bg-accent px-2 py-0.5 text-xs font-semibold text-accent-ink">
+      <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-card)] bg-accent px-2 py-0.5 text-xs font-semibold text-accent-ink">
         <Dot fill="full" /> Picked
       </span>
     );
   }
   if (race.winner_rank <= 3) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded border border-accent/60 px-2 py-0.5 text-xs font-semibold text-ink">
+      <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-card)] border border-rule-strong px-2 py-0.5 text-xs font-semibold text-ink">
         <Dot fill="half" /> {ordinal(race.winner_rank)} pick
       </span>
     );
@@ -48,6 +52,7 @@ function Outcome({ race }: { race: RaceResult }) {
 export default function RaceResultsSection() {
   const { seasons, races } = results;
   const [season, setSeason] = useState(seasons[seasons.length - 1].season);
+  const [hovered, setHovered] = useState<RaceResult | null>(null);
   const tally = seasons.find((s) => s.season === season)!;
   const rows = races.filter((r) => r.season === season);
   const total = seasons.reduce(
@@ -61,6 +66,25 @@ export default function RaceResultsSection() {
       title="Every race: predicted against what happened"
       kicker={`All ${total.races} races from ${seasons[0].season} to ${seasons[seasons.length - 1].season}. Each forecast was made after qualifying, by a model retrained before that race on earlier races only. APEX's top pick won ${total.picked} of them; the winner was in its top three ${total.top} times.`}
     >
+      <figure className="m-0 mb-[var(--space-xl)]">
+        <div className="stage relative aspect-[16/8] w-full overflow-hidden rounded-[var(--radius-card)] max-sm:aspect-[4/3]">
+          <ResultsScene races={races} seasons={SEASONS} season={season} onHover={setHovered} onPick={setSeason} />
+        </div>
+        <figcaption className="mt-[var(--space-sm)] min-h-[3em] text-sm text-muted">
+          {hovered ? (
+            <span className="text-ink">
+              {hovered.season} round {hovered.round}, {hovered.name}: {hovered.winner} won, given{" "}
+              {pct(hovered.winner_probability, 0)} by APEX. {hovered.correct ? "APEX picked them." : `APEX picked ${hovered.pick}.`}
+            </span>
+          ) : (
+            <>
+              Each column is one race, a row per season. Height is the chance APEX gave the eventual winner; a red
+              cap means its top pick won. Point at a column for the race, click to open its season.
+            </>
+          )}
+        </figcaption>
+      </figure>
+
       <div role="group" aria-label="Season" className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-rule bg-rule sm:grid-cols-3 lg:grid-cols-6">
         {seasons.map((s) => (
           <button
@@ -70,14 +94,14 @@ export default function RaceResultsSection() {
             onClick={() => setSeason(s.season)}
             className="group bg-paper px-4 py-4 text-left transition-colors hover:bg-paper-2 focus-visible:relative focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent aria-pressed:bg-paper-2"
           >
-            <span className="block font-display text-lg font-semibold text-ink group-aria-pressed:text-accent">{s.season}</span>
-            <span className="mt-1 block font-display text-3xl font-semibold tabular-nums text-ink">
+            <span className="block text-base font-semibold text-muted group-aria-pressed:text-ink">{s.season}</span>
+            <span className="figure mt-1 block text-3xl text-ink">
               {s.picked}
               <span className="text-lg font-semibold text-muted">/{s.races}</span>
             </span>
             <span className="block text-xs text-muted">winners picked</span>
             <span aria-hidden="true" className="mt-3 block h-1 overflow-hidden rounded-full bg-rule">
-              <span className="block h-full rounded-full bg-accent" style={{ width: `${(s.picked / s.races) * 100}%` }} />
+              <span className="block h-full rounded-full bg-ink" style={{ width: `${(s.picked / s.races) * 100}%` }} />
             </span>
           </button>
         ))}
