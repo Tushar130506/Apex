@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import type * as THREE from "three";
 import type { TrackModel } from "@/lib/data";

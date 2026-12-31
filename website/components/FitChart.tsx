@@ -1,16 +1,4 @@
-"use client";
-
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import Chart, { across, up } from "./Chart";
 
 export type FitBar = {
   /** Short label (the row number in the table). */
@@ -21,51 +9,37 @@ export type FitBar = {
   published: boolean;
 };
 
-const axisTick = { fill: "var(--color-muted)", fontSize: 12 };
-
-type TipProps = { active?: boolean; payload?: { payload?: FitBar }[] };
-
-function ChartTooltip({ active, payload }: TipProps) {
-  const p = payload?.[0]?.payload;
-  if (!active || !p) return null;
-  return (
-    <div className="max-w-[16rem] rounded border border-rule bg-paper-2 p-3 text-sm text-ink">
-      <p className="font-medium">{p.name}</p>
-      <p>In-sample {p.in_sample.toFixed(3)}</p>
-      <p>Out-of-sample {p.out_of_sample.toFixed(3)}</p>
-    </div>
-  );
-}
+const IN = "var(--color-series-2)", OUT = "var(--color-series-1)";
 
 /** In-sample against out-of-sample log loss per variant; the published one is outlined. */
 export default function FitChart({ bars }: { bars: FitBar[] }) {
+  const most = Math.max(...bars.flatMap((b) => [b.in_sample, b.out_of_sample]));
+  const step = Math.ceil(most / 4 / 0.1) * 0.1;
+  const top = step * 4, slot = 1 / bars.length;
   return (
-    <div className="h-[340px] w-full" aria-hidden="true">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={bars} margin={{ top: 8, right: 12, bottom: 24, left: 0 }}>
-          <CartesianGrid stroke="var(--color-rule)" strokeDasharray="2 4" vertical={false} />
-          <XAxis
-            dataKey="label"
-            interval={0}
-            tick={axisTick}
-            stroke="var(--color-rule)"
-            label={{ value: "Variant (row in table)", position: "insideBottom", offset: -14, fill: "var(--color-muted)", fontSize: 12 }}
-          />
-          <YAxis tick={axisTick} stroke="var(--color-rule)" width={44} tickFormatter={(v: number) => v.toFixed(1)} />
-          <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(232,238,241,0.06)" }} />
-          <Legend verticalAlign="top" height={28} wrapperStyle={{ color: "var(--color-ink)", fontSize: 13 }} />
-          <Bar name="In-sample log loss" dataKey="in_sample" fill="var(--color-series-2)" isAnimationActive={false}>
-            {bars.map((b) => (
-              <Cell key={b.label} stroke={b.published ? "var(--color-ink)" : "none"} strokeWidth={b.published ? 2 : 0} />
-            ))}
-          </Bar>
-          <Bar name="Out-of-sample log loss" dataKey="out_of_sample" fill="var(--color-series-1)" isAnimationActive={false}>
-            {bars.map((b) => (
-              <Cell key={b.label} stroke={b.published ? "var(--color-ink)" : "none"} strokeWidth={b.published ? 2 : 0} />
-            ))}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
+    <Chart
+      legend={[{ name: "In-sample log loss", colour: IN, shape: "block" }, { name: "Out-of-sample log loss", colour: OUT, shape: "block" }]}
+      yTicks={[0, 1, 2, 3, 4].map((n) => ({ at: n / 4, label: (n * step).toFixed(1) }))}
+      xTicks={bars.map((b, i) => ({ at: (i + 0.5) * slot, label: b.label }))}
+      xLabel="Variant (row in table)"
+    >
+      {bars.map((b, i) => (
+        <g key={b.label} data-bar={b.label}>
+          <title>{`${b.name}: in-sample ${b.in_sample.toFixed(3)}, out-of-sample ${b.out_of_sample.toFixed(3)}`}</title>
+          {([[b.in_sample, IN, 0.1], [b.out_of_sample, OUT, 0.525]] as const).map(([value, colour, left]) => (
+            <rect
+              key={colour}
+              x={across((i + left) * slot)}
+              width={across(0.375 * slot)}
+              y={up(value / top)}
+              height={across(value / top)}
+              fill={colour}
+              stroke={b.published ? "var(--color-ink)" : undefined}
+              strokeWidth={b.published ? 2 : undefined}
+            />
+          ))}
+        </g>
+      ))}
+    </Chart>
   );
 }

@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import { PALETTE, css as cssColour } from "@/lib/palette";
 import type { Track } from "@/lib/data";

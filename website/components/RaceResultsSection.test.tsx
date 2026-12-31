@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import RaceResultsSection, { ordinal } from "./RaceResultsSection";
-import { results } from "@/lib/data";
+import { results } from "@/lib/results";
 
 describe("ordinal", () => {
   it("handles teens and the usual suffixes", () => {

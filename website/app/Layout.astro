@@ -1,0 +1,36 @@
+---
+import "@fontsource-variable/libre-bodoni";
+import "@fontsource-variable/hanken-grotesk";
+import bodoni from "@fontsource-variable/libre-bodoni/files/libre-bodoni-latin-wght-normal.woff2?url";
+import hanken from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url";
+import "./globals.css";
+
+type Props = { title?: string; missing?: boolean };
+const { title = "APEX: F1 race forecasting and pit-strategy simulation", missing = false } = Astro.props;
+const description =
+  "Win, podium and points probabilities for every Formula 1 driver, and Monte-Carlo pit strategy, each tested only on races it had not seen.";
+const address = new URL("/", Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {missing ? <meta name="robots" content="noindex" /> : (
+      <Fragment>
+        <link rel="canonical" href={address} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={address} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta name="twitter:card" content="summary" />
+      </Fragment>
+    )}
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="preload" as="font" type="font/woff2" href={bodoni} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={hanken} crossorigin />
+  </head>
+  <body class="antialiased"><slot /></body>
+</html>

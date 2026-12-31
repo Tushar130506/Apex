@@ -1,10 +1,8 @@
-"use client";
-
-import dynamic from "next/dynamic";
 import { useState } from "react";
+import { clientOnly } from "@/lib/clientOnly";
 import type { Compound } from "./three/f1car";
 
-const CarScene = dynamic(() => import("./three/CarScene"), { ssr: false });
+const CarScene = clientOnly(() => import("./three/CarScene"));
 
 const COMPOUNDS: { id: Compound; label: string; note: string }[] = [
   { id: "soft", label: "Soft", note: "Fastest over one lap, wears quickest." },

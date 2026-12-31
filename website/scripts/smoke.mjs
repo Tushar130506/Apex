@@ -12,8 +12,8 @@ const { chromium } = require("playwright");
 // The winner-accuracy figure the page must show, as the site formats it (0.62044 -> "62.0%").
 const headline = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../data/headline.json"), "utf8"));
 const accuracy = `${(headline.winner_accuracy.model * 100).toFixed(1)}%`;
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../out");
-const outDir = path.resolve(process.argv[2] || process.env.SMOKE_OUT || path.join(root, "../.smoke"));
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.cloudflare/output/v1/workers/default/assets");
+const outDir = path.resolve(process.argv[2] || process.env.SMOKE_OUT || fileURLToPath(new URL("../.smoke", import.meta.url)));
 fs.mkdirSync(outDir, { recursive: true });
 
 const types = {
@@ -35,7 +35,7 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const url = `http://127.0.0.1:${server.address().port}/`;
 
-const ids = ["results", "calibration", "example", "championship", "laps", "tracks", "strategy", "checks", "how", "limits"];
+const ids = ["results", "races", "calibration", "example", "championship", "laps", "tracks", "strategy", "checks", "how", "limits"];
 const failures = [];
 const browser = await chromium.launch();
 

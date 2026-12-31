@@ -1,4 +1,3 @@
-"use client";
 import { useEffect, useState } from "react";
 
 /** True while the viewer's system asks for reduced motion; follows changes. */

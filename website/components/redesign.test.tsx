@@ -3,7 +3,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import Hero from "./Hero";
 import CarStage from "./CarStage";
 import RaceResultsSection from "./RaceResultsSection";
-import { headline, results } from "@/lib/data";
+import { headline } from "@/lib/data";
+import { results } from "@/lib/results";
 import { GITHUB_URL, REPORT_URL } from "@/lib/links";
 
 describe("Hero", () => {

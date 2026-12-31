@@ -1,0 +1,41 @@
+---
+import Layout from "../Layout.astro";
+import Nav from "@/components/Nav";
+import Hero from "@/components/Hero";
+import HeroCircuit from "@/components/HeroCircuit";
+import HeadlineResults from "@/components/HeadlineResults";
+import RaceResultsSection from "@/components/RaceResultsSection";
+import CalibrationSection from "@/components/CalibrationSection";
+import RaceForecastSection from "@/components/RaceForecastSection";
+import ChampionshipSection from "@/components/ChampionshipSection";
+import LapSection from "@/components/LapSection";
+import TrackExplorer from "@/components/TrackExplorer";
+import StrategySection from "@/components/StrategySection";
+import CarStage from "@/components/CarStage";
+import ChecksSection from "@/components/ChecksSection";
+import HowItWorks from "@/components/HowItWorks";
+import Limitations from "@/components/Limitations";
+import Footer from "@/components/Footer";
+import { HERO_CIRCUIT } from "@/lib/circuits";
+
+// Only the parts with a client: word send scripts to the browser. The rest is written into the page when it is built.
+const near = { rootMargin: "400px" };
+---
+<Layout>
+  <Nav />
+  <main id="main">
+    <Hero><HeroCircuit client:load {...HERO_CIRCUIT} /></Hero>
+    <HeadlineResults />
+    <RaceResultsSection client:visible={near} />
+    <CalibrationSection />
+    <RaceForecastSection />
+    <ChampionshipSection />
+    <LapSection client:visible={near} />
+    <TrackExplorer client:visible={near} />
+    <StrategySection><CarStage client:visible={near} /></StrategySection>
+    <ChecksSection />
+    <HowItWorks />
+    <Limitations />
+  </main>
+  <Footer />
+</Layout>

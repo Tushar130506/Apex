@@ -1,17 +1,13 @@
-"use client";
-
-import dynamic from "next/dynamic";
 import { useState } from "react";
+import { clientOnly } from "@/lib/clientOnly";
 import Section from "./Section";
-import { HELD_AT, trackModels } from "@/lib/data";
+import { HELD_AT } from "@/lib/heldAt";
+import { trackModels } from "@/lib/circuits";
 import { teamToken } from "@/lib/field";
 import { SECTOR_TOKENS, roundOf } from "@/lib/trackModel";
 import TrackModelOutline from "./TrackModelOutline";
 
-const TrackModelScene = dynamic(() => import("./three/TrackModelScene"), {
-  ssr: false,
-  loading: () => null,
-});
+const TrackModelScene = clientOnly(() => import("./three/TrackModelScene"));
 
 /** Plain names for rounds the build had to skip (the JSON carries only race ids). */
 const SKIPPED_NAMES: Record<string, string> = { "2026_6": "Monaco" };

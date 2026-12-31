@@ -12,7 +12,13 @@
   only signal. Values live in tokens.css (from design/design-model.yaml).
   Team colours below are data (the replay dots), approximate public colours.
 */
+/* Stand-ins with the same proportions, so the text does not move when the fonts arrive. */
+@font-face { font-family: "Libre Bodoni Fallback"; src: local("Times New Roman"); ascent-override: 83.42%; descent-override: 29.43%; line-gap-override: 0%; size-adjust: 110.77%; }
+@font-face { font-family: "Hanken Grotesk Fallback"; src: local("Arial"); ascent-override: 99.07%; descent-override: 30.02%; line-gap-override: 0%; size-adjust: 100.94%; }
+
 :root {
+  --font-bodoni: "Libre Bodoni Variable", "Libre Bodoni Fallback";
+  --font-hanken: "Hanken Grotesk Variable", "Hanken Grotesk Fallback";
   --team-alpine: #0093cc;
   --team-aston-martin: #229971;
   --team-audi: #bb0a30;

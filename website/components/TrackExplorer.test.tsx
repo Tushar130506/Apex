@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import TrackExplorer from "./TrackExplorer";
-import { trackModels } from "@/lib/data";
+import { trackModels } from "@/lib/circuits";
 
 const picker = () => screen.getByRole("group", { name: "Circuit" });
 

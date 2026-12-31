@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { flowVelocity } from "./flow";
 import { wearAt, wearPath } from "./wear";
 import { lapTimeline, normaliseOutline, positionAt } from "./trackMotion";
-import { tracks } from "./data";
+import { tracks } from "./tracks";
 
 describe("flowVelocity", () => {
   it("is the free stream far from the car", () => {
@@ -91,7 +91,7 @@ describe("field replay", () => {
 
 import * as THREE from "three";
 import { vi } from "vitest";
-import { trackModels } from "./data";
+import { trackModels } from "./circuits";
 import { outlineMarks, outlinePath, scenePoints } from "./trackModel";
 import { buildTrackScene, frameCamera, SIZE } from "@/components/three/TrackModelScene";
 

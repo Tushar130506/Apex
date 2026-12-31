@@ -1,39 +1,51 @@
 {
-  "name": "website",
-  "version": "0.1.0",
+  "name": "apex-website",
+  "version": "0.2.0",
   "private": true,
+  "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "test": "vitest run"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "node scripts/preview.js",
+    "check": "astro check",
+    "test": "npm run -s check && npm run -s build && vitest run",
+    "deploy": "node scripts/deploy.js",
+    "check-live": "node scripts/check-live.js"
   },
   "dependencies": {
-    "@types/three": "^0.188.0",
-    "next": "15.5.31",
-    "react": "19.1.0",
-    "react-dom": "19.1.0",
-    "recharts": "^3.11.3",
-    "three": "^0.188.0"
+    "@astrojs/react": "7.1.12",
+    "@fontsource-variable/hanken-grotesk": "6.0.2",
+    "@fontsource-variable/libre-bodoni": "6.0.2",
+    "astro": "7.5.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@tailwindcss/postcss": "^4",
+    "@astrojs/check": "0.9.12",
+    "@astrojs/cloudflare": "15.0.1",
+    "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^22.20.8",
+    "@types/jsdom": "30.0.0",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@vitejs/plugin-react": "^6.3.1",
-    "eslint": "^9",
-    "eslint-config-next": "15.5.31",
+    "@types/three": "0.188.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "cf": "1.4.0",
     "jsdom": "^31.3.0",
-    "tailwindcss": "^4",
-    "typescript": "^5",
-    "vitest": "^5.1.2"
+    "miniflare": "5.20261217.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "ws": "8.23.4",
+    "css-what": "8.1.0",
+    "domutils": "4.1.2"
   }
 }

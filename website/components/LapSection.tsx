@@ -1,19 +1,15 @@
-"use client";
-
-import dynamic from "next/dynamic";
 import { useState } from "react";
+import { clientOnly } from "@/lib/clientOnly";
 import Section from "./Section";
-import { TRACK_IDS, tracks, type TrackId } from "@/lib/data";
+import { TRACK_IDS, tracks } from "@/lib/tracks";
+import type { TrackId } from "@/lib/data";
 import { teamToken } from "@/lib/field";
 import { wearAt, wearPath } from "@/lib/wear";
 import { TrackOutline } from "./three/LapScene";
 
-const TyreScene = dynamic(() => import("./three/TyreScene"), { ssr: false });
+const TyreScene = clientOnly(() => import("./three/TyreScene"));
 
-const LapScene = dynamic(() => import("./three/LapScene"), {
-  ssr: false,
-  loading: () => null,
-});
+const LapScene = clientOnly(() => import("./three/LapScene"));
 
 const SHORT: Record<TrackId, string> = {
   losail: "Losail",

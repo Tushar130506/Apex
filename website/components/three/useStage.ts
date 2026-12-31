@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState, type MutableRefObject, type RefObject } from "react";
 import type * as THREE from "three";
 import { PALETTE } from "@/lib/palette";

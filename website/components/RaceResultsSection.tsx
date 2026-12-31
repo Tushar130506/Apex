@@ -1,12 +1,12 @@
-"use client";
-
-import dynamic from "next/dynamic";
 import { useState } from "react";
-import { HELD_AT, results, type RaceResult } from "@/lib/data";
+import { clientOnly } from "@/lib/clientOnly";
+import { HELD_AT } from "@/lib/heldAt";
+import { results } from "@/lib/results";
+import type { RaceResult } from "@/lib/data";
 import { pct } from "@/lib/format";
 import Section from "./Section";
 
-const ResultsScene = dynamic(() => import("./three/ResultsScene"), { ssr: false });
+const ResultsScene = clientOnly(() => import("./three/ResultsScene"));
 const SEASONS = results.seasons.map((s) => s.season);
 
 /** 1 -> "1st", 2 -> "2nd", 11 -> "11th", 22 -> "22nd". */

@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef } from "react";
 import { css, PALETTE } from "@/lib/palette";
 import { buildF1Car, type Compound } from "./f1car";

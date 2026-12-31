@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { useEffect } from "react";
 import { render, waitFor } from "@testing-library/react";
-import { trackModels } from "@/lib/data";
+import { trackModels } from "@/lib/circuits";
 
 // Stand-in for the WebGL scene: reports itself live once mounted, as the real one does after its first frame.
 vi.mock("./three/TrackModelScene", () => ({

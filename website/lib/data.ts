@@ -4,9 +4,6 @@ import raceForecastJson from "../data/race_forecast.json";
 import seasonJson from "../data/season.json";
 import strategyJson from "../data/strategy.json";
 import fitJson from "../data/fit.json";
-import tracksJson from "../data/tracks.json";
-import trackModelsJson from "../data/track_models.json";
-import resultsJson from "../data/results.json";
 
 /** A 95% interval on a difference; `established` is true only when it excludes zero. */
 export type Interval = {
@@ -153,9 +150,6 @@ export type Field = { race_id: string; season: number; teams: FieldTeam[] };
 
 export type TrackId = "losail" | "bahrain" | "suzuka" | "monza" | "silverstone";
 
-export const tracks = tracksJson as Record<TrackId, Track>;
-export const TRACK_IDS = Object.keys(tracksJson) as TrackId[];
-
 /** One 2026 circuit as a 3D model, built from one OpenF1 race lap. */
 export type TrackModel = {
   id: string;
@@ -187,8 +181,6 @@ export type TrackModels = {
   tracks: TrackModel[];
   skipped: { race_id: string; reason: string }[];
 };
-
-export const trackModels = trackModelsJson as TrackModels;
 
 /** One walk-forward race: APEX's most likely winner against the actual winner. */
 export type RaceResult = {
@@ -222,12 +214,3 @@ export type SeasonResult = {
 };
 
 export type Results = { seasons: SeasonResult[]; races: RaceResult[] };
-
-export const results: Results = resultsJson;
-
-/**
- * Where a race was really held, when its name says otherwise. Round 16 of 2026
- * kept the Bahrain name but ran at Sepang: OpenF1's meeting name is
- * "FORMULA 1 GULF AIR BAHRAIN GRAND PRIX IN MALAYSIA 2026".
- */
-export const HELD_AT: Record<string, string> = { "2026_16": "Held at Sepang, Malaysia" };

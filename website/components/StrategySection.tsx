@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { strategy } from "@/lib/data";
 import type { MeanInterval } from "@/lib/data";
 import { interval, pct, points } from "@/lib/format";
@@ -32,7 +33,8 @@ function Cell({ value, f }: { value?: MeanInterval; f: (x: number) => string }) 
   );
 }
 
-export default function StrategySection() {
+/** The page passes the car in as `children`, so that only the car sends scripts. */
+export default function StrategySection({ children }: { children?: ReactNode }) {
   const s = strategy;
   const rows: Row[] = [
     {
@@ -65,7 +67,7 @@ export default function StrategySection() {
       title="Can it plan pit stops?"
       kicker={`A lap-by-lap simulator was scored on ${s.races} races (${s.drivers} driver entries) against simple rules. Each cell shows the mean and its 95% interval.`}
     >
-      <CarStage />
+      {children ?? <CarStage />}
       <div className="overflow-x-auto rounded-[var(--radius-card)] border border-rule">
         <table className="w-full min-w-[40rem] text-left text-sm">
           <caption className="bg-paper-2 px-4 py-3 text-left font-medium text-ink">

@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef } from "react";
 import type * as THREE from "three";
 import type { RaceResult } from "@/lib/data";

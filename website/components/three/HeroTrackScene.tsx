@@ -1,5 +1,3 @@
-"use client";
-
 import { useRef } from "react";
 import type { TrackModel } from "@/lib/data";
 import { css, PALETTE } from "@/lib/palette";

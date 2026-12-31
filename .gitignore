@@ -28,5 +28,6 @@ data/predictions/*
 
 # Website
 website/node_modules
-website/.next
-website/out
+website/.astro
+website/.cloudflare
+website/dist
